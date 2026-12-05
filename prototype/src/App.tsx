@@ -1,0 +1,293 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  acceptPlayerCounter,
+  advanceNegotiationRound,
+  closePreAuctionWindow,
+  createCustomPlayer,
+  getFranchiseSigningSummary,
+  resolvePlayerMarket,
+  submitOffer,
+  withdrawOffer,
+  type CustomPlayerDraft,
+  type PreAuctionRules,
+  type PreAuctionState,
+} from "./pre-auction";
+import { DEMO_FRANCHISES, createDemoMarket } from "./demo-market";
+import { IndexedDbCareerStore, type CareerSave } from "./career-store";
+
+interface CareerSnapshot {
+  readonly market: PreAuctionState;
+  readonly userFranchiseId: string;
+  readonly selectedPlayerId: string;
+}
+const store = new IndexedDbCareerStore<CareerSnapshot>();
+const DEFAULT_RULES: PreAuctionRules = {
+  maxSigningsPerFranchise: 3,
+  maxContractYears: 3,
+  minimumOfferLakhs: 20,
+  maximumOfferLakhs: 2000,
+  offerLifetimeRounds: 2,
+  maximumCounterRounds: 2,
+  allowCustomPlayer: true,
+  customPlayerAttributeBudget: 160,
+  maximumPlayerAttribute: 100,
+};
+const money = (lakhs: number) => lakhs >= 100 ? `₹${(lakhs / 100).toFixed(2)} Cr` : `₹${lakhs} L`;
+const active = (status: string) => status === "PENDING" || status === "COUNTERED";
+
+export default function App() {
+  const [ready, setReady] = useState(false);
+  const [market, setMarket] = useState<PreAuctionState | null>(null);
+  const [careerId, setCareerId] = useState("");
+  const [userFranchiseId, setUserFranchiseId] = useState(DEMO_FRANCHISES[0].id);
+  const [selectedPlayerId, setSelectedPlayerId] = useState("p-arya");
+  const [rules, setRules] = useState<PreAuctionRules>(DEFAULT_RULES);
+  const [salary, setSalary] = useState(160);
+  const [contractYears, setContractYears] = useState(2);
+  const [promisedRole, setPromisedRole] = useState<"CORE" | "ROTATION" | "DEVELOPMENT">("CORE");
+  const [customName, setCustomName] = useState("");
+  const [customAge, setCustomAge] = useState(20);
+  const [customRole, setCustomRole] = useState<CustomPlayerDraft["role"]>("ALL_ROUNDER");
+  const [batting, setBatting] = useState(75);
+  const [bowling, setBowling] = useState(70);
+  const [customSalary, setCustomSalary] = useState(60);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void store.list().then(async (records) => {
+      if (!mounted) return;
+      if (records.length > 0) {
+        const latest = await store.load(records[0]!.id);
+        if (mounted && latest) {
+          setCareerId(latest.id);
+          setMarket(latest.state.market);
+          setUserFranchiseId(latest.state.userFranchiseId);
+          setSelectedPlayerId(latest.state.selectedPlayerId);
+          setMessage("Your saved career has been restored.");
+        }
+      }
+    }).catch(() => {
+      if (mounted) setError("Local career storage is unavailable in this browser.");
+    }).finally(() => {
+      if (mounted) setReady(true);
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !market || !careerId) return;
+    const save: CareerSave<CareerSnapshot> = {
+      id: careerId,
+      schemaVersion: 1,
+      engineVersion: "0.1.0",
+      updatedAt: new Date().toISOString(),
+      state: { market, userFranchiseId, selectedPlayerId },
+    };
+    void store.save(save).then(() => setSaved(true)).catch(() => {
+      setSaved(false);
+      setError("Could not save this career locally. Check browser storage permissions.");
+    });
+  }, [ready, market, careerId, userFranchiseId, selectedPlayerId]);
+
+  const franchise = market?.franchises[userFranchiseId];
+  const signingSummary = useMemo(
+    () => market ? getFranchiseSigningSummary(market, userFranchiseId) : null,
+    [market, userFranchiseId],
+  );
+  const players = market ? Object.values(market.players) : [];
+  const selectedPlayer = market?.players[selectedPlayerId];
+  const selectedOffers = market ? Object.values(market.offers).filter((offer) => offer.playerId === selectedPlayerId) : [];
+  const counter = selectedOffers.find((offer) => offer.franchiseId === userFranchiseId && offer.status === "COUNTERED");
+  const unresolved = market ? Object.values(market.offers).some((offer) => active(offer.status)) : false;
+
+  function runAction(action: () => PreAuctionState, success: string) {
+    try {
+      setError("");
+      setMarket(action());
+      setMessage(success);
+      setSaved(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Something went wrong.");
+    }
+  }
+
+  function startCareer() {
+    try {
+      const next = createDemoMarket(Math.floor(Math.random() * 2_000_000_000), rules);
+      setMarket(next);
+      setCareerId(crypto.randomUUID());
+      setMessage("Career created. Your pre-auction signing window is open.");
+      setError("");
+      setSaved(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not create career.");
+    }
+  }
+
+  function createPlayer() {
+    if (!market) return;
+    const draft: CustomPlayerDraft = {
+      id: `custom-${crypto.randomUUID()}`,
+      displayName: customName,
+      age: customAge,
+      role: customRole,
+      attributes: { batting, bowling },
+      minimumSalaryLakhs: Math.max(rules.minimumOfferLakhs, Math.floor(customSalary * 0.7)),
+      expectedSalaryLakhs: customSalary,
+      preferredContractYears: Math.min(2, rules.maxContractYears),
+      salaryWeightBps: 3000,
+      opportunityWeightBps: 4000,
+      cultureWeightBps: 2000,
+      prestigeWeightBps: 1000,
+      acceptanceThresholdBps: 4200,
+    };
+    runAction(() => createCustomPlayer(market, draft), "Your custom player has entered the market.");
+  }
+
+  function submitUserOffer() {
+    if (!market) return;
+    runAction(() => submitOffer(market, {
+      id: `offer-${crypto.randomUUID()}`,
+      playerId: selectedPlayerId,
+      franchiseId: userFranchiseId,
+      terms: { salaryLakhs: salary, contractYears, promisedRole },
+    }), "Offer submitted. The player will consider it alongside other opportunities.");
+  }
+
+  function addRivalInterest() {
+    if (!market || !selectedPlayer) return;
+    const rival = Object.values(market.franchises).find((team) => team.id !== userFranchiseId);
+    if (!rival) return;
+    const rivalSalary = Math.min(rules.maximumOfferLakhs, Math.max(rules.minimumOfferLakhs, Math.round(selectedPlayer.expectedSalaryLakhs * 1.1)));
+    runAction(() => submitOffer(market, {
+      id: `rival-${crypto.randomUUID()}`,
+      playerId: selectedPlayerId,
+      franchiseId: rival.id,
+      terms: { salaryLakhs: rivalSalary, contractYears: selectedPlayer.preferredContractYears, promisedRole: "ROTATION" },
+    }), `${rival.displayName} has entered the bidding. This is a test-market action.`);
+  }
+
+  function resolvePlayer() {
+    if (!market) return;
+    try {
+      const result = resolvePlayerMarket(market, selectedPlayerId);
+      setMarket(result.state);
+      setMessage(result.decision.outcome === "NO_OFFERS"
+        ? "There are no active offers for this player."
+        : `Player decision: ${result.decision.outcome.toLowerCase()}.`);
+      setError("");
+      setSaved(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not resolve player decision.");
+    }
+  }
+
+  function closeWindow() {
+    if (!market) return;
+    runAction(() => closePreAuctionWindow(market), "Signing window closed. Your squad is ready for the main auction.");
+  }
+
+  if (!ready) return <main className="shell"><p>Loading local career data…</p></main>;
+
+  if (!market) return (
+    <main className="shell">
+      <header className="hero">
+        <p className="eyebrow">FRANCHISE MANAGEMENT · CAREER MODE</p>
+        <h1>Build a legacy.<br/><em>One decision at a time.</em></h1>
+        <p className="lede">Create your franchise career, shape its recruitment rules and negotiate with players before the main auction begins.</p>
+      </header>
+      <section className="panel setup">
+        <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your franchise</h2></div><span className="tag">FICTIONAL TEST WORLD</span></div>
+        <div className="franchise-grid">
+          {DEMO_FRANCHISES.map((team) => <button key={team.id} className={userFranchiseId === team.id ? "team-card selected" : "team-card"} onClick={() => setUserFranchiseId(team.id)} type="button">
+            <span className="team-mark">{team.displayName.split(" ").map((word) => word[0]).join("")}</span><strong>{team.displayName}</strong><small>Prestige {Math.round(team.prestigeBps / 100)} / 100</small>
+          </button>)}
+        </div>
+        <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
+        <div className="rules-grid">
+          <label>Maximum pre-auction signings<input aria-label="Maximum pre-auction signings" type="number" min="0" max="15" value={rules.maxSigningsPerFranchise} onChange={(e) => setRules({ ...rules, maxSigningsPerFranchise: Number(e.target.value) })}/><small>Not fixed to five. Choose any cap from 0 to 15.</small></label>
+          <label>Maximum contract length<select value={rules.maxContractYears} onChange={(e) => setRules({ ...rules, maxContractYears: Number(e.target.value) })}><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label>
+          <label>Offer lifetime (rounds)<input aria-label="Offer lifetime rounds" type="number" min="1" max="10" value={rules.offerLifetimeRounds} onChange={(e) => setRules({ ...rules, offerLifetimeRounds: Number(e.target.value) })}/></label>
+          <label>Maximum counteroffers<input aria-label="Maximum counteroffers" type="number" min="0" max="5" value={rules.maximumCounterRounds} onChange={(e) => setRules({ ...rules, maximumCounterRounds: Number(e.target.value) })}/></label>
+          <label>Minimum offer (lakh)<input aria-label="Minimum offer lakh" type="number" min="1" value={rules.minimumOfferLakhs} onChange={(e) => setRules({ ...rules, minimumOfferLakhs: Number(e.target.value) })}/></label>
+          <label>Maximum offer (lakh)<input aria-label="Maximum offer lakh" type="number" min="1" value={rules.maximumOfferLakhs} onChange={(e) => setRules({ ...rules, maximumOfferLakhs: Number(e.target.value) })}/></label>
+        </div>
+        <label className="toggle"><input type="checkbox" checked={rules.allowCustomPlayer} onChange={(e) => setRules({ ...rules, allowCustomPlayer: e.target.checked })}/> Allow one custom-created player in this career</label>
+        <button className="primary" onClick={startCareer}>Create career <span>→</span></button>
+      </section>
+      <p className="footnote">All teams and players in this prototype are fictional. Career saves stay in this browser.</p>
+      {error && <p className="alert error" role="alert">{error}</p>}
+    </main>
+  );
+
+  if (market.phase === "CLOSED") return (
+    <main className="shell">
+      <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state">{saved ? "● Saved locally" : "Saving…"}</span></header>
+      <section className="hero compact"><p className="eyebrow">SIGNING WINDOW COMPLETE</p><h1>Your squad.<br/><em>Your strategy.</em></h1><p className="lede">The main auction hand-off is ready. Review your commitments before the next phase.</p></section>
+      <section className="panel">
+        <h2>{franchise?.displayName}</h2>
+        <div className="summary-grid"><div><small>Signed players</small><strong>{franchise?.signedPlayerIds.length ?? 0} / {rules.maxSigningsPerFranchise}</strong></div><div><small>Committed purse</small><strong>{money(signingSummary?.committedPurseLakhs ?? 0)}</strong></div><div><small>Remaining purse</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong></div></div>
+        <h3>Signed squad</h3>
+        {franchise?.signedPlayerIds.map((id) => <p key={id}>{market.players[id]?.displayName} <span className="muted">· {market.players[id]?.role.replace("_", " ")}</span></p>)}
+        <p className="success-note">Pre-auction phase complete. Main auction is the next implementation slice.</p>
+        <button className="secondary" onClick={() => { setMarket(null); setCareerId(""); setMessage(""); }}>Start a new career</button>
+      </section>
+    </main>
+  );
+
+  return (
+    <main className="shell">
+      <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state" aria-live="polite">{saved ? "● Saved locally" : "◌ Saving career…"}</span></header>
+      <section className="market-heading">
+        <div><p className="eyebrow">SEASON 01 · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p></div>
+        <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
+      </section>
+      <div className="workspace">
+        <section className="panel market-panel">
+          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>
+          <div className="player-list">
+            {players.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
+              <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{player.role.replace("_", " ")} · Expected {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
+            </button>)}
+          </div>
+          <div className="player-detail">
+            <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
+            <p className="muted">{selectedPlayer?.role.replace("_", " ")} · Minimum expectation {money(selectedPlayer?.minimumSalaryLakhs ?? 0)}</p>
+            <div className="detail-stats"><span><small>Expected salary</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
+            <div className="offer-form">
+              <label>Offer salary (lakh)<input type="number" min={rules.minimumOfferLakhs} max={rules.maximumOfferLakhs} value={salary} onChange={(e) => setSalary(Number(e.target.value))}/></label>
+              <label>Contract<select value={contractYears} onChange={(e) => setContractYears(Number(e.target.value))}>{Array.from({ length: rules.maxContractYears }, (_, i) => <option key={i+1} value={i+1}>{i+1} year{i ? "s" : ""}</option>)}</select></label>
+              <label>Promised role<select value={promisedRole} onChange={(e) => setPromisedRole(e.target.value as typeof promisedRole)}><option value="CORE">Core player</option><option value="ROTATION">Rotation</option><option value="DEVELOPMENT">Development</option></select></label>
+              <button className="primary full" onClick={submitUserOffer} disabled={!selectedPlayer || !franchise || franchise.signedPlayerIds.length >= rules.maxSigningsPerFranchise}>Submit offer</button>
+              <button className="text-button" onClick={addRivalInterest}>＋ Simulate rival interest</button>
+              <button className="secondary full" onClick={resolvePlayer}>Resolve player's decision</button>
+            </div>
+            {counter && <div className="counter-box"><strong>Player counteroffer</strong><p>{money(counter.counterTerms?.salaryLakhs ?? counter.terms.salaryLakhs)} · {counter.counterTerms?.contractYears ?? counter.terms.contractYears} years</p><button className="primary full" onClick={() => runAction(() => acceptPlayerCounter(market, counter.id), "Counteroffer accepted. Player signed.")}>Accept counteroffer</button></div>}
+            {selectedOffers.length > 0 && <div className="offer-history"><strong>Offers for this player</strong>{selectedOffers.map((offer) => <div key={offer.id} className="offer-line"><span>{market.franchises[offer.franchiseId]?.displayName}</span><span>{money(offer.terms.salaryLakhs)}</span><b>{offer.status}</b>{offer.franchiseId === userFranchiseId && active(offer.status) && <button onClick={() => runAction(() => withdrawOffer(market, offer.id), "Offer withdrawn.")}>Withdraw</button>}</div>)}</div>}
+          </div>
+        </section>
+        <aside className="side-column">
+          {rules.allowCustomPlayer && <section className="panel custom-panel"><p className="eyebrow">YOUR CREATION</p><h2>Create a player</h2>{market.customPlayerCreated ? <p className="success-note">Your custom player has entered this career's market.</p> : <>
+            <p className="muted">One custom player per career. Attribute budget: {rules.customPlayerAttributeBudget} points.</p>
+            <label>Player name<input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Enter a name"/></label>
+            <label>Age<input type="number" min="16" max="45" value={customAge} onChange={(e) => setCustomAge(Number(e.target.value))}/></label>
+            <label>Role<select value={customRole} onChange={(e) => setCustomRole(e.target.value as typeof customRole)}><option value="ALL_ROUNDER">All-rounder</option><option value="BATTER">Batter</option><option value="BOWLER">Bowler</option><option value="WICKET_KEEPER">Wicket keeper</option></select></label>
+            <label>Batting attribute · {batting}<input type="range" min="0" max={rules.maximumPlayerAttribute} value={batting} onChange={(e) => setBatting(Number(e.target.value))}/></label>
+            <label>Bowling attribute · {bowling}<input type="range" min="0" max={rules.maximumPlayerAttribute} value={bowling} onChange={(e) => setBowling(Number(e.target.value))}/></label>
+            <div className={batting + bowling > rules.customPlayerAttributeBudget ? "budget warning" : "budget"}><span>Attribute points used</span><strong>{batting + bowling} / {rules.customPlayerAttributeBudget}</strong></div>
+            <label>Expected salary (lakh)<input type="number" min={rules.minimumOfferLakhs} max={rules.maximumOfferLakhs} value={customSalary} onChange={(e) => setCustomSalary(Number(e.target.value))}/></label>
+            <button className="secondary full" onClick={createPlayer} disabled={!customName.trim() || batting + bowling > rules.customPlayerAttributeBudget}>Add custom player to market</button>
+          </>}</section>}
+          <section className="panel summary-panel"><p className="eyebrow">FRANCHISE LEDGER</p><h2>Signing position</h2><div className="ledger"><span>Committed</span><strong>{money(signingSummary?.committedPurseLakhs ?? 0)}</strong></div><div className="ledger"><span>Reserved in offers</span><strong>{money(signingSummary?.reservedPurseLakhs ?? 0)}</strong></div><div className="ledger"><span>Remaining available</span><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong></div><div className="ledger"><span>Signing slots</span><strong>{Math.max(0, (signingSummary?.signingLimit ?? 0) - (signingSummary?.signedCount ?? 0))}</strong></div></section>
+          <section className="panel phase-panel"><p className="eyebrow">NEXT PHASE</p><h2>Enter the auction</h2><p className="muted">{unresolved ? "Resolve, withdraw or let active offers expire before closing this window." : "All offers are settled. You can now lock the signing window."}</p><button className="secondary full" onClick={() => runAction(() => advanceNegotiationRound(market), "Negotiation round advanced. Expired offers have been released.")}>Advance negotiation round</button><button className="primary full" disabled={unresolved} onClick={closeWindow}>Close signing window →</button></section>
+        </aside>
+      </div>
+      {message && <p className="toast" role="status">{message}</p>}
+      {error && <p className="alert error" role="alert">{error}</p>}
+      <p className="footnote">Prototype build · fictional teams and players · local-first career save {saved ? "is up to date" : "is syncing"}</p>
+    </main>
+  );
+}
