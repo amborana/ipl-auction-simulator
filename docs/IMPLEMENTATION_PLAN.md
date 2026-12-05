@@ -13,7 +13,7 @@ Build one thin, end-to-end playable vertical slice at a time. Do not build every
 A clickable management shell, a small fictional player pool, one custom franchise, a basic auction, simple rival bidding and a short season outcome summary. No real IPL logos, real-player likenesses, cloud accounts or 3D. Purpose: validate the loop and test with players.
 
 ### Alpha 0.1 — Foundation and career start
-Career creation, role selection, franchise selection, configurable signing rules, local save/load, player registry with provenance, first usable navigation and responsive UI.
+Career creation with season selection (2008 onward), real-franchise takeover or one-for-one custom-franchise replacement, configurable signing rules, local save/load, player registry with field-level provenance, first usable navigation and responsive UI. Cricsheet-derived season aggregates are imported and verified before the player market is described as real.
 
 ### Alpha 0.2 — Auction vertical slice
 Pre-auction planning, shortlist, budget allocation, auction rules, ruleset-configured pre-auction signings, seeded mock auctions, career auction, nine rival agents and event review.
@@ -64,7 +64,7 @@ Platform/store compliance, privacy and terms, customer support, crash reporting 
 9. Build responsive shell and tokens.
 10. Build career creation flow.
 11. Implement local save/load and export.
-12. Create fictional test dataset and validation.
+12. Create fictional test dataset and validation.\n13. Add season-aware IPL franchise history and custom replacement invariants.\n14. Import Cricsheet IPL JSON and validate derived player-season aggregates.\n15. Add independently sourced player roles and biography fields with provenance.
 13. Implement purse/roster invariant model.
 14. Implement auction nomination and bid state machine.
 15. Add deterministic RNG and auction event log.
