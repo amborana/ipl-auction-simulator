@@ -1,6 +1,6 @@
 import { createRandomSource, deriveSeed } from "./random";
 
-export type PlayerRole = "BATTER" | "BOWLER" | "ALL_ROUNDER" | "WICKET_KEEPER";
+export type PlayerRole = "BATTER" | "BOWLER" | "ALL_ROUNDER" | "WICKET_KEEPER" | "UNCLASSIFIED";
 
 export interface AuctionPlayer {
   readonly id: string;
