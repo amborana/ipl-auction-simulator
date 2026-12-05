@@ -279,7 +279,7 @@ export default function App() {
       </section>
       <div className="workspace">
         <section className="panel market-panel">
-          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>
+          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>\n          <div className="data-warning"><span>!</span><div><strong>Fictional test pool</strong>Real IPL player-season statistics are not yet bundled. This market is intentionally labelled as demo data until the Cricsheet import is run and verified.</div></div>
           <div className="player-list">
             {players.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
               <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{player.role.replace("_", " ")} · Expected {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
