@@ -64,7 +64,7 @@ Platform/store compliance, privacy and terms, customer support, crash reporting 
 9. Build responsive shell and tokens.
 10. Build career creation flow.
 11. Implement local save/load and export.
-12. Create fictional test dataset and validation.\n13. Add season-aware IPL franchise history and custom replacement invariants.\n14. Import Cricsheet IPL JSON and validate derived player-season aggregates.\n15. Add independently sourced player roles and biography fields with provenance.
+12. Create fictional test dataset and validation.\n13. Add season-aware IPL franchise history and custom replacement invariants.\n14. Bundle the sourced 2026 participant roster and connect season-scoped real player profiles to the pre-auction market.\n15. Import Cricsheet player-season batting and bowling aggregates for all available seasons; keep simulated valuations separate from factual statistics.\n14. Import Cricsheet IPL JSON and validate derived player-season aggregates.\n15. Add independently sourced player roles and biography fields with provenance.
 13. Implement purse/roster invariant model.
 14. Implement auction nomination and bid state machine.
 15. Add deterministic RNG and auction event log.
