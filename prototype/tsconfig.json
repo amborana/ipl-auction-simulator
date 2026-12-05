@@ -15,8 +15,11 @@
       "DOM"
     ],
     "types": [
-      "vitest/globals"
-    ]
+      "vitest/globals",
+      "@playwright/test",
+      "node"
+    ],
+    "jsx": "react-jsx"
   },
   "include": [
     "src/**/*",
