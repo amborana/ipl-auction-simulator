@@ -13,7 +13,7 @@
 - Youth scouting, academy, training and player development trade-offs are core later systems.
 - Historical facts are separate from simulated career state.
 - Web/PWA first; Android later.
-- Monetisation must not be pay-to-win.
+- The game must be genuinely free to play; the full core career loop and offline play cannot be paywalled. Any future monetisation is optional and non-pay-to-win.
 
 ## Architecture recommendation
 TypeScript owns the first offline game engine and client domain logic. Java/Spring Boot is deferred for optional cloud backup/sync, accounts, content administration and ingestion. Do not duplicate simulation rules in two languages. A browser offline-simulation spike is a gate before broader implementation.
@@ -36,12 +36,12 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 2. No target-user interviews or prototype playtests yet; differentiation is a hypothesis.
 3. Cricket rules and auction format need season-specific expert review.
 4. Offline simulation architecture needs a working proof and device benchmark.
-5. The complete vision is too broad for one first release; enforce staged scope.
+5. The complete vision is too broad for one first release; enforce staged scope.\n6. Free-to-play sustainability needs a cost model; keep the core local/offline and avoid assuming cloud services can be unlimited and free.
 
 ## Idea assessment
 The concept is clear enough to prototype. The broad cricket-manager category is already served. The strongest proposed differentiator is a living franchise world with leadership politics, culture, relationships and rival memory. Commercial viability and retention remain unproven. See [IDEA_VALIDATION_10_PERSPECTIVES.md](IDEA_VALIDATION_10_PERSPECTIVES.md).
 
-## Next recommended actions
+## Free-to-play direction\nFree-to-play is now a product requirement. The free game must support a complete multi-season career and fair simulation, not merely a demo. Optional cosmetics or voluntary supporter funding may be researched later; no revenue model is approved. See [MONETISATION.md](MONETISATION.md).\n\n## Next recommended actions
 1. Validate the unique promise with target users (IPL-011).
 2. Build the offline simulation spike: create career → run seeded auction → save/reload offline (IPL-013).
 3. Use fictional player/franchise data while rights research runs in parallel (IPL-014).
