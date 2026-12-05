@@ -70,15 +70,17 @@ export default function App() {
       if (!mounted) return;
       if (records.length > 0) {
         const latest = await store.load(records[0]!.id);
-        if (mounted && latest) {
+        if (mounted && latest && latest.schemaVersion >= 2) {
           setCareerId(latest.id);
           setMarket(latest.state.market);
           setUserFranchiseId(latest.state.userFranchiseId);
           setSelectedPlayerId(latest.state.selectedPlayerId);
-          setSeasonYear(latest.state.seasonYear ?? DEFAULT_IPL_SEASON);
-          setFranchiseMode(latest.state.franchiseMode ?? "REAL");
-          setReplacedFranchiseId(latest.state.replacedFranchiseId ?? null);
+          setSeasonYear(latest.state.seasonYear);
+          setFranchiseMode(latest.state.franchiseMode);
+          setReplacedFranchiseId(latest.state.replacedFranchiseId);
           setMessage("Your saved career has been restored.");
+        } else if (mounted && latest) {
+          setMessage("A previous demo career is saved. Start a new season-aware career to use historical franchises.");
         }
       }
     }).catch(() => {
@@ -93,7 +95,7 @@ export default function App() {
     if (!ready || !market || !careerId) return;
     const save: CareerSave<CareerSnapshot> = {
       id: careerId,
-      schemaVersion: 1,
+      schemaVersion: 2,
       engineVersion: "0.1.0",
       updatedAt: new Date().toISOString(),
       state: { market, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId },
