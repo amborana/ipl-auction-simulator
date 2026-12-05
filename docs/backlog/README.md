@@ -1,7 +1,13 @@
 # Backlog
 
-The `issues/` folder contains detailed Markdown ticket definitions. Each is mirrored as a GitHub Issue. GitHub Issues are operational source of truth; the workbook is a planning snapshot refreshed during project reviews.
+The `issues/` folder contains detailed Markdown ticket definitions mirrored as GitHub Issues. GitHub Issues are the operational source of truth; the workbook is a planning snapshot refreshed during project reviews.
 
-Use GitHub Projects Board with workflow Backlog → Ready → In Progress → In Review → Done; Blocked is a separate status.
+## Current starter backlog
+- IPL-001 to IPL-010: repository foundation, app/backend skeleton, domain model, player data, local saves and auction vertical slice.
+- New discovery/readiness issues will cover product validation, rules review, data/rights research and offline architecture proof.
 
-Each ticket must include context, scope/non-goals, user story, requirements, acceptance criteria, dependencies and test plan.
+## Workflow
+Use GitHub Projects with Backlog → Ready → In Progress → In Review → Done; Blocked is a separate status. Add fields for priority, milestone and area.
+
+## Ticket standard
+Every ticket must include context, user story, scope/non-goals, requirements, acceptance criteria, dependencies and test plan. Update the matching Markdown ticket if scope changes materially.
