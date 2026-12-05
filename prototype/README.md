@@ -4,9 +4,11 @@ This is the first implementation slice for the free-to-play, local-first game.
 
 ## Scope
 - Pure TypeScript seeded auction calculation.
+- Configurable pre-auction signing rules and player-agent negotiations.
+- One optional custom player per career, validated against a ruleset attribute budget.
 - Integer lakh currency to avoid floating-point purse drift.
 - IndexedDB career save adapter; no account or server required.
-- Deterministic tests for repeatability and purse/base-price invariants.
+- Deterministic tests for repeatability and purse/base-price/signing invariants.
 
 ## Run
 Requires Node.js 20+.
