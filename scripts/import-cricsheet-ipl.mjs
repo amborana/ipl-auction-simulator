@@ -8,6 +8,7 @@
  */
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const inputDir = process.argv[2];
 if (!inputDir) {
@@ -167,7 +168,7 @@ const output = {
   })),
 };
 
-const outputDir = resolve("prototype/src/data");
+const outputDir = fileURLToPath(new URL("../prototype/src/data/", import.meta.url));
 await mkdir(outputDir, { recursive: true });
 await writeFile(join(outputDir, "ipl-player-seasons.json"), JSON.stringify(output, null, 2) + "\n");
 console.log("Imported " + records.length + " player-season records across " + output.coverage.length + " seasons.");
