@@ -39,7 +39,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [market, setMarket] = useState<PreAuctionState | null>(null);
   const [careerId, setCareerId] = useState("");
-  const [userFranchiseId, setUserFranchiseId] = useState(DEMO_FRANCHISES[0].id);
+  const [userFranchiseId, setUserFranchiseId] = useState<string>(DEMO_FRANCHISES[0].id);
   const [selectedPlayerId, setSelectedPlayerId] = useState("p-arya");
   const [rules, setRules] = useState<PreAuctionRules>(DEFAULT_RULES);
   const [salary, setSalary] = useState(160);
@@ -116,7 +116,9 @@ export default function App() {
 
   function startCareer() {
     try {
-      const next = createDemoMarket(Math.floor(Math.random() * 2_000_000_000), rules);
+      const seedBuffer = new Uint32Array(1);
+      crypto.getRandomValues(seedBuffer);
+      const next = createDemoMarket(seedBuffer[0]!, rules);
       setMarket(next);
       setCareerId(crypto.randomUUID());
       setMessage("Career created. Your pre-auction signing window is open.");
