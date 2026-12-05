@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Overall status:** M0 — project definition and prototype readiness  
-**Implementation:** Application code not started; project planning baseline expanded
+**Implementation:** Application code not started; detailed planning baseline is now committed
 
 ## Confirmed direction
 - Management simulator first; early release is not a manual batting/bowling game.
@@ -21,15 +21,15 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 ## Current milestone: M0
 | Workstream | Status | Notes |
 |---|---|---|
-| Product requirements and game design | Done | Captured in PRD and GDD |
+| Product requirements and game design | Done | PRD and GDD |
 | Architecture and language plan | Drafted | Offline-engine spike still required |
-| Detailed implementation plan | Done | Vertical-slice phases and first 30 work sessions |
+| Detailed implementation plan | Done | Phased plan and first 30 work sessions |
 | Assumptions and blockers register | Done | Rights, cricket expertise, validation and scope are key risks |
 | Non-technical production plan | Done | Data, rights, art, audio, QA, research and operations |
-| Ten-perspective idea assessment | Done | Directional desk assessment; not proof of market demand |
+| Ten-perspective idea assessment | Done | Desk assessment; not proof of market demand |
 | Production readiness checklist | Done | Prototype, alpha, beta and release gates |
-| GitHub repository and initial issues | Done | Ten original issues are live |
-| Application implementation | Not started | Begin with validation and offline-engine proof |
+| GitHub issues | Done | IPL-001 to IPL-015 created |
+| Application implementation | Not started | Start with discovery and offline-engine proof |
 
 ## Top blockers / risks
 1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
@@ -42,11 +42,12 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 The concept is clear enough to prototype. The broad cricket-manager category is already served. The strongest proposed differentiator is a living franchise world with leadership politics, culture, relationships and rival memory. Commercial viability and retention remain unproven. See [IDEA_VALIDATION_10_PERSPECTIVES.md](IDEA_VALIDATION_10_PERSPECTIVES.md).
 
 ## Next recommended actions
-1. Validate the unique promise with target users.
-2. Build the offline simulation spike: create career → run seeded auction → save/reload offline.
-3. Use fictional player/franchise data while rights research runs in parallel.
-4. Obtain cricket domain review of the prototype ruleset.
-5. Only then expand auction UX and rival AI.
+1. Validate the unique promise with target users (IPL-011).
+2. Build the offline simulation spike: create career → run seeded auction → save/reload offline (IPL-013).
+3. Use fictional player/franchise data while rights research runs in parallel (IPL-014).
+4. Obtain cricket domain review of the prototype ruleset (IPL-012).
+5. Prepare the fictional content and playtest package (IPL-015).
+6. Only then expand auction UX and rival AI.
 
 ## Status rule
 Only mark work Done after code/docs are committed and acceptance criteria verified. A design statement is not implementation. Update this file at each project review and milestone transition.
