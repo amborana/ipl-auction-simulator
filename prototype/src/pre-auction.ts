@@ -202,6 +202,15 @@ export function createPreAuctionState(input: {
     assertInteger(franchise.purseLakhs, "purseLakhs");
     assertInteger(franchise.rosterLimit, "rosterLimit");
     assertBps(franchise.prestigeBps, "prestigeBps");
+    for (const value of Object.values(franchise.roleOpportunityBps)) {
+      if (value !== undefined) assertBps(value, "roleOpportunityBps");
+    }
+    for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
+      assertBps(value, "cultureFitBps");
+    }
+    if (new Set(franchise.signedPlayerIds).size !== franchise.signedPlayerIds.length) {
+      throw new Error("Initial franchise roster contains duplicate players");
+    }
     if (franchise.signedPlayerIds.length > franchise.rosterLimit) throw new Error("Initial roster exceeds roster limit");
     franchises[franchise.id] = { ...franchise, signedPlayerIds: [...franchise.signedPlayerIds] };
   }
@@ -219,6 +228,14 @@ export function createPreAuctionState(input: {
     assertBps(player.prestigeWeightBps, "prestigeWeightBps");
     assertBps(player.acceptanceThresholdBps, "acceptanceThresholdBps");
     players[player.id] = { ...player };
+  }
+  const assignedPlayerIds = new Set<string>();
+  for (const franchise of Object.values(franchises)) {
+    for (const playerId of franchise.signedPlayerIds) {
+      if (!players[playerId]) throw new Error(`Unknown player in initial roster: ${playerId}`);
+      if (assignedPlayerIds.has(playerId)) throw new Error("A player cannot belong to multiple initial franchises");
+      assignedPlayerIds.add(playerId);
+    }
   }
   const state: PreAuctionState = {
     seed: input.seed,
@@ -406,7 +423,7 @@ export function resolvePlayerMarket(
     if (offer.counterRounds < state.rules.maximumCounterRounds) {
       const counterSalary = Math.min(
         state.rules.maximumOfferLakhs,
-        Math.max(player.minimumSalaryLakhs, player.expectedSalaryLakhs),
+        Math.max(state.rules.minimumOfferLakhs, player.minimumSalaryLakhs, player.expectedSalaryLakhs),
       );
       const counterTerms: OfferTerms = {
         salaryLakhs: counterSalary,
