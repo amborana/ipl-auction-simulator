@@ -9,6 +9,7 @@ echo.
 echo ============================================================
 echo   IPL Franchise Manager - Safe Update
 echo ============================================================
+echo.
 
 where git >nul 2>nul
 if errorlevel 1 (
@@ -19,6 +20,7 @@ if errorlevel 1 (
 
 if not exist "%PROJECT_DIR%.git" (
   echo ERROR: This file must be run from inside the project Git checkout.
+  echo Run setup-windows.bat first.
   pause
   exit /b 1
 )
@@ -73,13 +75,17 @@ if errorlevel 1 goto :failed
 
 popd
 echo.
-echo Update complete. Run run-windows.bat to start the app.
-pause
-exit /b 0
+echo ============================================================
+echo   Update successful. Launching the app in your browser...
+echo ============================================================
+echo.
+call "%PROJECT_DIR%run-windows.bat"
+exit /b %errorlevel%
 
 :failed
-popd
 echo.
-echo UPDATE FAILED. Review the error above. Your local changes were not overwritten.
+echo UPDATE FAILED. Read the error above.
+echo Your local changes were not overwritten.
+echo This window will remain open.
 pause
 exit /b 1
