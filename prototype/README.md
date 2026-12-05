@@ -1,21 +1,34 @@
-# Offline Free-Core Spike
+# IPL Franchise Manager Prototype
 
-This is the first implementation slice for the free-to-play, local-first game.
+Local-first browser prototype for the career setup and pre-auction recruitment loop.
 
-## Scope
-- Pure TypeScript seeded auction calculation.
-- Integer lakh currency to avoid floating-point purse drift.
-- IndexedDB career save adapter; no account or server required.
-- Deterministic tests for repeatability and purse/base-price invariants.
+## Implemented slices
+- Seeded auction calculation in a pure TypeScript domain module.
+- Configurable pre-auction signing cap and negotiation rules per career.
+- Player-agent decisions, competing offers, counteroffers, expiry and purse reservations.
+- One optional custom-created player per career with attribute-budget validation.
+- React + TypeScript + Vite career setup and pre-auction market interface.
+- IndexedDB save/reload for an active negotiation career.
+- Fictional franchise/player fixtures only.
 
-## Run
+## Run locally
 Requires Node.js 20+.
 
 ```sh
 npm install
-npm test
-npm run typecheck
+npm run dev
 ```
 
-## Explicit non-goals
-No payments, ads, cloud accounts, paid gameplay advantages, licensed IPL assets or backend dependency. This is an engine/persistence spike, not yet a complete playable UI. IndexedDB browser integration still needs browser-level testing.
+## Automated quality checks
+```sh
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+See [the automated testing strategy](../docs/TESTING_STRATEGY.md).
+
+## Scope limitations
+This is not yet the full game. The main auction UI, full rival-agent simulation, season engine and ball-by-ball match engine remain future slices. The “Simulate rival interest” control is a prototype test action, not a finished autonomous rival-market system. No official IPL branding or licensed player likenesses are included.
