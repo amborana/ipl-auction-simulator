@@ -18,7 +18,7 @@ On Windows, use a quoted path, for example:
 node scripts/import-cricsheet-ipl.mjs "D:\\Data\\cricsheet\\ipl"
 ```
 
-The importer writes `prototype/src/data/ipl-player-seasons.json` with season-by-season appearances, batting runs/balls/fours/sixes/average/strike rate, bowling balls/runs conceded/wickets/average/economy, and provenance. It does not fabricate roles, nationality, age, batting/bowling style, auction price, or ratings.
+The importer writes `prototype/src/data/ipl-player-seasons.json` with season-by-season appearances, batting runs/balls/fours/sixes/average/strike rate, bowling balls/runs conceded/wickets/average/economy/best figures, batting 50s/100s, and provenance. It does not fabricate roles, nationality, age, batting/bowling style, auction price, or ratings.
 
 ## Data quality and licence
 
