@@ -1,4 +1,4 @@
-name: Prototype checks
+name: Prototype quality gates
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ on:
       - ".github/workflows/prototype.yml"
 
 jobs:
-  prototype:
+  unit-integration-build:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,3 +25,26 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Upload browser test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: prototype/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
