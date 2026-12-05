@@ -1,29 +1,46 @@
-# IPL Player Data Import
+# Real IPL player pool and statistics
 
-The prototype's bundled player pool remains fictional until a verified real-player dataset is generated. Do not relabel it as real.
+The career market now uses real season-scoped IPL player records. The repository includes the 2026 player roster (204 player records with sourced role, franchise and appearances metadata). Complete batting and bowling aggregates for 2008–2026 are generated from the official Cricsheet JSON archive.
 
-## Cricsheet import
+## One-command data import
 
-1. Download the IPL JSON archive from [Cricsheet downloads](https://cricsheet.org/downloads/).
-2. Extract the JSON match files into a local directory.
-3. From the repository root run:
+From the `prototype` directory:
 
 ```bash
-node scripts/import-cricsheet-ipl.mjs /path/to/extracted/ipl-json
+npm run data:import:cricsheet
 ```
 
-On Windows, use a quoted path, for example:
+This downloads `https://cricsheet.org/downloads/ipl_json.zip`, extracts the archive to a temporary directory, and writes:
 
-```powershell
-node scripts/import-cricsheet-ipl.mjs "D:\\Data\\cricsheet\\ipl"
-```
+`prototype/src/data/ipl-player-seasons.json`
 
-The importer writes `prototype/src/data/ipl-player-seasons.json` with season-by-season appearances, batting runs/balls/fours/sixes/average/strike rate, bowling balls/runs conceded/wickets/average/economy/best figures, batting 50s/100s, and provenance. It does not fabricate roles, nationality, age, batting/bowling style, auction price, or ratings.
+Restart the Vite dev server after import. The season selector marks seasons with available player records as data-ready. Historical seasons without imported records cannot be started with a fictional fallback.
 
-## Data quality and licence
+On Windows, the script uses PowerShell `Expand-Archive`; on macOS/Linux it uses the `unzip` command.
 
-- Cricsheet JSON data is published under the Open Data Commons Attribution License 1.0 (ODbL-1.0). Preserve attribution and comply with share-alike obligations where applicable.
-- The importer is a first-pass aggregation pipeline. Validate edge cases (super overs, retired hurt, penalty runs, wides/no-balls and player registry aliases) against official scorecards before production.
-- The archive's actual season coverage is written into the output; missing seasons remain missing.
-- A player-season record is not a full player biography. Supplement roles and biographical fields only from separately reviewed sources, with field-level provenance.
-- Do not use CricArcade's player database, images, ratings, source code or derived data.
+## Included player facts
+
+Per player and season, the importer derives:
+- Matches played (including players listed in the match XI who did not face a delivery)
+- Batting innings, runs, balls faced, fours, sixes, average, strike rate, 50s and 100s
+- Bowling legal balls, overs, runs conceded, wickets, average, economy and best innings figures
+
+Super-over deliveries are excluded from the standard IPL season aggregates. Boundary counts exclude non-boundary fours/sixes. Season labels such as `2007/08`, `2009/10` and `2020/21` are normalized to 2008, 2010 and 2021 respectively.
+
+## Roles, identity and simulation boundaries
+
+- 2026 player roles and team membership come from the 2026 openIPL player roster and are labelled as sourced metadata.
+- For earlier seasons, roles are statistical estimates derived from that season's runs and wickets. If evidence is insufficient, the player is marked `ROLE UNVERIFIED`.
+- The Cricsheet match files do not supply reliable age, nationality, batting style or bowling style. These fields remain absent until separately sourced.
+- Real season statistics are immutable facts. Simulated market valuations, negotiation preferences and player acceptance behaviour are separate game fields and are labelled as estimates.
+- The 2026 roster file is a real participant pool, not a claim that every listed player was available at the historical auction. Historical career pools are filtered to the selected season and never include future-season statistics.
+
+## Sources and licences
+
+- **Cricsheet**: official IPL ball-by-ball JSON archive, [cricsheet.org](https://cricsheet.org/). Cricsheet JSON is licensed under the Open Data Commons Attribution License 1.0 (ODbL-1.0). Preserve attribution and comply with ODbL share-alike obligations for the derived database.
+- **2026 roster metadata**: [sachin-dul/openIPL](https://github.com/sachin-dul/openIPL), data licensed CC BY 4.0. Attribution: openIPL, with upstream data derived from Cricsheet. See the source repository's `LICENSE` and `DATA_DICTIONARY.md`.
+- The project does not copy CricArcade data, code, images, player ratings or simulation logic.
+
+## Validation
+
+The importer is a deterministic first-pass aggregation pipeline. Before treating the generated file as a production release, compare a sample of player-season totals and best bowling figures against official IPL scorecards, especially seasons with rain-shortened matches, player transfers, impact substitutes and incomplete source coverage. The output `coverage` field is authoritative for which seasons were actually present in the archive.
