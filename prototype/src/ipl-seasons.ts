@@ -1,6 +1,6 @@
 import { createPreAuctionState, type PreAuctionRules } from "./pre-auction";
 import type { PlayerRole } from "./auction";
-import { DEMO_PLAYERS } from "./demo-market";
+import { getRealPlayersForSeason } from "./player-data";
 
 export interface IplFranchiseRecord {
   readonly id: string;
@@ -124,13 +124,11 @@ export function createSeasonMarket(
         prestigeBps: team.prestigeBps,
         roleOpportunityBps: team.roleOpportunityBps,
       })),
-      // This prototype pool is deliberately labelled as fictional until the Cricsheet import
-      // pipeline has produced a verified, season-scoped real-player dataset.
-      players: DEMO_PLAYERS,
+      players: getRealPlayersForSeason(year),
     }),
     seasonYear: year,
     franchiseMode: choice.mode,
     replacedFranchiseId: resolved.replacedFranchiseId,
-    playerPoolKind: "FICTIONAL_DEMO" as const,
+    playerPoolKind: "REAL_SEASON_DATA" as const,
   };
 }
