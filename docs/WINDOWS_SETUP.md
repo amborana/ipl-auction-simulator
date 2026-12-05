@@ -41,3 +41,21 @@ The scripts currently use `chore/windows-local-setup`, which contains both the c
 ## Important scope note
 
 These scripts update the local Git checkout and npm dependencies when you run them. They do not install a background updater, change Windows settings, or automatically update the app on a schedule. The dev server is a local development build, not a production installer.
+
+
+## Windows devices enforcing native-code signing policies
+
+Some Windows systems enforce user-mode Code Integrity policies that reject unsigned native Node.js addons. The prototype configures npm to resolve Vite's Rollup dependency to `@rollup/wasm-node` through an npm override, avoiding Rollup's platform-specific `.node` addon. This is a compatibility workaround, not a request to weaken or disable Windows security.
+
+After pulling the change, perform a clean dependency install from Command Prompt:
+
+```cmd
+cd /d "D:\\Git\\IPL Manager\\ipl-auction-simulator"
+git pull origin chore/windows-local-setup
+cd /d "D:\\Git\\IPL Manager\\ipl-auction-simulator\\prototype"
+rmdir /s /q node_modules
+npm.cmd install
+npm.cmd run dev -- --open
+```
+
+Use the actual path of your checkout if it differs. `npm.cmd` avoids PowerShell's separate `npm.ps1` execution-policy restriction. If Windows blocks the WebAssembly package or another dependency, stop and inspect the Code Integrity event rather than disabling the policy.
