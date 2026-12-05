@@ -10,6 +10,9 @@ Verified real player; historical/retired real player; generated fictional player
 ## Provenance
 Every factual field records source name/URL, retrieval date, season/period, verification status, confidence/quality note and licence/terms review. Missing data remains missing unless explicitly labelled as estimated. Never invent historical statistics.
 
+## IPL match and player statistics
+Cricsheet IPL JSON is the planned primary ball-by-ball source for derived season aggregates. Its JSON/YAML/CSV data is published under ODbL-1.0; preserve attribution and comply with applicable share-alike obligations. The importer records season, player registry ID, source URL, licence and retrieval timestamp. Derived aggregates must be validated against official scorecards before production. Cricsheet match files do not reliably supply player roles, nationality, age, batting/bowling style or auction prices; those fields must remain absent until separately sourced and reviewed. Never infer a biography from a name or a player role from a partial statistical sample.
+
 ## Fact vs simulation
 Historical stats and sourced biographical facts are read-only source facts. Simulated ratings, form, morale, fitness, potential and career outcomes live in separate career-state models and are labelled in the UI.
 
