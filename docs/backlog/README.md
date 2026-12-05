@@ -15,3 +15,8 @@ Use GitHub Projects with Backlog → Ready → In Progress → In Review → Don
 
 ## Ticket standard
 Every ticket must include context, user story, scope/non-goals, requirements, acceptance criteria, dependencies and test plan. Update the matching Markdown ticket if scope changes materially.
+
+
+## IPL-016 — Free-to-play sustainability
+
+Validate a sustainable funding and operating-cost model while keeping the complete core game free. [GitHub issue #16](https://github.com/amborana/ipl-auction-simulator/issues/16).
