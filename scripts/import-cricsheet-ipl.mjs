@@ -28,7 +28,7 @@ for (const file of files) {
   const info = match.info ?? {};
   const dates = info.dates ?? [];
   const seasonValue = info.season ?? (dates[0] ? String(dates[0]).slice(0, 4) : null);
-  const season = Number(String(seasonValue).slice(0, 4));
+  const seasonText = String(seasonValue);\n  const season = seasonText.includes("/")\n    ? Number(seasonText.split("/")[1]?.length === 2 ? `20${seasonText.split("/")[1]}` : seasonText.split("/")[1])\n    : Number(seasonText.slice(0, 4));
   if (!Number.isInteger(season) || season < 2008 || season > 2100) continue;
 
   const nameToId = new Map(Object.entries(info.registry?.people ?? {}).map(([name, id]) => [name, id]));
