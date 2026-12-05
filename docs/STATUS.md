@@ -29,7 +29,7 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 | Ten-perspective idea assessment | Done | Desk assessment; not proof of market demand |
 | Production readiness checklist | Done | Prototype, alpha, beta and release gates |
 | GitHub issues | Done | IPL-001 to IPL-015 created |
-| Application implementation | In progress | Seeded auction core and IndexedDB adapter are in draft PR #17; CI typecheck and unit tests pass |
+| Application implementation | In progress | Auction and pre-auction domain slices; React career setup and negotiation UI in follow-on PR; browser save/reload tests added |
 
 ## Top blockers / risks
 1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
@@ -41,13 +41,20 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 ## Idea assessment
 The concept is clear enough to prototype. The broad cricket-manager category is already served. The strongest proposed differentiator is a living franchise world with leadership politics, culture, relationships and rival memory. Commercial viability and retention remain unproven. See [IDEA_VALIDATION_10_PERSPECTIVES.md](IDEA_VALIDATION_10_PERSPECTIVES.md).
 
-## Free-to-play direction\nFree-to-play is now a product requirement. The free game must support a complete multi-season career and fair simulation, not merely a demo. Optional cosmetics or voluntary supporter funding may be researched later; no revenue model is approved. See [MONETISATION.md](MONETISATION.md).\n\n## Next recommended actions
-1. Validate the unique promise with target users (IPL-011).
-2. Build the offline simulation spike: create career → run seeded auction → save/reload offline (IPL-013).
-3. Use fictional player/franchise data while rights research runs in parallel (IPL-014).
-4. Obtain cricket domain review of the prototype ruleset (IPL-012).
-5. Prepare the fictional content and playtest package (IPL-015).
-6. Only then expand auction UX and rival AI.
+## Free-to-play direction\nFree-to-play is now a product requirement. The free game must support a complete multi-season career and fair simulation, not merely a demo. Optional cosmetics or voluntary supporter funding may be researched later; no revenue model is approved. See [MONETISATION.md](MONETISATION.md).\n\n## Current implementation slice
+- Career setup allows selection of a fictional franchise and per-career configuration of the pre-auction signing cap, contract duration, offer bounds, offer lifetime, counteroffer limit and custom-player permission.
+- Pre-auction domain engine supports competing offers, player-agent choices, counteroffers, purse reservations, offer expiry and one optional custom player. The signing cap is not hardcoded to five.
+- React/Vite browser UI is being added for franchise setup, player market, offer management, custom player creation and signing-window hand-off.
+- Automated quality gates are being expanded to strict typecheck, Vitest unit/integration tests, fast-check invariants, production build, Playwright browser journeys, IndexedDB reload and axe accessibility checks.
+- All prototype teams and players remain fictional. The rival-interest button is a test fixture action, not finished rival AI.
+
+## Next recommended actions
+1. Complete CI and review the career setup/pre-auction UI vertical slice.
+2. Implement and test a proper local persistence migration/validation layer.
+3. Build the main auction interface using the same pure TypeScript engine.
+4. Expand rival market behaviour from test fixtures into independent franchise agents.
+5. Validate the unique promise with target users (IPL-011) and obtain cricket domain review (IPL-012).
+6. Keep rights research (IPL-014) and fictional playtest preparation (IPL-015) active in parallel.
 
 ## Status rule
 Only mark work Done after code/docs are committed and acceptance criteria verified. A design statement is not implementation. Update this file at each project review and milestone transition.
