@@ -227,7 +227,7 @@ export default function App() {
       <section className="panel setup">
         <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your era</h2></div><span className="tag">HISTORICAL FRANCHISE MODE</span></div>
         <div className="rules-grid season-setup-grid">
-          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); const first = getFranchisesForSeason(year)[0]; setSelectedHistoricalFranchiseId(first.id); }}>
+          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
             {IPL_SEASONS.slice().reverse().map((year) => <option key={year} value={year}>{year} season</option>)}
           </select><small>Choose a historical starting point from 2008 onward.</small></label>
           <label>Franchise type<select value={franchiseMode} onChange={(e) => setFranchiseMode(e.target.value as "REAL" | "CUSTOM")}><option value="REAL">Take over an IPL franchise</option><option value="CUSTOM">Create my own franchise</option></select><small>Custom clubs replace one team from this season; team count stays unchanged.</small></label>
