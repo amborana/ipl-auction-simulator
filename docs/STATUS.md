@@ -29,7 +29,7 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 | Ten-perspective idea assessment | Done | Desk assessment; not proof of market demand |
 | Production readiness checklist | Done | Prototype, alpha, beta and release gates |
 | GitHub issues | Done | IPL-001 to IPL-015 created |
-| Application implementation | In progress | Auction and pre-auction domain slices; React career setup and negotiation UI in draft PR #25; CI typecheck, 17 Vitest tests, build and 3 Playwright tests pass |
+| Application implementation | In progress | Auction and pre-auction domain slices; React career setup and negotiation UI in draft PR #25; CI run #13 passes: strict typecheck, 17 Vitest tests (including 150 generated property cases), production build and 3 Playwright tests |
 
 ## Top blockers / risks
 1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
