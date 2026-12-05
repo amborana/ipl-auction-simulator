@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build season-scoped IPL player aggregates from Cricsheet's IPL JSON archive.
- * Download and extract the IPL JSON archive, then run:
+ * Download https://cricsheet.org/downloads/ipl_json.zip, extract it, then run:
  * node scripts/import-cricsheet-ipl.mjs <extracted-json-directory>
  *
  * Player roles, nationality, age, styles, ratings and auction prices are not inferred.
@@ -15,7 +15,7 @@ if (!inputDir) {
   process.exit(1);
 }
 
-const sourceUrl = "https://cricsheet.org/downloads/";
+const sourceUrl = "https://cricsheet.org/downloads/ipl_json.zip";
 const retrievedAt = new Date().toISOString();
 const files = (await readdir(resolve(inputDir))).filter((name) => name.toLowerCase().endsWith(".json")).sort();
 if (files.length === 0) throw new Error("No JSON match files found in the supplied directory.");
@@ -23,12 +23,19 @@ if (files.length === 0) throw new Error("No JSON match files found in the suppli
 const seasons = new Map();
 const nonBowlerDismissals = new Set(["run out", "retired hurt", "obstructing the field", "retired out", "handled the ball"]);
 
+function normalizeSeason(value) {
+  const text = String(value ?? "");
+  if (text.includes("/")) {
+    const second = text.split("/")[1] ?? "";
+    return Number(second.length === 2 ? "20" + second : second);
+  }
+  return Number(text.slice(0, 4));
+}
+
 for (const file of files) {
   const match = JSON.parse(await readFile(join(resolve(inputDir), file), "utf8"));
   const info = match.info ?? {};
-  const dates = info.dates ?? [];
-  const seasonValue = info.season ?? (dates[0] ? String(dates[0]).slice(0, 4) : null);
-  const seasonText = String(seasonValue);\n  const season = seasonText.includes("/")\n    ? Number(seasonText.split("/")[1]?.length === 2 ? `20${seasonText.split("/")[1]}` : seasonText.split("/")[1])\n    : Number(seasonText.slice(0, 4));
+  const season = normalizeSeason(info.season ?? info.dates?.[0]);
   if (!Number.isInteger(season) || season < 2008 || season > 2100) continue;
 
   const nameToId = new Map(Object.entries(info.registry?.people ?? {}).map(([name, id]) => [name, id]));
@@ -37,7 +44,8 @@ for (const file of files) {
   const appeared = new Set();
 
   const ensure = (name) => {
-    const id = nameToId.get(name) ?? `name:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    if (!name) return null;
+    const id = nameToId.get(name) ?? "name:" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     if (!players.has(id)) players.set(id, {
       playerId: id,
       name,
@@ -50,7 +58,12 @@ for (const file of files) {
     return players.get(id);
   };
 
+  for (const teamPlayers of Object.values(info.players ?? {})) {
+    for (const playerName of teamPlayers ?? []) appeared.add(playerName);
+  }
+
   for (const innings of match.innings ?? []) {
+    if (innings.super_over) continue;
     const inningsBattingRuns = new Map();
     const inningsBatters = new Set();
     const inningsBowlingFigures = new Map();
@@ -64,6 +77,7 @@ for (const file of files) {
 
         const batterStats = ensure(batter);
         const bowlerStats = ensure(bowler);
+        if (!batterStats || !bowlerStats) continue;
         const runs = delivery.runs ?? {};
         const extras = delivery.extras ?? {};
         const batterRuns = Number(runs.batter ?? 0);
@@ -75,8 +89,8 @@ for (const file of files) {
         inningsBattingRuns.set(batter, (inningsBattingRuns.get(batter) ?? 0) + batterRuns);
         batterStats.batting.runs += batterRuns;
         if (!isWide) batterStats.batting.balls += 1;
-        if (batterRuns === 4) batterStats.batting.fours += 1;
-        if (batterRuns === 6) batterStats.batting.sixes += 1;
+        if (batterRuns === 4 && !runs.non_boundary) batterStats.batting.fours += 1;
+        if (batterRuns === 6 && !runs.non_boundary) batterStats.batting.sixes += 1;
 
         if (!isWide && !isNoBall) bowlerStats.bowling.balls += 1;
         const bowlerConceded = Math.max(0,
@@ -93,7 +107,7 @@ for (const file of files) {
             bowlerStats.bowling.wickets += 1;
             inningsBowlingFigures.get(bowler).wickets += 1;
           }
-          if (!["retired hurt", "obstructing the field"].includes(dismissal)) {
+          if (!["retired hurt", "obstructing the field"].includes(dismissal) && out) {
             out.batting.dismissals += 1;
           }
         }
@@ -102,6 +116,7 @@ for (const file of files) {
 
     for (const name of inningsBatters) {
       const batter = ensure(name);
+      if (!batter) continue;
       batter.batting.innings += 1;
       const score = inningsBattingRuns.get(name) ?? 0;
       if (score >= 100) batter.batting.hundreds += 1;
@@ -109,7 +124,8 @@ for (const file of files) {
     }
 
     for (const [name, figures] of inningsBowlingFigures) {
-      const bowling = ensure(name).bowling;
+      const bowling = ensure(name)?.bowling;
+      if (!bowling) continue;
       const best = bowling.bestFigures;
       if (!best || figures.wickets > best.wickets ||
         (figures.wickets === best.wickets && figures.runs < best.runs)) {
@@ -118,7 +134,10 @@ for (const file of files) {
     }
   }
 
-  for (const name of appeared) ensure(name).matches += 1;
+  for (const name of appeared) {
+    const player = ensure(name);
+    if (player) player.matches += 1;
+  }
 }
 
 const records = [...seasons.values()].flatMap((players) => [...players.values()])
@@ -151,5 +170,5 @@ const output = {
 const outputDir = resolve("prototype/src/data");
 await mkdir(outputDir, { recursive: true });
 await writeFile(join(outputDir, "ipl-player-seasons.json"), JSON.stringify(output, null, 2) + "\n");
-console.log(`Imported ${records.length} player-season records across ${output.coverage.length} seasons.`);
-console.log("Validate aggregates against official scorecards before production use.");
+console.log("Imported " + records.length + " player-season records across " + output.coverage.length + " seasons.");
+console.log("Review source coverage and validate aggregates against official scorecards before release.");
