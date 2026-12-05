@@ -12,7 +12,7 @@ import {
   type PreAuctionRules,
   type PreAuctionState,
 } from "./pre-auction";
-import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket } from "./ipl-seasons";
+import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket, getDefaultAuctionPurseCr } from "./ipl-seasons";
 import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 
@@ -47,7 +47,7 @@ export default function App() {
   const [market, setMarket] = useState<PreAuctionState | null>(null);
   const [careerId, setCareerId] = useState("");
   const [seasonYear, setSeasonYear] = useState(DEFAULT_IPL_SEASON);
-  const [initialPurseCr, setInitialPurseCr] = useState(120);
+  const [initialPurseCr, setInitialPurseCr] = useState(getDefaultAuctionPurseCr(DEFAULT_IPL_SEASON));
   const [playerSearch, setPlayerSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [teamFilter, setTeamFilter] = useState("ALL");
@@ -259,7 +259,7 @@ export default function App() {
       <section className="panel setup">
         <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your era</h2></div><span className="tag">HISTORICAL FRANCHISE MODE</span></div>
         <div className="rules-grid season-setup-grid">
-          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
+          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); setInitialPurseCr(getDefaultAuctionPurseCr(year)); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
             {IPL_SEASONS.slice().reverse().map((year) => <option key={year} value={year}>{year} season {getAvailablePlayerPoolSeasons().includes(year) ? "· data ready" : "· import required"}</option>)}
           </select><small>Choose a historical starting point from 2008 onward.</small></label>
           <label>Franchise type<select value={franchiseMode} onChange={(e) => setFranchiseMode(e.target.value as "REAL" | "CUSTOM")}><option value="REAL">Take over an IPL franchise</option><option value="CUSTOM">Create my own franchise</option></select><small>Custom clubs replace one team from this season; team count stays unchanged.</small></label>
@@ -274,7 +274,7 @@ export default function App() {
         <div className="franchise-preview"><span className="team-mark">{getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name.split(" ").map((word) => word[0]).join("")}</span><div><strong>{franchiseMode === "CUSTOM" ? (customFranchiseName.trim() || "Your custom franchise") : getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name}</strong><small>{franchiseMode === "CUSTOM" ? `Replaces ${getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name} in ${seasonYear}` : `Competing in IPL ${seasonYear}`}</small></div></div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
         <div className="rules-grid purse-setup-grid">
-          <label>Starting purse per franchise (₹ crore)<input aria-label="Starting purse per franchise in crore" type="number" min="1" max="1000" step="1" value={initialPurseCr} onChange={(e) => setInitialPurseCr(Number(e.target.value))}/><small>Default ₹120 Cr. Applied consistently to every franchise in this career.</small></label>
+          <label>Starting purse per franchise (₹ crore)<input aria-label="Starting purse per franchise in crore" type="number" min="1" max="1000" step="1" value={initialPurseCr} onChange={(e) => setInitialPurseCr(Number(e.target.value))}/><small>Season defaults: ₹120 Cr (2025), ₹125 Cr (2026), ₹130 Cr (2027). Older seasons use an editable ₹120 Cr simulation default.</small></label>
         </div>
         <div className="rules-grid">
           <label>Maximum pre-auction signings<input aria-label="Maximum pre-auction signings" type="number" min="0" max="15" value={rules.maxSigningsPerFranchise} onChange={(e) => setRules({ ...rules, maxSigningsPerFranchise: Number(e.target.value) })}/><small>Not fixed to five. Choose any cap from 0 to 15.</small></label>
