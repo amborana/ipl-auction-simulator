@@ -50,9 +50,9 @@ Some Windows systems enforce user-mode Code Integrity policies that reject unsig
 After pulling the change, perform a clean dependency install from Command Prompt:
 
 ```cmd
-cd /d "D:\\Git\\IPL Manager\\ipl-auction-simulator"
+cd /d "D:\Git\\IPL Manager\\ipl-auction-simulator"
 git pull origin chore/windows-local-setup
-cd /d "D:\\Git\\IPL Manager\\ipl-auction-simulator\\prototype"
+cd /d "D:\Git\\IPL Manager\\ipl-auction-simulator\\prototype"
 rmdir /s /q node_modules
 npm.cmd install
 npm.cmd run dev -- --open
