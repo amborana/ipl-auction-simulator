@@ -71,7 +71,7 @@ for (const file of files) {
         const isWide = Number(extras.wides ?? 0) > 0;
         const isNoBall = Number(extras.noballs ?? extras.no_balls ?? 0) > 0;
 
-        batterStats.batting.runs += batterRuns;
+        inningsBatters.add(batter);\n        inningsBattingRuns.set(batter, (inningsBattingRuns.get(batter) ?? 0) + batterRuns);\n        batterStats.batting.runs += batterRuns;
         if (!isWide) batterStats.batting.balls += 1;
         if (batterRuns === 4) batterStats.batting.fours += 1;
         if (batterRuns === 6) batterStats.batting.sixes += 1;
@@ -81,11 +81,11 @@ for (const file of files) {
           - Number(extras.byes ?? 0)
           - Number(extras.legbyes ?? 0)
           - Number(extras.penalty ?? 0);
-        bowlerStats.bowling.runsConceded += Math.max(0, bowlerConceded);
+        bowlerStats.bowling.runsConceded += Math.max(0, bowlerConceded);\n        const bowlingFigure = inningsBowlingFigures.get(bowler) ?? { runs: 0, wickets: 0 };\n        bowlingFigure.runs += Math.max(0, bowlerConceded);\n        inningsBowlingFigures.set(bowler, bowlingFigure);
 
         for (const wicket of delivery.wickets ?? []) {
           const out = ensure(wicket.player_out);
-          if (!nonBowlerDismissals.has(String(wicket.kind ?? "").toLowerCase())) bowlerStats.bowling.wickets += 1;
+          if (!nonBowlerDismissals.has(String(wicket.kind ?? "").toLowerCase())) {\n            bowlerStats.bowling.wickets += 1;\n            inningsBowlingFigures.get(bowler).wickets += 1;\n          }
           if (!["retired hurt", "obstructing the field"].includes(String(wicket.kind ?? "").toLowerCase())) {
             out.batting.dismissals += 1;
           }
