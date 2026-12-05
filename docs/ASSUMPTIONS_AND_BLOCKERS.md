@@ -18,7 +18,7 @@ This document separates agreed direction from assumptions that must be tested. A
 | A-07 | Web-first is a useful development/distribution path | Medium | Test mobile browser usability and acquisition | Product |
 | A-08 | Real IPL branding/data is not required to prove the core loop | High | Prototype with fictional clubs and players | Product/legal |
 | A-09 | A deterministic TypeScript engine can handle target season/auction workload | Medium | Benchmark spike on low/mid-range devices | Engineering |
-| A-10 | Optional cloud sync can be deferred | Medium | Validate single-device prototype use | Product |
+| A-10 | Optional cloud sync can be deferred | Medium | Validate single-device prototype use | Product |\n| A-11 | A complete free-to-play core can attract and retain users without paid gameplay advantages | Low | Prototype playtests, retention cohorts and player interviews | Product |\n| A-12 | Optional cosmetics/supporter funding could help sustain development without fragmenting the player base | Low | Concept tests and cost modelling; do not build before evidence | Product |
 
 ## 2. Decisions required before production scope is frozen
 1. Exact first target platform: desktop web, mobile web, Android, or responsive web simultaneously.
@@ -28,7 +28,7 @@ This document separates agreed direction from assumptions that must be tested. A
 5. Team/franchise identity: licensed official clubs or fictional equivalents.
 6. Role depth: are owner/manager/coach/captain all fully playable at first release, or is manager the first complete role?
 7. Match scope for MVP: season outcomes only, simplified tactical match centre, or full match simulation.
-8. Monetisation model and target price/regions.
+8. Optional funding approach, if any, and the operating-cost ceiling compatible with a genuinely free core.
 9. Whether cloud sync is a launch requirement.
 10. Whether multiplayer is a real product requirement or a future possibility.
 
@@ -59,7 +59,7 @@ A multi-season game is only trustworthy if saves survive updates. **Gate:** vers
 Payments, user accounts, analytics, minors, privacy notices, consumer law, store policies and regional tax obligations require specialist review before launch.
 
 ## 4. Non-blockers for prototype
-No official licences, no 3D, no commentary voice, no cloud backend, no multiplayer, no final monetisation, no full match engine, no complete historical database. Do not let these stop a fictional vertical slice.
+No official licences, no 3D, no commentary voice, no cloud backend, no multiplayer, no selected optional funding model, no full match engine, no complete historical database. Free-to-play itself is a product requirement, not a blocker. Do not let these stop a fictional vertical slice.
 
 ## 5. Dependency order
 Product promise → ruleset scope → data/rights strategy → offline simulation spike → domain model → local save → auction vertical slice → playtest → rival culture/youth → season/match systems → cloud/platform → commercial launch.
