@@ -12,7 +12,8 @@ describe("season-aware IPL franchise catalogue", () => {
 
   it("uses season-correct historical franchise names", () => {
     expect(getFranchisesForSeason(2008).find((team) => team.id === "delhi-daredevils")?.name).toBe("Delhi Daredevils");
-    expect(getFranchisesForSeason(2019).find((team) => team.id === "delhi-capitals")?.name).toBe("Delhi Capitals");\n    expect(getFranchisesForSeason(2021).find((team) => team.id === "punjab-kings")?.name).toBe("Punjab Kings");
+    expect(getFranchisesForSeason(2019).find((team) => team.id === "delhi-capitals")?.name).toBe("Delhi Capitals");
+    expect(getFranchisesForSeason(2021).find((team) => team.id === "punjab-kings")?.name).toBe("Punjab Kings");
     expect(getFranchisesForSeason(2016).some((team) => team.id === "rising-pune-supergiant")).toBe(true);
     expect(getFranchisesForSeason(2016).some((team) => team.id === "chennai-super-kings")).toBe(false);
   });
