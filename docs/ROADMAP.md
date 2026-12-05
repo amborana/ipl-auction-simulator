@@ -1,11 +1,16 @@
 # Development Roadmap
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Planning style:** Milestone-based; dates only after estimates  
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
+
+## Discovery — Prototype 0
+Validate target audience and differentiating promise; review one prototype ruleset; prepare fictional player/franchise content; prove offline TypeScript simulation and local persistence.
+
+**Exit:** at least five observed prototype sessions, one documented target segment, reproducible seeded auction, offline save/reload, and a decision to proceed/revise/stop.
 
 ## M0 — Foundation (Alpha 0.1)
-Repository conventions, CI, React/Vite shell, Java/Spring modular skeleton, database baseline, design tokens, career setup shell, player identity/provenance and local save proof of concept.
+Repository conventions, CI, React/Vite shell, domain model, player identity/provenance, career creation, local save/load and import/export. Add Spring Boot only when cloud account/sync needs are validated.
 
 **Exit:** clean local setup, app builds, tests run, career shell can be created and saved locally.
 
@@ -27,7 +32,7 @@ Culture profiles, leadership personalities/authority, persistent memories, rival
 ## M4 — Youth and development (Alpha 0.4)
 Generated prospects, uncertain scouting, academy, net training, workload, opportunities and progression.
 
-**Exit:** players develop differently; training has trade-offs; potential is not guaranteed.
+**Exit:** players develop differently; training has trade-offs; potential is not a guarantee.
 
 ## M5 — Season and match management (Alpha 0.5)
 Schedule, standings, NRR, playoffs, match preview, probabilistic engine, text timeline, tactical choices and report.
