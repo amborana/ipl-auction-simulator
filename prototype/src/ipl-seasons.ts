@@ -49,15 +49,16 @@ function withRenamedFranchises(year: number): IplFranchiseRecord[] {
     const active = teams.filter((team) => !excluded.has(team.id) && team.id !== "deccan-chargers");
     const risingPuneSeason = year === 2016\n      ? { ...risingPune, name: "Rising Pune Supergiants" }\n      : risingPune;\n    return [...active, sunrisers, gujaratLions, risingPuneSeason];
   }
-  if (year >= 2018 && year <= 2021) {
+  if (year >= 2018) {
     teams.splice(teams.findIndex((team) => team.id === "deccan-chargers"), 1, sunrisers);
   }
-  if (year >= 2022) {
+  if (year >= 2019) {
     teams.splice(teams.findIndex((team) => team.id === "delhi-daredevils"), 1, delhiCapitals);
-    teams.splice(teams.findIndex((team) => team.id === "kings-xi-punjab"), 1, punjabKings);
-    teams.splice(teams.findIndex((team) => team.id === "deccan-chargers"), 1, sunrisers);
-    teams.push(gujaratTitans, lucknow);
   }
+  if (year >= 2021) {
+    teams.splice(teams.findIndex((team) => team.id === "kings-xi-punjab"), 1, punjabKings);
+  }
+  if (year >= 2022) teams.push(gujaratTitans, lucknow);
   return teams;
 }
 
