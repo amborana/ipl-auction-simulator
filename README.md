@@ -30,7 +30,7 @@ This is a management game, not a manual cricket game. The first playable slice p
 ## Proposed stack
 React + TypeScript + Vite; TypeScript offline simulation core; IndexedDB/PWA local saves; Java 21+ / Spring Boot modular cloud API only when needed; PostgreSQL; Capacitor for a later Android wrapper. See the architecture and language decision documents.
 
-## Scope boundary
+## Free-to-play commitment\nThe intended game is free to play. The complete core management experience—including multi-season career progression and offline local saves—must remain free. Any future purchases or ads, if introduced at all, must be optional and must never sell competitive advantage or gate essential gameplay. See [Monetisation](docs/MONETISATION.md).\n\n## Scope boundary
 Early releases prioritise career setup, player data integrity, auction planning and simulation, rival AI and local persistence. Staff/culture/youth and season/match systems follow in stages. Full ball-by-ball simulation, 3D player animation, broadcast presentation, voice commentary and multiplayer are deferred.
 
 ## Working agreement
