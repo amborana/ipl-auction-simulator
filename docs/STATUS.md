@@ -1,27 +1,52 @@
 # Project Status
 
-**Last updated:** 2026-12-04  
-**Overall status:** M0 — foundation and product definition  
-**Implementation:** Not started; initial documentation baseline is being committed
+**Last updated:** 2026-12-05  
+**Overall status:** M0 — project definition and prototype readiness  
+**Implementation:** Application code not started; project planning baseline expanded
 
-## Confirmed decisions
-Management simulator first; no sophisticated match simulation in early releases; initial match presentation is text-first and explanatory; later tactical estimates remain uncertain and contextual; nine rival franchises are autonomous organisations; culture, people, memory and relationships influence AI; scouting, academy, net training and development trade-offs are core; historical facts are separate from simulated state; web/PWA first and Android later; offline career with optional sync; premium UI and selective 3D/audio later; monetisation is not pay-to-win.
+## Confirmed direction
+- Management simulator first; early release is not a manual batting/bowling game.
+- First prototype is a local-first, offline-capable vertical slice.
+- Early match presentation is text-first; advanced match simulation is deferred.
+- Nine rival franchises should become independent organisations with culture, leadership, memory and strategy.
+- Staff, owner, director, coach and captain personalities influence decisions and relationships.
+- Youth scouting, academy, training and player development trade-offs are core later systems.
+- Historical facts are separate from simulated career state.
+- Web/PWA first; Android later.
+- Monetisation must not be pay-to-win.
+
+## Architecture recommendation
+TypeScript owns the first offline game engine and client domain logic. Java/Spring Boot is deferred for optional cloud backup/sync, accounts, content administration and ingestion. Do not duplicate simulation rules in two languages. A browser offline-simulation spike is a gate before broader implementation.
 
 ## Current milestone: M0
 | Workstream | Status | Notes |
 |---|---|---|
-| Product direction | Done | Captured in PRD and GDD |
-| Architecture proposal | Drafted | Validate with technical spikes |
-| Monetisation principles | Drafted | Pricing validation pending |
-| Data/licensing policy | Drafted | Rights review before assets |
-| GitHub repository | Done | Using `amborana/ipl-auction-simulator`; rename remains manual in Settings |
-| Documentation baseline | In progress | Initial markdown set being committed |
-| Initial issue backlog | In progress | Ten detailed tickets |
-| Project board | Partial | Issues + workbook; create GitHub Projects board through GitHub UI |
-| Application implementation | Not started | Start with IPL-001 then app foundations |
+| Product requirements and game design | Done | Captured in PRD and GDD |
+| Architecture and language plan | Drafted | Offline-engine spike still required |
+| Detailed implementation plan | Done | Vertical-slice phases and first 30 work sessions |
+| Assumptions and blockers register | Done | Rights, cricket expertise, validation and scope are key risks |
+| Non-technical production plan | Done | Data, rights, art, audio, QA, research and operations |
+| Ten-perspective idea assessment | Done | Directional desk assessment; not proof of market demand |
+| Production readiness checklist | Done | Prototype, alpha, beta and release gates |
+| GitHub repository and initial issues | Done | Ten original issues are live |
+| Application implementation | Not started | Begin with validation and offline-engine proof |
 
-## Risks
-Rights to IPL marks, team/player branding, likeness and datasets; free-tier quotas and billing; auction AI/economy balance; source reliability/licensing; match simulation scope.
+## Top blockers / risks
+1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
+2. No target-user interviews or prototype playtests yet; differentiation is a hypothesis.
+3. Cricket rules and auction format need season-specific expert review.
+4. Offline simulation architecture needs a working proof and device benchmark.
+5. The complete vision is too broad for one first release; enforce staged scope.
+
+## Idea assessment
+The concept is clear enough to prototype. The broad cricket-manager category is already served. The strongest proposed differentiator is a living franchise world with leadership politics, culture, relationships and rival memory. Commercial viability and retention remain unproven. See [IDEA_VALIDATION_10_PERSPECTIVES.md](IDEA_VALIDATION_10_PERSPECTIVES.md).
+
+## Next recommended actions
+1. Validate the unique promise with target users.
+2. Build the offline simulation spike: create career → run seeded auction → save/reload offline.
+3. Use fictional player/franchise data while rights research runs in parallel.
+4. Obtain cricket domain review of the prototype ruleset.
+5. Only then expand auction UX and rival AI.
 
 ## Status rule
-Only mark Done after code/docs are committed and acceptance criteria verified. A design statement is not implementation. Update this file at each project review and milestone transition.
+Only mark work Done after code/docs are committed and acceptance criteria verified. A design statement is not implementation. Update this file at each project review and milestone transition.
