@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Overall status:** M0 — project definition and prototype readiness  
-**Implementation:** Application code not started; detailed planning baseline is now committed
+**Implementation:** First TypeScript offline-engine/persistence spike is in review; browser UI and end-to-end flow not yet implemented
 
 ## Confirmed direction
 - Management simulator first; early release is not a manual batting/bowling game.
@@ -29,7 +29,7 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 | Ten-perspective idea assessment | Done | Desk assessment; not proof of market demand |
 | Production readiness checklist | Done | Prototype, alpha, beta and release gates |
 | GitHub issues | Done | IPL-001 to IPL-015 created |
-| Application implementation | Not started | Start with discovery and offline-engine proof |
+| Application implementation | In progress | Seeded auction core and IndexedDB adapter are in draft PR #17; CI typecheck and unit tests pass |
 
 ## Top blockers / risks
 1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
