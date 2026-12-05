@@ -144,6 +144,7 @@ export default function App() {
       const selectedTeam = Object.values(next.franchises).find((team) => team.id.startsWith("custom-replacement-")) ?? next.franchises[franchiseMode === "REAL" ? selectedHistoricalFranchiseId : `custom-replacement-${selectedHistoricalFranchiseId}`];
       if (!selectedTeam) throw new Error("Could not resolve the selected franchise");
       setUserFranchiseId(selectedTeam.id);
+      setSelectedPlayerId(Object.keys(next.players)[0] ?? "");
       setReplacedFranchiseId(next.replacedFranchiseId);
       setMarket(next);
       setCareerId(crypto.randomUUID());
@@ -284,7 +285,8 @@ export default function App() {
       </section>
       <div className="workspace">
         <section className="panel market-panel">
-          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>\n          <div className="data-warning"><span>!</span><div><strong>Real IPL player records</strong>{players.length} season-scoped player records loaded · {players.filter((player) => player.seasonStats).length} with verified batting/bowling aggregates. Auction valuations are game estimates, not historical sale prices. {players.some((player) => !player.seasonStats) ? "Run the Cricsheet import to add full season scorecards and unlock older seasons." : "Season scorecards are available for this player pool."}</div></div>
+          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>
+          <div className="data-warning"><span>!</span><div><strong>Real IPL player records</strong>{players.length} season-scoped player records loaded · {players.filter((player) => player.seasonStats).length} with verified batting/bowling aggregates. Auction valuations are game estimates, not historical sale prices. {players.some((player) => !player.seasonStats) ? "Run the Cricsheet import to add full season scorecards and unlock older seasons." : "Season scorecards are available for this player pool."}</div></div>
           <div className="player-list">
             {players.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
               <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{roleLabel(player.role)} · {player.seasonMatches ?? 0} matches{player.team ? ` · ${player.team}` : ""} · Game estimate {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
@@ -293,8 +295,18 @@ export default function App() {
           <div className="player-detail">
             <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
             <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{selectedPlayer?.team ? ` · ${selectedPlayer.team}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
-            {selectedPlayer?.attributes && <div className="detail-stats">{Object.entries(selectedPlayer.attributes).map(([attribute, value]) => <span key={attribute}><small>{attribute}</small><b>{value} / {rules.maximumPlayerAttribute}</b></span>)}</div>}
-            <div className="detail-stats"><span><small>Expected salary</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
+            {selectedPlayer?.seasonStats ? <div className="real-stat-grid">
+              <span><small>Runs</small><b>{selectedPlayer.seasonStats.batting.runs}</b></span>
+              <span><small>Batting average</small><b>{statValue(selectedPlayer.seasonStats.batting.average)}</b></span>
+              <span><small>Strike rate</small><b>{statValue(selectedPlayer.seasonStats.batting.strikeRate)}</b></span>
+              <span><small>4s / 6s</small><b>{selectedPlayer.seasonStats.batting.fours} / {selectedPlayer.seasonStats.batting.sixes}</b></span>
+              <span><small>50s / 100s</small><b>{selectedPlayer.seasonStats.batting.fifties} / {selectedPlayer.seasonStats.batting.hundreds}</b></span>
+              <span><small>Wickets</small><b>{selectedPlayer.seasonStats.bowling.wickets}</b></span>
+              <span><small>Bowling economy</small><b>{statValue(selectedPlayer.seasonStats.bowling.economy)}</b></span>
+              <span><small>Best bowling</small><b>{selectedPlayer.seasonStats.bowling.bestFigures ? `${selectedPlayer.seasonStats.bowling.bestFigures.wickets}/${selectedPlayer.seasonStats.bowling.bestFigures.runs}` : "—"}</b></span>
+            </div> : <p className="muted stats-missing">Real player identity and season appearances are loaded. Batting and bowling scorecards are not imported yet; run <code>npm run data:import:cricsheet</code> to populate the statistics.</p>}
+            <p className="source-note">{selectedPlayer?.seasonStats ? `Statistics source: ${selectedPlayer.seasonStats.source}.` : "2026 roster metadata: openIPL, derived from Cricsheet (CC BY 4.0)."} Role basis: {selectedPlayer?.roleBasis === "VERIFIED_SOURCE" ? "sourced roster metadata" : "season-statistical estimate"}. Market valuation is simulated.</p>
+            <div className="detail-stats"><span><small>Game valuation</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
             <div className="offer-form">
               <label>Offer salary (lakh)<input type="number" min={rules.minimumOfferLakhs} max={rules.maximumOfferLakhs} value={salary} onChange={(e) => setSalary(Number(e.target.value))}/></label>
               <label>Contract<select value={contractYears} onChange={(e) => setContractYears(Number(e.target.value))}>{Array.from({ length: rules.maxContractYears }, (_, i) => <option key={i+1} value={i+1}>{i+1} year{i ? "s" : ""}</option>)}</select></label>
