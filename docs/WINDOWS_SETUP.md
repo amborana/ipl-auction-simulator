@@ -36,7 +36,7 @@ To launch after updating, double-click `run-windows.bat`.
 
 ## Current branch setting
 
-The scripts currently use `feat/career-setup-preauction-ui`, because the browser prototype is being developed on that branch and its pull request has not yet been merged into the default branch. Once the feature is merged, change `PROJECT_BRANCH` in both setup and update scripts to `main` (or the repository's then-current default branch).
+The scripts currently use `chore/windows-local-setup`, which contains both the current browser prototype and the Windows scripts. When this setup change is merged into the career UI branch, change `PROJECT_BRANCH` in both batch files to `feat/career-setup-preauction-ui`. Once that feature is merged to the default branch, change it again to `main` (or the repository's then-current default branch).
 
 ## Important scope note
 
