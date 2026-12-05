@@ -257,7 +257,8 @@ export default function App() {
           </div>
           <div className="player-detail">
             <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
-            <p className="muted">{selectedPlayer?.role.replace("_", " ")} · Minimum expectation {money(selectedPlayer?.minimumSalaryLakhs ?? 0)}</p>
+            <p className="muted">{selectedPlayer?.role.replace("_", " ")}{selectedPlayer?.age ? ` · Age ${selectedPlayer.age}` : ""} · Minimum expectation {money(selectedPlayer?.minimumSalaryLakhs ?? 0)}</p>
+            {selectedPlayer?.attributes && <div className="detail-stats">{Object.entries(selectedPlayer.attributes).map(([attribute, value]) => <span key={attribute}><small>{attribute}</small><b>{value} / {rules.maximumPlayerAttribute}</b></span>)}</div>}
             <div className="detail-stats"><span><small>Expected salary</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
             <div className="offer-form">
               <label>Offer salary (lakh)<input type="number" min={rules.minimumOfferLakhs} max={rules.maximumOfferLakhs} value={salary} onChange={(e) => setSalary(Number(e.target.value))}/></label>
