@@ -109,7 +109,9 @@ export function createSeasonMarket(
   rules: PreAuctionRules,
   year: number,
   choice: CareerFranchiseChoice,
+  purseLakhs = 12_000,
 ) {
+  if (!Number.isSafeInteger(purseLakhs) || purseLakhs <= 0) throw new Error("Starting purse must be a positive whole number of lakh");
   const resolved = resolveCareerFranchises(year, choice);
   return {
     ...createPreAuctionState({
@@ -118,7 +120,7 @@ export function createSeasonMarket(
       franchises: resolved.franchises.map((team) => ({
         id: team.id,
         displayName: team.name,
-        purseLakhs: 9000,
+        purseLakhs,
         rosterLimit: 25,
         signedPlayerIds: [],
         prestigeBps: team.prestigeBps,
