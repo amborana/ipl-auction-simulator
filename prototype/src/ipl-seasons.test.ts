@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getFranchisesForSeason, resolveCareerFranchises } from "./ipl-seasons";
+import { createSeasonMarket, getFranchisesForSeason, resolveCareerFranchises } from "./ipl-seasons";
+import type { PreAuctionRules } from "./pre-auction";
+
+const testRules: PreAuctionRules = {
+  maxSigningsPerFranchise: 3, maxContractYears: 3, minimumOfferLakhs: 20,
+  maximumOfferLakhs: 2000, offerLifetimeRounds: 2, maximumCounterRounds: 2,
+  allowCustomPlayer: true, customPlayerAttributeBudget: 160, maximumPlayerAttribute: 100,
+};
 
 describe("season-aware IPL franchise catalogue", () => {
   it("keeps the historical league size and membership by era", () => {
@@ -39,6 +46,16 @@ describe("season-aware IPL franchise catalogue", () => {
       customName: "Bengaluru Blazers",
       customCity: "Bengaluru",
     })).toThrow(/competed in the selected season/);
+  });
+
+  it("uses a ₹120 Cr default purse and accepts a custom whole-crore purse", () => {
+    expect(createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }).franchises["chennai-super-kings"]?.purseLakhs).toBe(12_000);
+    expect(createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 15_000).franchises["chennai-super-kings"]?.purseLakhs).toBe(15_000);
+  });
+
+  it("rejects invalid starting purse values", () => {
+    expect(() => createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 0)).toThrow(/positive whole number/);
+    expect(() => createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 120.5)).toThrow(/positive whole number/);
   });
 
   it("requires a custom team name and city", () => {
