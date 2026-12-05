@@ -1,4 +1,5 @@
-import { createPreAuctionState, type PreAuctionRules, type PlayerRole } from "./pre-auction";
+import { createPreAuctionState, type PreAuctionRules } from "./pre-auction";
+import type { PlayerRole } from "./auction";
 import { DEMO_PLAYERS } from "./demo-market";
 
 export interface IplFranchiseRecord {
