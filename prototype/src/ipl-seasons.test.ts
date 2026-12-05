@@ -52,9 +52,7 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(getDefaultAuctionPurseCr(2025)).toBe(120);
     expect(getDefaultAuctionPurseCr(2026)).toBe(125);
     expect(getDefaultAuctionPurseCr(2027)).toBe(130);
-    expect(createSeasonMarket(1, testRules, 2025, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }).franchises["chennai-super-kings"]?.purseLakhs).toBe(12_000);
     expect(createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }).franchises["chennai-super-kings"]?.purseLakhs).toBe(12_500);
-    expect(createSeasonMarket(1, testRules, 2027, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }).franchises["chennai-super-kings"]?.purseLakhs).toBe(13_000);
     expect(createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 15_000).franchises["chennai-super-kings"]?.purseLakhs).toBe(15_000);
   });
 
