@@ -69,6 +69,16 @@ function withRenamedFranchises(year: number): IplFranchiseRecord[] {
 export const IPL_SEASONS = Array.from({ length: 19 }, (_, index) => 2008 + index);
 export const DEFAULT_IPL_SEASON = 2026;
 
+/** Verified franchise auction-purse baselines for the current regulation cycle.
+ * Older seasons retain an editable simulation default until season-specific purse data is sourced.
+ */
+export function getDefaultAuctionPurseCr(year: number): number {
+  if (year === 2025) return 120;
+  if (year === 2026) return 125;
+  if (year === 2027) return 130;
+  return 120;
+}
+
 export function getFranchisesForSeason(year: number): readonly IplFranchiseRecord[] {
   if (!IPL_SEASONS.includes(year)) throw new Error(`Unsupported IPL season: ${year}`);
   return withRenamedFranchises(year);
@@ -109,7 +119,7 @@ export function createSeasonMarket(
   rules: PreAuctionRules,
   year: number,
   choice: CareerFranchiseChoice,
-  purseLakhs = 12_000,
+  purseLakhs = getDefaultAuctionPurseCr(year) * 100,
 ) {
   if (!Number.isSafeInteger(purseLakhs) || purseLakhs <= 0) throw new Error("Starting purse must be a positive whole number of lakh");
   const resolved = resolveCareerFranchises(year, choice);
