@@ -1,0 +1,3896 @@
+{
+  "datasetVersion": 1,
+  "season": 2026,
+  "source": {
+    "name": "openIPL",
+    "url": "https://github.com/sachin-dul/openIPL",
+    "license": "CC BY 4.0",
+    "attribution": "Player roster metadata derived from Cricsheet. Data dictionary and licence are in the source repository.",
+    "upstream": "Cricsheet",
+    "upstreamUrl": "https://cricsheet.org/",
+    "upstreamLicense": "CC BY 4.0",
+    "retrievedAt": "2026-12-05"
+  },
+  "coverage": {
+    "players": 204,
+    "season": 2026
+  },
+  "players": [
+    {
+      "id": "872b03f7",
+      "displayName": "A Badoni",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fcc21ace",
+      "displayName": "A Kamboj",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b2b4f545",
+      "displayName": "A Mhatre",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "acdc62f5",
+      "displayName": "A Nortje",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d7017798",
+      "displayName": "A Raghuvanshi",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2d140b79",
+      "displayName": "AA Kulkarni",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "350bb1b1",
+      "displayName": "AF Milne",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "4d7f517e",
+      "displayName": "AJ Hosein",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "6a26221c",
+      "displayName": "AK Markram",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9ca68676",
+      "displayName": "AM Ghazanfar",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "29e95537",
+      "displayName": "AM Rahane",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2e171977",
+      "displayName": "AR Patel",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e4cdf230",
+      "displayName": "AS Roy",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "8e514b4c",
+      "displayName": "Abdul Samad",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "82c10dac",
+      "displayName": "Abhinandan Singh",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BOWLER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f29185a1",
+      "displayName": "Abhishek Sharma",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ad3b6e95",
+      "displayName": "Abishek Porel",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b483905d",
+      "displayName": "Akash Singh",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BOWLER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d8d67045",
+      "displayName": "Akshat Raghuwanshi",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a3b0600d",
+      "displayName": "Aniket Verma",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "44aac2f0",
+      "displayName": "Arjun Tendulkar",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "12314277",
+      "displayName": "Arshad Khan",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "244048f6",
+      "displayName": "Arshdeep Singh",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "50c09020",
+      "displayName": "Ashok Sharma",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "84d9c311",
+      "displayName": "Ashutosh Sharma",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d45c29b1",
+      "displayName": "Ashwani Kumar",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "7c3c0337",
+      "displayName": "Auqib Nabi",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "eef2536f",
+      "displayName": "Avesh Khan",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "8f6dd463",
+      "displayName": "Azmatullah Omarzai",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2e81a32d",
+      "displayName": "B Kumar",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "449f4e3c",
+      "displayName": "B Muzarabani",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BOWLER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d5130a30",
+      "displayName": "B Sai Sudharsan",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 17,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e1b9f3a9",
+      "displayName": "BJ Dwarshuis",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "133bbd61",
+      "displayName": "Brijesh Sharma",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "172dff15",
+      "displayName": "C Bosch",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fe366f34",
+      "displayName": "C Connolly",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "eaa76d3c",
+      "displayName": "C Green",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5b7ab5a9",
+      "displayName": "CV Varun",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "844e79d1",
+      "displayName": "D Brevis",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f0af99a7",
+      "displayName": "D Ferreira",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "de7d833e",
+      "displayName": "D Madushanka",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2c25d4f5",
+      "displayName": "D Padikkal",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d67d5f00",
+      "displayName": "DA Miller",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "6c79c098",
+      "displayName": "DA Payne",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "23eeb873",
+      "displayName": "DL Chahar",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "13fc5c6d",
+      "displayName": "DS Rathi",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9e6032fa",
+      "displayName": "DV Malewar",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "bcf325d2",
+      "displayName": "Dhruv Jurel",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5750bcb4",
+      "displayName": "E Malinga",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "bf74b130",
+      "displayName": "FH Allen",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9a46c4e5",
+      "displayName": "GD Phillips",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e5437608",
+      "displayName": "GF Linde",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "cc61ee8f",
+      "displayName": "Gurjapneet Singh",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BOWLER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "235c2bb6",
+      "displayName": "H Klaasen",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "dbe50b21",
+      "displayName": "HH Pandya",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f986ca1a",
+      "displayName": "HV Patel",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c05edf8e",
+      "displayName": "Harpreet Brar",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "25228673",
+      "displayName": "Harsh Dubey",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ebcfef83",
+      "displayName": "Himmat Singh",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "752f7486",
+      "displayName": "Ishan Kishan",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "59559bc2",
+      "displayName": "J Overton",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "dadbdb68",
+      "displayName": "JA Duffy",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BOWLER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5574750c",
+      "displayName": "JC Archer",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "99b75528",
+      "displayName": "JC Buttler",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 17,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "1e66c162",
+      "displayName": "JD Unadkat",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3c55c703",
+      "displayName": "JG Bethell",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "462411b3",
+      "displayName": "JJ Bumrah",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ff154ecd",
+      "displayName": "JM Cox",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 0,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "800d2d97",
+      "displayName": "JM Sharma",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "0f721006",
+      "displayName": "JO Holder",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "989889ff",
+      "displayName": "JP Inglis",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "03806cf8",
+      "displayName": "JR Hazlewood",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fa2f1dde",
+      "displayName": "K Khejroliya",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e62dd25d",
+      "displayName": "K Rabada",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 17,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "68c56d09",
+      "displayName": "KA Jamieson",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5b8c830e",
+      "displayName": "KH Pandya",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a2f46292",
+      "displayName": "KK Ahmed",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BOWLER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "944533a5",
+      "displayName": "KK Nair",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b17e2f24",
+      "displayName": "KL Rahul",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "7b679de5",
+      "displayName": "Kartik Sharma",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5d2eea49",
+      "displayName": "Kartik Tyagi",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e48a4814",
+      "displayName": "Krish Bhagat",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "8d2c70ad",
+      "displayName": "Kuldeep Yadav",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "57ca01b3",
+      "displayName": "Kumar Kushagra",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f834dcfc",
+      "displayName": "L Ngidi",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "60aa2db3",
+      "displayName": "LG Pretorius",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2f9d0389",
+      "displayName": "LH Ferguson",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BOWLER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "50c6bc2b",
+      "displayName": "LS Livingstone",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "81c36ee9",
+      "displayName": "M Jansen",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a9fd84fb",
+      "displayName": "M Markande",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BOWLER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "64839cb3",
+      "displayName": "M Pathirana",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "85e0cf10",
+      "displayName": "M Prasidh Krishna",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "7dcb9bc9",
+      "displayName": "M Shahrukh Khan",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "cf0ccafa",
+      "displayName": "M Siddharth",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BOWLER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fb5f69e4",
+      "displayName": "M Tiwari",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3fb19989",
+      "displayName": "MA Starc",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "1c84109e",
+      "displayName": "MD Choudhary",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3ff033bb",
+      "displayName": "MD Shanaka",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e84ac20c",
+      "displayName": "MJ Henry",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e4a0deae",
+      "displayName": "MJ Santner",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "025c4400",
+      "displayName": "MJ Suthar",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BOWLER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "93b4fc78",
+      "displayName": "MK Pandey",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d9273ee7",
+      "displayName": "MP Stoinis",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b1ad996b",
+      "displayName": "MP Yadav",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3d8feaf8",
+      "displayName": "MR Marsh",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a90e53ec",
+      "displayName": "MW Short",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "8cf9814c",
+      "displayName": "Mohammed Shami",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2f49c897",
+      "displayName": "Mohammed Siraj",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 17,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c33d8116",
+      "displayName": "Mohsin Khan",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "765a4731",
+      "displayName": "Mukesh Choudhary",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2cffab74",
+      "displayName": "Mukesh Kumar",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BOWLER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "465aa633",
+      "displayName": "N Burger",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3241e3fd",
+      "displayName": "N Pooran",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fb2d1dda",
+      "displayName": "N Rana",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3cea23da",
+      "displayName": "N Sindhu",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d1a60072",
+      "displayName": "N Wadhera",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fffa744b",
+      "displayName": "Naman Dhir",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "21d4e29b",
+      "displayName": "Navdeep Saini",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "aad0c365",
+      "displayName": "Nithish Kumar Reddy",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "efc04be7",
+      "displayName": "Noor Ahmad",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ed5a5510",
+      "displayName": "P Dubey",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 0,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "8ee36b18",
+      "displayName": "P Nissanka",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9418198b",
+      "displayName": "P Simran Singh",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3d284ca3",
+      "displayName": "PD Salt",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ded9240e",
+      "displayName": "PJ Cummins",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ece7b6b3",
+      "displayName": "PP Hinge",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e148e6bd",
+      "displayName": "PR Veer",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "327b58d3",
+      "displayName": "PVD Chameera",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "80b2fb19",
+      "displayName": "Prince Yadav",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b5797845",
+      "displayName": "Priyansh Arya",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "372455c4",
+      "displayName": "Q de Kock",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "bafd0398",
+      "displayName": "R Minz",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "04a418e8",
+      "displayName": "R Parag",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "650d5e49",
+      "displayName": "R Powell",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c7a995d3",
+      "displayName": "R Sai Kishore",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BOWLER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c5aef772",
+      "displayName": "R Shepherd",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c1e53c3f",
+      "displayName": "R Smaran",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "39a2dfa8",
+      "displayName": "R Tewatia",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ba6b2f91",
+      "displayName": "RA Bawa",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "fe93fd9d",
+      "displayName": "RA Jadeja",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "2ed569a0",
+      "displayName": "RD Chahar",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "45a43fe2",
+      "displayName": "RD Gaikwad",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "e66732f8",
+      "displayName": "RD Rickelton",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "740742ef",
+      "displayName": "RG Sharma",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "0a509d6b",
+      "displayName": "RK Singh",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "c740ea83",
+      "displayName": "RM Patidar",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "919a3be2",
+      "displayName": "RR Pant",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "dee07622",
+      "displayName": "RS Ghosh",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5b615e7c",
+      "displayName": "Raghu Sharma",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BOWLER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "be24ead0",
+      "displayName": "Ramandeep Singh",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5f547c8b",
+      "displayName": "Rashid Khan",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 17,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b8527c3d",
+      "displayName": "Rasikh Salam",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "df064e1a",
+      "displayName": "Ravi Bishnoi",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "548516a6",
+      "displayName": "Ravi Singh",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d7423da1",
+      "displayName": "S Arora",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a4e37e47",
+      "displayName": "S Dube",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "271f83cd",
+      "displayName": "SA Yadav",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "6b2ff18f",
+      "displayName": "SB Dubey",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d014d5ac",
+      "displayName": "SE Rutherford",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "83c3e8e3",
+      "displayName": "SH Johnson",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f088b960",
+      "displayName": "SN Khan",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "1abb78f8",
+      "displayName": "SN Thakur",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "48a1d7b7",
+      "displayName": "SO Hetmyer",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9d430b40",
+      "displayName": "SP Narine",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "11061889",
+      "displayName": "SR Dubey",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "85ec8e33",
+      "displayName": "SS Iyer",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "92500ad5",
+      "displayName": "SS Mishra",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "926c7443",
+      "displayName": "SU Parakh",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 4,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a4cc73aa",
+      "displayName": "SV Samson",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "280fff14",
+      "displayName": "Sakib Hussain",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "d7423da1",
+      "displayName": "Salil Arora",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "BATTER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f89d3b11",
+      "displayName": "Sameer Rizvi",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ce820073",
+      "displayName": "Sandeep Sharma",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BOWLER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f9e6e7ef",
+      "displayName": "Shahbaz Ahmed",
+      "season": 2026,
+      "team": "Lucknow Super Giants",
+      "role": "ALL_ROUNDER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "26989d80",
+      "displayName": "Shashank Singh",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 11,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "7b44eb3e",
+      "displayName": "Shivang Kumar",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b4b99816",
+      "displayName": "Shubman Gill",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "BATTER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "970ddd24",
+      "displayName": "Suryansh Shedge",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9440ef41",
+      "displayName": "Suyash Sharma",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BOWLER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f12fe2a1",
+      "displayName": "T Dahiya",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 2,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ce794613",
+      "displayName": "T Natarajan",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "85b3fab2",
+      "displayName": "T Stubbs",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BATTER",
+      "matches": 13,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "51ec3919",
+      "displayName": "T Vijay",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a818c1be",
+      "displayName": "TA Boult",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f1f99156",
+      "displayName": "TH David",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "ALL_ROUNDER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "4663bd23",
+      "displayName": "TL Seifert",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "BATTER",
+      "matches": 3,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "12b610c2",
+      "displayName": "TM Head",
+      "season": 2026,
+      "team": "Sunrisers Hyderabad",
+      "role": "ALL_ROUNDER",
+      "matches": 15,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "46a9bea1",
+      "displayName": "TU Deshpande",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "b0482a1d",
+      "displayName": "Tilak Varma",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "BATTER",
+      "matches": 14,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "cf59b3f0",
+      "displayName": "Urvil Patel",
+      "season": 2026,
+      "team": "Chennai Super Kings",
+      "role": "BATTER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "ba607b88",
+      "displayName": "V Kohli",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "5ffc0565",
+      "displayName": "V Nigam",
+      "season": 2026,
+      "team": "Delhi Capitals",
+      "role": "ALL_ROUNDER",
+      "matches": 5,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "470f446b",
+      "displayName": "V Suryavanshi",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "7c3b3b78",
+      "displayName": "VG Arora",
+      "season": 2026,
+      "team": "Kolkata Knight Riders",
+      "role": "ALL_ROUNDER",
+      "matches": 10,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "a24be938",
+      "displayName": "VR Iyer",
+      "season": 2026,
+      "team": "Royal Challengers Bengaluru",
+      "role": "BATTER",
+      "matches": 6,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "54e52590",
+      "displayName": "Vijaykumar Vyshak",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "0494fa6e",
+      "displayName": "Vishnu Vinod",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BATTER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "9caf69a1",
+      "displayName": "WG Jacks",
+      "season": 2026,
+      "team": "Mumbai Indians",
+      "role": "ALL_ROUNDER",
+      "matches": 7,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "f19ccfad",
+      "displayName": "Washington Sundar",
+      "season": 2026,
+      "team": "Gujarat Titans",
+      "role": "ALL_ROUNDER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "3b53243a",
+      "displayName": "XC Bartlett",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "ALL_ROUNDER",
+      "matches": 9,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "6c19c6e5",
+      "displayName": "YBK Jaiswal",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BATTER",
+      "matches": 16,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "57ee1fde",
+      "displayName": "YS Chahal",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BOWLER",
+      "matches": 12,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "02dfebbe",
+      "displayName": "Yash Raj Punja",
+      "season": 2026,
+      "team": "Rajasthan Royals",
+      "role": "BOWLER",
+      "matches": 8,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "4b31f3a3",
+      "displayName": "Yash Thakur",
+      "season": 2026,
+      "team": "Punjab Kings",
+      "role": "BOWLER",
+      "matches": 1,
+      "batting": null,
+      "bowling": null,
+      "statsStatus": "SCORECARDS_NOT_IMPORTED",
+      "provenance": {
+        "source": "openIPL 2026 player roster",
+        "url": "https://github.com/sachin-dul/openIPL",
+        "license": "CC BY 4.0",
+        "upstream": "Cricsheet",
+        "upstreamLicense": "CC BY 4.0",
+        "retrievedAt": "2026-12-05"
+      }
+    }
+  ]
+}
