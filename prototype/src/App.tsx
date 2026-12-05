@@ -12,13 +12,16 @@ import {
   type PreAuctionRules,
   type PreAuctionState,
 } from "./pre-auction";
-import { DEMO_FRANCHISES, createDemoMarket } from "./demo-market";
+import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket } from "./ipl-seasons";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 
 interface CareerSnapshot {
   readonly market: PreAuctionState;
   readonly userFranchiseId: string;
   readonly selectedPlayerId: string;
+  readonly seasonYear: number;
+  readonly franchiseMode: "REAL" | "CUSTOM";
+  readonly replacedFranchiseId: string | null;
 }
 const store = new IndexedDbCareerStore<CareerSnapshot>();
 const DEFAULT_RULES: PreAuctionRules = {
@@ -39,7 +42,13 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [market, setMarket] = useState<PreAuctionState | null>(null);
   const [careerId, setCareerId] = useState("");
-  const [userFranchiseId, setUserFranchiseId] = useState<string>(DEMO_FRANCHISES[0].id);
+  const [seasonYear, setSeasonYear] = useState(DEFAULT_IPL_SEASON);
+  const [franchiseMode, setFranchiseMode] = useState<"REAL" | "CUSTOM">("REAL");
+  const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
+  const [customFranchiseName, setCustomFranchiseName] = useState("");
+  const [customFranchiseCity, setCustomFranchiseCity] = useState("");
+  const [replacedFranchiseId, setReplacedFranchiseId] = useState<string | null>(null);
+  const [userFranchiseId, setUserFranchiseId] = useState<string>("chennai-super-kings");
   const [selectedPlayerId, setSelectedPlayerId] = useState("p-arya");
   const [rules, setRules] = useState<PreAuctionRules>(DEFAULT_RULES);
   const [salary, setSalary] = useState(160);
@@ -66,6 +75,9 @@ export default function App() {
           setMarket(latest.state.market);
           setUserFranchiseId(latest.state.userFranchiseId);
           setSelectedPlayerId(latest.state.selectedPlayerId);
+          setSeasonYear(latest.state.seasonYear ?? DEFAULT_IPL_SEASON);
+          setFranchiseMode(latest.state.franchiseMode ?? "REAL");
+          setReplacedFranchiseId(latest.state.replacedFranchiseId ?? null);
           setMessage("Your saved career has been restored.");
         }
       }
@@ -84,13 +96,13 @@ export default function App() {
       schemaVersion: 1,
       engineVersion: "0.1.0",
       updatedAt: new Date().toISOString(),
-      state: { market, userFranchiseId, selectedPlayerId },
+      state: { market, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId },
     };
     void store.save(save).then(() => setSaved(true)).catch(() => {
       setSaved(false);
       setError("Could not save this career locally. Check browser storage permissions.");
     });
-  }, [ready, market, careerId, userFranchiseId, selectedPlayerId]);
+  }, [ready, market, careerId, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId]);
 
   const franchise = market?.franchises[userFranchiseId];
   const signingSummary = useMemo(
@@ -118,7 +130,16 @@ export default function App() {
     try {
       const seedBuffer = new Uint32Array(1);
       crypto.getRandomValues(seedBuffer);
-      const next = createDemoMarket(seedBuffer[0]!, rules);
+      const next = createSeasonMarket(seedBuffer[0]!, rules, seasonYear, {
+        mode: franchiseMode,
+        selectedFranchiseId: selectedHistoricalFranchiseId,
+        customName: customFranchiseName,
+        customCity: customFranchiseCity,
+      });
+      const selectedTeam = Object.values(next.franchises).find((team) => team.id.startsWith("custom-replacement-")) ?? next.franchises[franchiseMode === "REAL" ? selectedHistoricalFranchiseId : `custom-replacement-${selectedHistoricalFranchiseId}`];
+      if (!selectedTeam) throw new Error("Could not resolve the selected franchise");
+      setUserFranchiseId(selectedTeam.id);
+      setReplacedFranchiseId(next.replacedFranchiseId);
       setMarket(next);
       setCareerId(crypto.randomUUID());
       setMessage("Career created. Your pre-auction signing window is open.");
@@ -202,12 +223,21 @@ export default function App() {
         <p className="lede">Create your franchise career, shape its recruitment rules and negotiate with players before the main auction begins.</p>
       </header>
       <section className="panel setup">
-        <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your franchise</h2></div><span className="tag">FICTIONAL TEST WORLD</span></div>
-        <div className="franchise-grid">
-          {DEMO_FRANCHISES.map((team) => <button key={team.id} className={userFranchiseId === team.id ? "team-card selected" : "team-card"} onClick={() => setUserFranchiseId(team.id)} type="button">
-            <span className="team-mark">{team.displayName.split(" ").map((word) => word[0]).join("")}</span><strong>{team.displayName}</strong><small>Prestige {Math.round(team.prestigeBps / 100)} / 100</small>
-          </button>)}
+        <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your era</h2></div><span className="tag">HISTORICAL FRANCHISE MODE</span></div>
+        <div className="rules-grid season-setup-grid">
+          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); const first = getFranchisesForSeason(year)[0]; setSelectedHistoricalFranchiseId(first.id); }}>
+            {IPL_SEASONS.slice().reverse().map((year) => <option key={year} value={year}>{year} season</option>)}
+          </select><small>Choose a historical starting point from 2008 onward.</small></label>
+          <label>Franchise type<select value={franchiseMode} onChange={(e) => setFranchiseMode(e.target.value as "REAL" | "CUSTOM")}><option value="REAL">Take over an IPL franchise</option><option value="CUSTOM">Create my own franchise</option></select><small>Custom clubs replace one team from this season; team count stays unchanged.</small></label>
+          <label>Franchise to take over / replace<select value={selectedHistoricalFranchiseId} onChange={(e) => setSelectedHistoricalFranchiseId(e.target.value)}>
+            {getFranchisesForSeason(seasonYear).map((team) => <option key={team.id} value={team.id}>{team.name} · {team.city}</option>)}
+          </select></label>
+          {franchiseMode === "CUSTOM" && <>
+            <label>Custom franchise name<input value={customFranchiseName} onChange={(e) => setCustomFranchiseName(e.target.value)} placeholder="e.g. Bengaluru Blazers"/></label>
+            <label>Home city<input value={customFranchiseCity} onChange={(e) => setCustomFranchiseCity(e.target.value)} placeholder="e.g. Bengaluru"/></label>
+          </>}
         </div>
+        <div className="franchise-preview"><span className="team-mark">{getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name.split(" ").map((word) => word[0]).join("")}</span><div><strong>{franchiseMode === "CUSTOM" ? (customFranchiseName.trim() || "Your custom franchise") : getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name}</strong><small>{franchiseMode === "CUSTOM" ? `Replaces ${getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name} in ${seasonYear}` : `Competing in IPL ${seasonYear}`}</small></div></div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
         <div className="rules-grid">
           <label>Maximum pre-auction signings<input aria-label="Maximum pre-auction signings" type="number" min="0" max="15" value={rules.maxSigningsPerFranchise} onChange={(e) => setRules({ ...rules, maxSigningsPerFranchise: Number(e.target.value) })}/><small>Not fixed to five. Choose any cap from 0 to 15.</small></label>
@@ -220,7 +250,7 @@ export default function App() {
         <label className="toggle"><input type="checkbox" checked={rules.allowCustomPlayer} onChange={(e) => setRules({ ...rules, allowCustomPlayer: e.target.checked })}/> Allow one custom-created player in this career</label>
         <button className="primary" onClick={startCareer}>Create career <span>→</span></button>
       </section>
-      <p className="footnote">All teams and players in this prototype are fictional. Career saves stay in this browser.</p>
+      <p className="footnote">Franchise history is season-aware. The player list is still a clearly labelled fictional test pool until verified real-player data is imported. Career saves stay in this browser.</p>
       {error && <p className="alert error" role="alert">{error}</p>}
     </main>
   );
@@ -290,7 +320,7 @@ export default function App() {
       </div>
       {message && <p className="toast" role="status">{message}</p>}
       {error && <p className="alert error" role="alert">{error}</p>}
-      <p className="footnote">Prototype build · fictional teams and players · local-first career save {saved ? "is up to date" : "is syncing"}</p>
+      <p className="footnote">IPL {seasonYear} · {franchiseMode === "CUSTOM" ? `Custom replacement for ${replacedFranchiseId ?? "selected franchise"}` : "Historical franchise"} · fictional test player pool · local-first career save {saved ? "is up to date" : "is syncing"}</p>
     </main>
   );
 }
