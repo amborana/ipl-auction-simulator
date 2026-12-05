@@ -102,6 +102,7 @@ export function getRealPlayersForSeason(season: number): PlayerAgentProfile[] {
       acceptanceThresholdBps: 4400,
       ...(record ? { seasonStats: toSeasonStats(record) } : {}),
       ...(team ? { team } : {}),
+      seasonMatches: record?.matches ?? currentPlayers.find((player) => player.id === id)?.matches ?? 0,
       dataOrigin: "REAL",
       roleBasis,
       valuationBasis: "SIMULATED_ESTIMATE",
