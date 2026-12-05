@@ -52,12 +52,12 @@ function toSeasonStats(record: ImportedSeasonRecord): PlayerSeasonStats {
       sixes: record.batting.sixes,
       average: record.batting.average,
       strikeRate: record.batting.strikeRate,
-      highestScore: record.batting.highestScore,
+      ...(record.batting.highestScore !== undefined ? { highestScore: record.batting.highestScore } : {}),
       fifties: record.batting.fifties,
       hundreds: record.batting.hundreds,
     },
     bowling: {
-      innings: record.bowling.innings,
+      ...(record.bowling.innings !== undefined ? { innings: record.bowling.innings } : {}),
       balls: record.bowling.balls,
       overs: record.bowling.overs,
       runsConceded: record.bowling.runsConceded,
@@ -84,7 +84,7 @@ export function getRealPlayersForSeason(season: number): PlayerAgentProfile[] {
   const ids = new Set<string>();
   const profiles: PlayerAgentProfile[] = [];
 
-  const add = (id: string, name: string, role: PlayerRole, team: string | undefined, record: ImportedSeasonRecord | undefined, roleBasis: PlayerAgentProfile["roleBasis"]) => {
+  const add = (id: string, name: string, role: PlayerRole, team: string | undefined, record: ImportedSeasonRecord | undefined, roleBasis: NonNullable<PlayerAgentProfile["roleBasis"]>) => {
     if (ids.has(id)) return;
     ids.add(id);
     const expected = valuation(record);
