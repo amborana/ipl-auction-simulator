@@ -65,7 +65,10 @@ function stateWith(cap = rules.maxSigningsPerFranchise) {
         cultureFitBpsByPlayerId: { "p-1": 5_000 },
       },
     ],
-    players: [player],
+    players: [
+      player,
+      { ...player, id: "p-2", displayName: "Mihir Rao", role: "BOWLER" as const },
+    ],
   });
 }
 
@@ -168,10 +171,10 @@ describe("pre-auction signing window", () => {
     })).not.toThrow();
     expect(() => submitOffer(pending, {
       id: "o-3",
-      playerId: "p-1",
+      playerId: "p-2",
       franchiseId: "harbour",
       terms: { salaryLakhs: 250, contractYears: 2, promisedRole: "CORE" },
-    })).toThrow(/active offer/);
+    })).toThrow(/available purse/);
   });
 
   it("reproduces the same player decision for the same seed and offers", () => {
