@@ -4,7 +4,7 @@ This project includes three Windows Command Prompt scripts in the repository roo
 
 - `setup-windows.bat` — first-time setup, dependency installation, typecheck, tests, production build, then starts the app.
 - `update-windows.bat` — safely fetches the latest configured project branch, updates npm dependencies, runs typecheck/tests/build.
-- `run-windows.bat` — starts the local Vite development server.
+- `run-windows.bat` — starts the local Vite development server and asks Vite to open the browser automatically.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ Double-click `update-windows.bat`. It fetches and fast-forward updates the confi
 
 The updater intentionally stops if it detects uncommitted local changes. Commit or stash those changes first; it will not silently discard your work.
 
-To launch after updating, double-click `run-windows.bat`.
+After a successful update, the updater automatically launches `run-windows.bat`; Vite opens the browser. To launch later, double-click `run-windows.bat`.
 
 ## Current branch setting
 
