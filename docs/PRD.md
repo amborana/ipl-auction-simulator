@@ -53,8 +53,8 @@ Early match experiences are text-first: preview, scorecard, event timeline, tact
 ## Season and career
 Support schedule, table, NRR, playoffs, awards, records, transfers/offers, contracts, captaincy, retirement, staff changes, job progression and legacy. Rulesets are versioned for historical/fantasy/custom careers.
 
-## Monetisation
-Transparent and non-pay-to-win. Do not sell player ratings, auction advantages, scouting certainty, hidden odds manipulation or match outcomes. See [MONETISATION](MONETISATION.md).
+## Free-to-play requirement and monetisation
+The game must be genuinely free to play, not a timed trial or restricted demo. The complete core career loop—including auctions, squad management, seasons, progression, local saves and offline play—must remain accessible without payment. No gameplay advantage, player ratings, scouting certainty, auction priority, progression speed or match outcome may be sold. Any future revenue must be optional and non-pay-to-win (for example, voluntary supporter purchases or cosmetics). No monetisation model is approved yet. See [MONETISATION](MONETISATION.md).
 
 ## Non-functional requirements
 Responsive UI; local saves and export; offline-first PWA; optional cloud sync; deterministic seeded simulation; tests for invariants/distributions/reproducibility; accessible navigation; privacy minimisation; no secrets committed; measurable performance and cost budgets.
