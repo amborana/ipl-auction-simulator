@@ -4,7 +4,11 @@ The `issues/` folder contains detailed Markdown ticket definitions mirrored as G
 
 ## Current starter backlog
 - IPL-001 to IPL-010: repository foundation, app/backend skeleton, domain model, player data, local saves and auction vertical slice.
-- New discovery/readiness issues will cover product validation, rules review, data/rights research and offline architecture proof.
+- IPL-011: validate target audience and product differentiation.
+- IPL-012: review cricket rules and auction format with a domain expert.
+- IPL-013: prove offline TypeScript simulation and career persistence.
+- IPL-014: research player data, branding and content rights.
+- IPL-015: prepare prototype content, UX and playtest package.
 
 ## Workflow
 Use GitHub Projects with Backlog → Ready → In Progress → In Review → Done; Blocked is a separate status. Add fields for priority, milestone and area.
