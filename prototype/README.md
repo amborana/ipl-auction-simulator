@@ -1,6 +1,6 @@
 # IPL Franchise Manager Prototype
 
-Local-first browser prototype for the career setup and pre-auction recruitment loop.
+Local-first browser prototype for the career setup and pre-auction recruitment loop. Prototype pull requests are gated by strict typechecking, unit/integration and property tests, a production build, and Chromium end-to-end, accessibility and responsive checks.
 
 ## Implemented slices
 - Seeded auction calculation in a pure TypeScript domain module.
