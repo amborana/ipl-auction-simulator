@@ -76,6 +76,8 @@ describe("career-to-market integration", () => {
     const decision = resolvePlayerMarket(state, draft.id);
     state = decision.state;
     expect(state.players[draft.id]?.customCreated).toBe(true);
+    expect(state.players[draft.id]?.age).toBe(19);
+    expect(state.players[draft.id]?.attributes).toEqual({ batting: 78, bowling: 72 });
     if (decision.decision.outcome === "ACCEPTED") {
       expect(state.franchises["coastal-comets"]?.signedPlayerIds).toContain(draft.id);
     } else {
