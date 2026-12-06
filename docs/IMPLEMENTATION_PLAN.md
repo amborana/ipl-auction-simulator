@@ -110,6 +110,8 @@ Stop expanding scope if prototype testers cannot explain the core loop, if aucti
  
 ## 8. Integrated project checkpoint (2026-12-06)
 
-The following implementation and design PRs have been merged into `main`: #23, #25, #27, #28, #30, #31, #32, #33, #34, #19 and #21. Merge commits preserve dependency ancestry. PR #35 remains open while its official-register ingestion changes are reconciled with the merged workflow and package scripts. PR #17 is superseded by #23 and must not be merged independently.
+The following implementation and design PRs have been merged into `main`: #17 (recognized through ancestry), #19, #21, #23, #25, #27, #28, #30, #31, #32, #33, #34 and #35. PR #35 adds official IPL 2027 register ingestion with conservative identity reconciliation. PR #36 is the single draft implementation PR for the complete Phase 1 playable auction: lifecycle, rival agents, live UX and mandatory 100% BDD/Selenium/unit-test gates.
 
 The official 2027 register contains 282 entries. Only 23 identities currently have unique exact matches; 259 remain unresolved for manual review. Do not infer identities or attach historical performance to unresolved entries. Keep the generated dataset as a CI artifact and retain source/data redistribution rights review as a release gate.
+
+Phase 1 PR #36 is intentionally draft until all lifecycle behaviour, nine rival agents and the auction-room workflow are complete. Its Definition of Done is 100% executable BDD acceptance-criteria traceability, 100% Selenium coverage of in-scope user workflows, and 100% statement/branch/function/line coverage for critical domain modules. No skipped critical tests or coverage waivers are allowed.
