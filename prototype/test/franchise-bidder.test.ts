@@ -57,6 +57,14 @@ describe("independent franchise bidding policy", () => {
     if (decision.command) expect(applyAuctionCommand(state, decision.command).accepted).toBe(true);
   });
 
+  it("fails closed on malformed or overflowing valuation estimates", () => {
+    const state = openLot();
+    expect(decideFranchiseBid(state, strategy(), { ...estimate, confidenceBps: Number.NaN }))
+      .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    expect(decideFranchiseBid(state, strategy(), { ...estimate, simulatedValueLakhs: Number.MAX_SAFE_INTEGER }))
+      .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+  });
+
   it("passes when the model has no usable value estimate", () => {
     const state = openLot();
     const noEstimate = estimatePlayerValue("p1", "ALL_ROUNDER", [], 2026);
