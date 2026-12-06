@@ -35,3 +35,29 @@ Feature: Deterministic auction lifecycle
     And franchise beta submits a nomination against version 0
     Then the command is rejected with STALE_VERSION
     And the auction remains at version 1
+
+  @AC-AUC-005
+  Scenario: Apply progressive bid increments at the configured threshold
+    Given an auction with progressive bid increments
+    When franchise alpha nominates the player
+    Then the lot opens at 100 lakh
+    When franchise alpha bids 100 lakh
+    Then the bid is accepted
+    When franchise beta bids 125 lakh
+    Then the bid is accepted
+    When franchise alpha bids 150 lakh
+    Then the bid is accepted
+    When franchise beta bids 175 lakh
+    Then the bid is accepted
+    When franchise alpha bids 200 lakh
+    Then the bid is accepted
+    Then the next legal bid is 250 lakh
+
+  @AC-AUC-006
+  Scenario: Withdraw and re-enter an unsold lot under explicit simulation rules
+    Given an auction with accelerated lots and withdrawals enabled
+    When franchise alpha nominates the player
+    When the auctioneer withdraws the lot
+    Then the lot is withdrawn
+    When franchise alpha nominates the player as an accelerated lot
+    Then the lot opens on attempt 2

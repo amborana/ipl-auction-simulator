@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
-import { applyAuctionCommand, createAuctionState } from "../../prototype/src/engine/auction/kernel.ts";
+import { applyAuctionCommand, createAuctionState, getRequiredBidAmount } from "../../prototype/src/engine/auction/kernel.ts";
 
 const makeInput = (player) => ({
   auctionId: "bdd-auction",
@@ -72,4 +72,42 @@ Then("the command is rejected with {word}", function (code) {
 });
 Then("the auction remains at version {int}", function (version) {
   assert.equal(this.state.version, version);
+});
+
+Given("an auction with progressive bid increments", function () {
+  const input = makeInput({
+    id: "player-1", displayName: "Test Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  input.ruleset.bidIncrementBands = [
+    { upToLakhs: 200, incrementLakhs: 25 },
+    { upToLakhs: null, incrementLakhs: 50 },
+  ];
+  this.state = createAuctionState(input);
+});
+Given("an auction with accelerated lots and withdrawals enabled", function () {
+  const input = makeInput({
+    id: "player-1", displayName: "Test Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  input.ruleset.allowAcceleratedLots = true;
+  input.ruleset.allowLotWithdrawals = true;
+  this.state = createAuctionState(input);
+});
+When("the auctioneer withdraws the lot", function () {
+  this.last = applyAuctionCommand(this.state, { type: "WITHDRAW_LOT", expectedVersion: this.state.version });
+  if (this.last.accepted) this.state = this.last.state;
+});
+When("franchise {word} nominates the player as an accelerated lot", function () {
+  this.last = applyAuctionCommand(this.state, { type: "NOMINATE", playerId: "player-1", accelerated: true, expectedVersion: this.state.version });
+  if (this.last.accepted) this.state = this.last.state;
+});
+Then("the lot is withdrawn", function () {
+  assert.equal(this.state.lotResults.at(-1)?.status, "WITHDRAWN");
+});
+Then("the lot opens on attempt {int}", function (attempt) {
+  assert.equal(this.state.currentLot?.attemptNumber, attempt);
+});
+Then("the next legal bid is {int} lakh", function (amount) {
+  assert.equal(getRequiredBidAmount(this.state), amount);
 });
