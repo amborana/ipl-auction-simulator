@@ -8,6 +8,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { downloadZipWithRetry } from "./cricsheet-download.mjs";
 
 const archiveUrl = "https://cricsheet.org/downloads/ipl_json.zip";
 const workDir = await mkdtemp(join(tmpdir(), "ipl-cricsheet-"));
@@ -17,9 +18,8 @@ await (await import("node:fs/promises")).mkdir(extractDir, { recursive: true });
 
 try {
   console.log("Downloading the Cricsheet IPL JSON archive…");
-  const response = await fetch(archiveUrl);
-  if (!response.ok) throw new Error("Cricsheet download failed: HTTP " + response.status);
-  await writeFile(archivePath, new Uint8Array(await response.arrayBuffer()));
+  const archiveBytes = await downloadZipWithRetry(archiveUrl);
+  await writeFile(archivePath, archiveBytes);
 
   console.log("Extracting match files…");
   if (process.platform === "win32") {
