@@ -143,7 +143,7 @@ assertEqual(finalSrh.totalRuns, 113, "IPL 2024 Final SRH total");
 assertEqual(finalKkr.totalRuns, 114, "IPL 2024 Final KKR total");
 assertEqual(finalKkr.wickets, 2, "IPL 2024 Final KKR wickets");
 assertEqual(finalSrh.wickets, 10, "IPL 2024 Final SRH wickets");
-const venkatesh = findPlayer(finalKkr.batters, ["Venkatesh Iyer", "V Iyer"]);
+const venkatesh = findPlayer(finalKkr.batters, ["Venkatesh Iyer", "V Iyer", "VR Iyer"]);
 if (!venkatesh) throw new Error("Missing Venkatesh Iyer in IPL 2024 Final scorecard");
 assertEqual(venkatesh.runs, 52, "Venkatesh Iyer IPL 2024 Final runs");
 assertEqual(venkatesh.balls, 26, "Venkatesh Iyer IPL 2024 Final balls faced");
