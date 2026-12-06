@@ -12,7 +12,7 @@ export type DismissalKind =
   | "obstructing the field"
   | "hit the ball twice"
   | "timed out"
-  | "handled the ball";
+;
 
 export interface DeliveryExtras {
   readonly wides?: number;
@@ -59,13 +59,22 @@ const NON_WICKET_RETIREMENTS: ReadonlySet<DismissalKind> = new Set(["retired hur
 const KNOWN_DISMISSAL_KINDS: ReadonlySet<string> = new Set([
   "bowled", "caught", "lbw", "stumped", "run out", "hit wicket",
   "retired hurt", "retired out", "obstructing the field",
-  "hit the ball twice", "timed out", "handled the ball",
+  "hit the ball twice", "timed out",
 ]);
 
 function assertKnownDismissalKind(kind: unknown): asserts kind is DismissalKind {
   if (typeof kind !== "string" || !KNOWN_DISMISSAL_KINDS.has(kind)) {
     throw new Error("Unknown dismissal kind");
   }
+}
+
+function addSafeRuns(...values: readonly number[]): number {
+  let total = 0;
+  for (const value of values) {
+    total += value;
+    if (!Number.isSafeInteger(total)) throw new Error("delivery run total exceeds the safe integer range");
+  }
+  return total;
 }
 
 const ZERO_EXTRAS: Required<DeliveryExtras> = {
@@ -121,13 +130,10 @@ export function scoreDelivery(input: DeliveryInput): DeliveryScore {
 
   const isNoBall = extras.noBalls > 0;
   const isWide = extras.wides > 0;
-  const battingTeamRuns = input.batterRuns
-    + extras.wides
-    + extras.noBalls
-    + extras.byes
-    + extras.legByes
-    + extras.penaltyRunsToBattingSide;
-  const bowlerRunsConceded = input.batterRuns + extras.wides + extras.noBalls;
+  const battingTeamRuns = addSafeRuns(
+    input.batterRuns, extras.wides, extras.noBalls, extras.byes, extras.legByes, extras.penaltyRunsToBattingSide,
+  );
+  const bowlerRunsConceded = addSafeRuns(input.batterRuns, extras.wides, extras.noBalls);
   const wicketsLost = wickets.filter((wicket) => isDismissal(wicket.kind)).length;
   const bowlerWickets = wickets.filter((wicket) => isBowlerCreditedDismissal(wicket.kind)).length;
 
