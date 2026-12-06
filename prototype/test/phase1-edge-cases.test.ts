@@ -521,7 +521,7 @@ describe("auctioneer controls, accelerated lots and progressive increments", () 
     ["non-positive upper bound", [{ upToLakhs: 0, incrementLakhs: 25 }, { upToLakhs: null, incrementLakhs: 50 }], /bid increment band/],
     ["non-increasing upper bounds", [{ upToLakhs: 200, incrementLakhs: 25 }, { upToLakhs: 150, incrementLakhs: 50 }, { upToLakhs: null, incrementLakhs: 75 }], /bid increment band/],
     ["unbounded band before the end", [{ upToLakhs: null, incrementLakhs: 25 }, { upToLakhs: null, incrementLakhs: 50 }], /bid increment band/],
-    ["bounded final band", [{ upToLakhs: 200, incrementLakhs: 25 }, /final bid increment band/],
+    ["bounded final band", [{ upToLakhs: 200, incrementLakhs: 25 }], /final bid increment band/],
   ] as Array<[string, unknown, RegExp]>)("rejects %s", (_name, bands, message) => {
     expect(() => createAuctionState(makeInput({
       ruleset: { ...ruleset, bidIncrementBands: bands as NonNullable<AuctionRuleset["bidIncrementBands"]> },
