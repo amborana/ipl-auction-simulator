@@ -48,6 +48,7 @@ export interface PlayerAgentProfile {
   readonly prestigeWeightBps: number;
   readonly acceptanceThresholdBps: number;
   readonly customCreated?: boolean;
+  readonly attributes?: Readonly<Record<string, number>>;
 }
 
 export interface CustomPlayerDraft {
@@ -261,7 +262,10 @@ export function createPreAuctionState(input: {
     if (player.salaryWeightBps + player.opportunityWeightBps + player.cultureWeightBps + player.prestigeWeightBps === 0) {
       throw new Error("Player agent must have at least one positive decision weight");
     }
-    players[player.id] = { ...player };
+    players[player.id] = {
+      ...player,
+      ...(player.attributes ? { attributes: { ...player.attributes } } : {}),
+    };
   }
   const assignedPlayerIds = new Set<string>();
   for (const franchise of Object.values(franchises)) {
@@ -340,6 +344,7 @@ export function createCustomPlayer(
     prestigeWeightBps: draft.prestigeWeightBps,
     acceptanceThresholdBps: draft.acceptanceThresholdBps,
     customCreated: true,
+    attributes: { ...draft.attributes },
   };
   const next = { ...state, players: { ...state.players, [player.id]: player }, customPlayerCreated: true };
   return {
