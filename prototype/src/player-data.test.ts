@@ -8,6 +8,7 @@ describe("real IPL player pool", () => {
     expect(new Set(players.map((player) => player.id)).size).toBe(players.length);
     expect(players.every((player) => player.dataOrigin === "REAL")).toBe(true);
     expect(players.every((player) => player.seasonMatches !== undefined)).toBe(true);
+    expect(players.filter((player) => (player.seasonMatches ?? 0) > 0 && !player.seasonStats)).toEqual([]);
     expect(players.every((player) => !player.id.startsWith("p-"))).toBe(true);
   });
 
