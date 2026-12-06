@@ -53,6 +53,34 @@ for (const record of records) {
   if (typeof bowling.overs !== "string" || !/^\d+\.[0-5]$/.test(bowling.overs)) errors.push("Invalid cricket-notation overs: " + key);
   if (!record.source?.url || record.source?.licence !== "ODbL-1.0") errors.push("Missing record provenance: " + key);
 }
+const rosterUrl = new URL("../prototype/src/data/ipl-2026-player-pool.json", import.meta.url);
+const roster = JSON.parse(await readFile(rosterUrl, "utf8"));
+const rosterPlayers = roster.players ?? [];
+const records2026 = records.filter((record) => record.season === 2026);
+const records2026ById = new Set(records2026.map((record) => record.playerId));
+const records2026ByName = new Set(records2026.map((record) => record.name.trim().toLowerCase()));
+const rosterMatchedById = rosterPlayers.filter((player) => records2026ById.has(player.id)).length;
+const rosterMatchedByName = rosterPlayers.filter((player) =>
+  !records2026ById.has(player.id) && records2026ByName.has(player.displayName.trim().toLowerCase())).length;
+const rosterUnmatchedWithAppearances = rosterPlayers
+  .filter((player) => Number(player.matches) > 0 &&
+    !records2026ById.has(player.id) && !records2026ByName.has(player.displayName.trim().toLowerCase()))
+  .map((player) => ({ id: player.id, name: player.displayName, matches: player.matches }));
+const rosterUnmatchedWithoutAppearances = rosterPlayers
+  .filter((player) => Number(player.matches) === 0 &&
+    !records2026ById.has(player.id) && !records2026ByName.has(player.displayName.trim().toLowerCase()))
+  .map((player) => ({ id: player.id, name: player.displayName }));
+const recordsNotInRoster = records2026
+  .filter((record) => !rosterPlayers.some((player) =>
+    player.id === record.playerId || player.displayName.trim().toLowerCase() === record.name.trim().toLowerCase()))
+  .map((record) => ({ id: record.playerId, name: record.name }));
+if (rosterUnmatchedWithAppearances.length) {
+  errors.push(rosterUnmatchedWithAppearances.length + " 2026 roster players with appearances have no Cricsheet identity/statistics match.");
+}
+if (recordsNotInRoster.length) warnings.push(recordsNotInRoster.length + " 2026 Cricsheet records do not match the openIPL roster.");
+if (rosterUnmatchedWithoutAppearances.length) {
+  warnings.push(rosterUnmatchedWithoutAppearances.length + " 2026 roster players have zero listed appearances and no scorecard record.");
+}
 const expectedSeasons = Array.from({ length: 19 }, (_, i) => 2008 + i);
 const missingSeasons = expectedSeasons.filter((year) => !seasons.includes(year));
 if (missingSeasons.length) warnings.push("No records for supported seasons: " + missingSeasons.join(", "));
@@ -73,6 +101,15 @@ const report = {
   warningCount: warnings.length,
   errors,
   warnings,
+  rosterReconciliation2026: {
+    sourceRosterPlayers: rosterPlayers.length,
+    importedSeasonRecords: records2026.length,
+    matchedByRegistryId: rosterMatchedById,
+    matchedByExactName: rosterMatchedByName,
+    unmatchedWithAppearances: rosterUnmatchedWithAppearances,
+    unmatchedWithoutAppearances: rosterUnmatchedWithoutAppearances,
+    importedRecordsNotInRoster: recordsNotInRoster,
+  },
   scorecardValidation: process.env.CRICSHEET_SCORECARD_VALIDATION ??
     "NOT_PERFORMED — run the official scorecard validator before treating aggregates as verified.",
 };
