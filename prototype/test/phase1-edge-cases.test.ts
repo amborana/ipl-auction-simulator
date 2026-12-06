@@ -120,7 +120,7 @@ describe("auction kernel validation branch coverage", () => {
     ["unsupported role", { role: "COACH" }, /player role/],
     ["unsupported nationality", { nationality: "MARS" }, /player nationality/],
     ["unsupported registration", { registrationStatus: "PENDING" }, /registration status/],
-    ["unsupported price basis", { basePrice: { amountLakhs: 100, basis: "UNKNOWN" } }, /base-price basis/],
+    ["unsupported price basis", { basePrice: { amountLakhs: 100, basis: "UNKNOWN" } }, /base price basis/],
     ["zero reserve", { basePrice: { amountLakhs: 0, basis: "SIMULATED" } }, /positive safe integer/],
     ["fractional reserve", { basePrice: { amountLakhs: 1.5, basis: "SIMULATED" } }, /positive safe integer/],
     ["official price without source", { basePrice: { amountLakhs: 100, basis: "OFFICIAL" } }, /HTTP\(S\) source URL/],

@@ -31,8 +31,13 @@ try {
   const heading = await driver.findElement(By.css("h1")).getText();
   assert.equal(heading, "LIVE AUCTION ROOM");
   async function choosePlayer(name) {
-    const option = await driver.findElement(By.xpath("//select[@aria-label='Available player']/option[contains(., " + JSON.stringify(name) + ")]"));
-    await option.click();
+    await driver.executeScript((playerName) => {
+      const select = document.querySelector("select[aria-label='Available player']");
+      const option = Array.from(select?.options ?? []).find((candidate) => candidate.textContent?.includes(playerName));
+      if (!select || !option) throw new Error("Player option not found: " + playerName);
+      select.value = option.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }, name);
   }
   await choosePlayer("Fictional Prospect · Unknown Nationality");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
