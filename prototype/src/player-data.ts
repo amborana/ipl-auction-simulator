@@ -13,7 +13,7 @@ interface ImportedBowling {
   economy: number | null; average: number | null; bestFigures: { wickets: number; runs: number } | null;
 }
 interface ImportedSeasonRecord {
-  playerId: string; name: string; season: number; matches: number;
+  playerId: string; name: string; season: number; matches: number; teams?: string[];
   batting: ImportedBatting; bowling: ImportedBowling;
   source: { name: string; url: string; licence: string; retrievedAt: string };
 }
@@ -102,6 +102,7 @@ export function getRealPlayersForSeason(season: number): PlayerAgentProfile[] {
       acceptanceThresholdBps: 4400,
       ...(record ? { seasonStats: toSeasonStats(record) } : {}),
       ...(team ? { team } : {}),
+      ...(record?.teams?.length ? { teams: record.teams } : team ? { teams: [team] } : {}),
       seasonMatches: record?.matches ?? currentPlayers.find((player) => player.id === id)?.matches ?? 0,
       dataOrigin: "REAL",
       roleBasis,
