@@ -10,7 +10,7 @@ Build one thin, end-to-end playable vertical slice at a time. Do not build every
 ## 2. Release definition
 
 ### Prototype 0 — Proof of fun (internal)
-A clickable management shell, a small fictional player pool, one custom franchise, a basic auction, simple rival bidding and a short season outcome summary. No real IPL logos, real-player likenesses, cloud accounts or 3D. Purpose: validate the loop and test with players.
+A clickable management shell, a small sourced real-player pool for internal testing, one custom franchise, a basic auction, simple rival bidding and a short season outcome summary. No official IPL logos, player photographs, cloud accounts or 3D. Purpose: validate the loop and test with players.
 
 ### Alpha 0.1 — Foundation and career start
 Career creation with season selection (2008 onward), real-franchise takeover or one-for-one custom-franchise replacement, configurable signing rules, local save/load, player registry with field-level provenance, first usable navigation and responsive UI. Cricsheet-derived season aggregates are imported and verified before the player market is described as real.
