@@ -137,7 +137,7 @@ describe("auction kernel validation branch coverage", () => {
         evidence: { status: "VERIFIED", effectiveSeason: 2027, sourceUrl: "https://example.test/rules", note: "Verified rules." },
         allowSimulationAssumptions: false,
       },
-    }))).toThrow(/simulated player base prices/);
+    }))).toThrow(/player base price simulated prices/);
   });
 
   it("rejects malformed auction ids, seeds, empty player pools and duplicate player ids", () => {
