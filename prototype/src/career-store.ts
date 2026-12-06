@@ -1,4 +1,4 @@
-export const CAREER_SCHEMA_VERSION = 1;
+const CAREER_DATABASE_VERSION = 1;
 
 export interface CareerSave<TState> {
   readonly id: string;
@@ -44,7 +44,7 @@ export class IndexedDbCareerStore<TState> implements CareerStore<TState> {
   private open(): Promise<IDBDatabase> {
     if (typeof indexedDB === "undefined") return Promise.reject(new Error("IndexedDB is unavailable in this environment"));
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME, CAREER_SCHEMA_VERSION);
+      const request = indexedDB.open(DATABASE_NAME, CAREER_DATABASE_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
