@@ -30,6 +30,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
+function isSafeNonNegativeInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) >= 0;
+}
 function isSafePositiveInteger(value: unknown): value is number {
   return Number.isSafeInteger(value) && Number(value) > 0;
 }
@@ -47,7 +50,7 @@ function isMarket(value: unknown): value is PreAuctionState {
   if (typeof rules.allowCustomPlayer !== "boolean") return false;
   for (const [id, raw] of Object.entries(value.franchises)) {
     if (!isRecord(raw) || raw.id !== id || !isNonEmptyString(raw.displayName) ||
-        !isSafePositiveInteger(raw.purseLakhs) || !isSafePositiveInteger(raw.rosterLimit) ||
+        !isSafeNonNegativeInteger(raw.purseLakhs) || !isSafePositiveInteger(raw.rosterLimit) ||
         !Array.isArray(raw.signedPlayerIds) || !Number.isSafeInteger(raw.prestigeBps)) return false;
   }
   for (const [id, raw] of Object.entries(value.players)) {
