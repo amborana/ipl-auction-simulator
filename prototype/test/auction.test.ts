@@ -51,4 +51,9 @@ describe("runAuction", () => {
   it("rejects a missing user franchise", () => {
     expect(() => runAuction({ ...fixture, userFranchiseId: "missing" })).toThrow(/userFranchiseId/);
   });
+
+  it("rejects unknown user bid player ids and seeds outside the 32-bit range", () => {
+    expect(() => runAuction({ ...fixture, userMaxBidsLakhs: { "unknown-player": 100 } })).toThrow(/unknown player/);
+    expect(() => runAuction({ ...fixture, seed: 0x1_0000_0000 })).toThrow(/unsigned 32-bit/);
+  });
 });
