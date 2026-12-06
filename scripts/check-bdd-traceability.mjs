@@ -28,9 +28,6 @@ for (const file of files) {
 }
 for (const id of documentedIds) if (!ids.has(id)) missing.push("Acceptance criterion " + id + " has no executable Gherkin scenario.");
 for (const id of ids) if (!documentedIds.has(id)) missing.push("Gherkin scenario references undocumented acceptance criterion " + id + ".");
-if (missing.length) throw new Error(missing.join("\n"));
-console.log("BDD traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files.");
-
 const tableRows = criteriaText.split(/\r?\n/).filter((line) => /^\|\s*AC-[A-Z0-9-]+\s*\|/.test(line));
 for (const row of tableRows) {
   const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
@@ -49,3 +46,6 @@ for (const row of tableRows) {
   if (!seleniumSource.includes("@" + id)) missing.push(id + " is not tagged in its Selenium coverage manifest.");
   if (/\b(?:it|test|describe)\.skip\s*\(/.test(seleniumSource)) missing.push("Selenium journey contains skipped tests: " + seleniumRef);
 }
+
+if (missing.length) throw new Error(missing.join("\n"));
+console.log("BDD/unit/Selenium traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files.");
