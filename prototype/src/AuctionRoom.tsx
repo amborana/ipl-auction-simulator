@@ -249,6 +249,8 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         <h1>Live Auction Room</h1>
         <p className="lede">A deterministic sandbox with fictional players and nine independent rival strategies. This is not the official IPL auction register or a claim about real franchise behaviour.</p>
       </section>
+      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="notice" role="status">{notice}</p>}
       {!auctionStarted ? <section className="panel pre-auction-planner">
         <p className="eyebrow">PRE-AUCTION MANAGEMENT</p>
         <h2>Retention and purse plan</h2>
