@@ -37,13 +37,18 @@ try {
   const initialOptions = await driver.findElement(By.css("select[aria-label='Available player']")).getText();
   assert.doesNotMatch(initialOptions, /Fictional Retained Player 01/);
   async function choosePlayer(name) {
-    await driver.executeScript((playerName) => {
+    const selectedValue = await driver.executeScript((playerName) => {
       const select = document.querySelector("select[aria-label='Available player']");
       const option = Array.from(select?.options ?? []).find((candidate) => candidate.textContent?.includes(playerName));
       if (!select || !option) throw new Error("Player option not found: " + playerName);
-      select.value = option.value;
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
+      if (!setter) throw new Error("Native select value setter is unavailable");
+      setter.call(select, option.value);
       select.dispatchEvent(new Event("change", { bubbles: true }));
+      return option.value;
     }, name);
+    await driver.sleep(50);
+    assert.equal(await driver.findElement(By.css("select[aria-label='Available player']")).getAttribute("value"), selectedValue);
   }
   await choosePlayer("Fictional Prospect · Unknown Nationality");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
