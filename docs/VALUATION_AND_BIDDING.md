@@ -40,7 +40,11 @@ The agent's maximum willingness-to-pay is separate from the global estimate. Its
 
 A public rival-demand heuristic uses only visible roster composition, purse, slots and overseas capacity. It is explicitly labelled a heuristic and does not claim access to real IPL franchise strategies or private agent state.
 
-## Multi-agent orchestration\n\n`runAgentAuction` runs one independently configured strategy per franchise over a nomination order. It is deterministic for the same initial state, strategies and estimates. It records accepted bids and passes, closes unbid lots as unsold, and returns an incomplete result if minimum squad requirements are not met. It does not train agents or claim real franchise strategy.\n\n## Current limitations
+## Multi-agent orchestration
+
+`runAgentAuction` runs one independently configured strategy per franchise over a nomination order. It is deterministic for the same initial state, strategies and estimates. It records accepted bids and passes, closes unbid lots as unsold, and returns an incomplete result if minimum squad requirements are not met. It does not train agents or claim real franchise strategy.
+
+## Current limitations
 
 - This baseline is deterministic and rule-based, not trainable. Learning requires separate training data, reward definitions, policy versioning and multi-seed evaluation.
 - No historical auction-price calibration/backtest is implemented. Reserve price is never used as an ability label.
