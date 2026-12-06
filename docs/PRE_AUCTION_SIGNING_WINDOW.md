@@ -1,6 +1,6 @@
 # Franchise Selection and Pre-Auction Signing Window
 
-**Status:** Product direction proposed for prototype; ruleset balance and domain review pending  
+**Status:** Design reference; core pre-auction flow is implemented in PR #23/#25, while several advanced agent and UX behaviours remain future work  
 **Related issue:** [#20 — Franchise selection and pre-auction player signing negotiations](https://github.com/amborana/ipl-auction-simulator/issues/20)
 
 ## 1. Career opening
@@ -11,7 +11,7 @@ The first meaningful career decision is choosing the franchise the user will lea
 2. Review the available franchises: identity, leadership, culture, finances, current squad, strengths, weaknesses and expectations.
 3. Select the user's franchise and management role.
 4. Enter the pre-auction recruitment window.
-5. Create one custom player (optional) and pursue up to five total pre-auction signings.
+5. Optionally create one custom player and pursue the career's configured pre-auction signing cap.
 6. Resolve negotiations, close the window and review the confirmed squad/purse.
 7. Enter the auction planner and main auction with the remaining budget and roster needs.
 
@@ -32,7 +32,7 @@ The creation budget and attribute ranges must be tuned in playtests. Until then,
 
 ## 3. Five pre-auction signings
 
-Prototype default: each franchise may complete up to **five total pre-auction signings**. This count includes the custom player if that player signs with the franchise. It is a configurable career-ruleset value, not a claim about official IPL regulations.
+Earlier design default: five signings. The current prototype exposes a configurable cap from 0 to 15 per franchise, and a signed custom player consumes a slot. This is a simulation setting, not a claim about official IPL regulations.
 
 The window should have enough time/rounds for teams to identify targets, make offers, receive counteroffers and decide whether to improve, hold or withdraw. The user can close the window early; unused slots remain available only if the ruleset explicitly allows another signing period.
 
@@ -71,7 +71,7 @@ Do not reduce negotiation to a single salary auction. A lower offer can win if r
 
 ## 5. Franchise AI behaviour
 
-Every franchise—including the user's rivals—participates in the same signing window. AI teams:
+Target architecture: every franchise—including the user's rivals—participates in the same signing window. The current prototype does not yet run a complete autonomous rival negotiation loop. Future AI teams should:
 - Identify targets from their own squad needs, culture, scouting and leadership priorities.
 - Set reservation values and offer limits based on purse, expected auction alternatives and risk.
 - Negotiate independently and may compete for the same player.
@@ -130,7 +130,15 @@ Suggested domain concepts (names are illustrative):
 
 Use explicit state transitions and domain services; keep UI, persistence and simulation concerns separate. All monetary values use integer-safe units.
 
-## 10. Acceptance tests
+## 10. Implementation reality check (6 December 2026)
+
+PR #23 implements the deterministic pre-auction domain and offer lifecycle: competing offers, counters, acceptance/rejection/withdrawal/expiry, purse reservations, roster/signing caps and a one-time custom-player rule. PR #25 adds the career setup and negotiation UI, save/restore, and custom-player age, role and batting/bowling attribute-budget controls. PR #28 adds season-aware player pools and franchise selection.
+
+The current custom-player form does not yet implement nationality, batting/bowling style or personality/background traits. The rival-interest control is a prototype test action, not a full autonomous rival-agent negotiation system. The UI does not yet provide a complete auction planner or live auction room. Do not describe these planned behaviours as shipped.
+
+The configured signing cap is not fixed at five; existing retained squad members do not consume the cap for new pre-auction signings. The current implementation and tests are the source of truth where this design note differs.
+
+## 11. Acceptance tests
 
 - One career can create at most one custom player.
 - A created player obeys the same validation and balance rules as all other players.
