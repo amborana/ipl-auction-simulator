@@ -17,6 +17,17 @@ describe("real IPL player pool", () => {
     }
   });
 
+  it("loads historical season pools from the imported Cricsheet archive", () => {
+    const expectedSeasons = Array.from({ length: 19 }, (_, index) => 2008 + index);
+    expect(getAvailablePlayerPoolSeasons()).toEqual(expectedSeasons);
+    for (const season of [2008, 2011, 2016, 2020, 2025]) {
+      const players = getRealPlayersForSeason(season);
+      expect(players.length).toBeGreaterThan(0);
+      expect(players.every((player) => player.dataOrigin === "REAL")).toBe(true);
+      expect(players.every((player) => player.seasonStats?.season === season)).toBe(true);
+    }
+  });
+
   it("reports only seasons that have an imported player pool", () => {
     expect(getAvailablePlayerPoolSeasons()).toContain(2026);
     expect(getAvailablePlayerPoolSeasons().every((year) => year >= 2008 && year <= 2026)).toBe(true);
