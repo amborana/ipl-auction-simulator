@@ -338,7 +338,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     <main className="shell auction-room" data-testid="auction-room">
       <header className="topbar">
         <span className="eyebrow">IPL {season} · AUCTION SANDBOX</span>
-        <button className="text-button" onClick={onExit}>← Back to career</button>
+        <button className="text-button" onClick={exitAuction}>← Back to career</button>
       </header>
       <section className="hero compact">
         <p className="eyebrow">PHASE 1 · PLAYABLE AUCTION</p>
@@ -364,6 +364,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         <p role="status">{storageStatus}</p>
       </section> : <>
       <p className="storage-status" role="status">{storageStatus}</p>
+      <button className="secondary" onClick={() => void saveAuctionNow()}>Save auction</button>
       <section className="summary-grid" aria-label="Franchise purse dashboard">
         {franchises.map((item) => {
           const state = auction.franchises[item.id]!;
