@@ -248,9 +248,14 @@ export function estimatePlayerValue(
     { key: "weightedMatches", value: Math.round(weightedMatches * 10) / 10, unit: "matches", contributionBps: 0 },
     { key: "seasonsUsed", value: scored.length, unit: "seasons", contributionBps: 0 },
   ];
+  const rawSimulatedValueLakhs = calibration.roleBaselineLakhs[role]
+    * (5_000 + performanceIndexBps * calibration.maximumPerformancePremiumBps / 10_000) / 10_000;
   const simulatedValueLakhs = confidenceBps >= calibration.minimumConfidenceBpsForPrice
-    ? Math.round(calibration.roleBaselineLakhs[role] * (5_000 + performanceIndexBps * calibration.maximumPerformancePremiumBps / 10_000) / 10_000)
+    ? Math.round(rawSimulatedValueLakhs)
     : null;
+  if (simulatedValueLakhs !== null && !Number.isSafeInteger(simulatedValueLakhs)) {
+    throw new Error("simulated valuation exceeds the safe integer range");
+  }
   const explanation = [
     "Role-weighted performance index uses only seasons up to " + evaluationSeason + "; future-season records are excluded.",
     "Recency decay is " + calibration.recencyDecayBpsPerSeason + " bps per season.",
