@@ -23,7 +23,7 @@ On Windows, the script uses PowerShell `Expand-Archive`; on macOS/Linux it uses 
 Per player and season, the importer derives:
 - Matches played (including players listed in the match XI who did not face a delivery)
 - Batting innings, runs, balls faced, fours, sixes, average, strike rate, 50s and 100s
-- Bowling legal balls, overs, runs conceded, wickets, average, economy and best innings figures
+- Bowling legal balls, cricket-notation overs (`completed overs.remaining legal balls`, e.g. `0.5` for five legal balls), runs conceded, wickets, average, economy and best innings figures. No-balls and wides do not count as legal bowling balls; no-balls still count as balls faced by the batter, while wides do not.
 
 Super-over deliveries are excluded from the standard IPL season aggregates. Boundary counts exclude non-boundary fours/sixes. Season labels such as `2007/08`, `2009/10` and `2020/21` are normalized to 2008, 2010 and 2021 respectively.
 
