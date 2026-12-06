@@ -1,6 +1,6 @@
 # Component 04 — Franchise identity, coaching and pitch context
 
-**Implementation status:** Not started  
+**Implementation status:** Not started; no franchise-context implementation exists.  
 **Priority:** P1 — supports agent differentiation  
 **Primary language:** TypeScript configuration and domain models.
 
@@ -83,3 +83,8 @@ Use distributions/ranges rather than single absolute ratings. Keep observed venu
 ## 8. Exit criteria
 
 All ten franchises can load editable, clearly labelled profiles; venue conditions are represented as uncertain and season-specific; agent behaviour changes from profile inputs; no unsupported real-world coaching or pitch claims are presented as facts.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #34 has franchise-specific bidding strategy parameters, but those are auction decision settings, not a complete franchise identity/coaching/context model. Venue distributions, coaching preferences, home-condition evidence and franchise-culture systems remain unimplemented. Keep all archetypes explicitly simulated unless supported by cited public evidence.
