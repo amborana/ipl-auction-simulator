@@ -16,6 +16,7 @@ import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMa
 import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
+import AuctionRoom from "./AuctionRoom";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -66,6 +67,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [showAuctionRoom, setShowAuctionRoom] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -298,6 +300,19 @@ export default function App() {
     </main>
   );
 
+  if (market.phase === "CLOSED" && showAuctionRoom) return (
+    <AuctionRoom
+      season={seasonYear}
+      userFranchiseId={userFranchiseId}
+      franchises={Object.values(market.franchises).map((team) => ({
+        id: team.id,
+        displayName: team.displayName,
+        purseLakhs: getFranchiseSigningSummary(market, team.id).availablePurseLakhs,
+      }))}
+      onExit={() => setShowAuctionRoom(false)}
+    />
+  );
+
   if (market.phase === "CLOSED") return (
     <main className="shell">
       <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state">{saved ? "● Saved locally" : "Saving…"}</span></header>
@@ -307,7 +322,9 @@ export default function App() {
         <div className="summary-grid"><div><small>Signed players</small><strong>{franchise?.signedPlayerIds.length ?? 0} / {rules.maxSigningsPerFranchise}</strong></div><div><small>Committed purse</small><strong>{money(signingSummary?.committedPurseLakhs ?? 0)}</strong></div><div><small>Remaining purse</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong></div></div>
         <h3>Signed squad</h3>
         {franchise?.signedPlayerIds.map((id) => <p key={id}>{market.players[id]?.displayName} <span className="muted">· {market.players[id]?.role.replace("_", " ")}</span></p>)}
-        <p className="success-note">Pre-auction phase complete. Main auction is the next implementation slice.</p>
+        <p className="success-note">Pre-auction phase complete. Your remaining purse is ready for the auction room.</p>
+        <p className="muted">The first playable room is a fictional sandbox. Official player registration, nationality and retention data must be verified before connecting the real auction pool.</p>
+        <button className="primary" onClick={() => setShowAuctionRoom(true)}>Launch auction sandbox →</button>
         <button className="secondary" onClick={() => { setMarket(null); setCareerId(""); setMessage(""); }}>Start a new career</button>
       </section>
     </main>

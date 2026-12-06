@@ -50,3 +50,12 @@ body{background:radial-gradient(ellipse at 50% -25%,#263b43 0,transparent 48%),l
 .purse-setup-grid{grid-template-columns:minmax(220px,360px);margin:0 0 10px}
 @media(max-width:900px){.player-discovery-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.player-search{grid-column:span 2}}
 @media(max-width:560px){.player-discovery-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.player-search{grid-column:span 2}.filter-reset{min-height:38px}}
+
+.auction-room .auction-controls { display: grid; gap: 1rem; }
+.auction-room .auction-controls label { display: grid; gap: .5rem; max-width: 34rem; }
+.auction-room .auction-controls select { width: 100%; }
+.auction-room .summary-grid > .panel { display: grid; gap: .4rem; }
+.auction-room .summary-grid > .panel strong { font-size: 1.25rem; }
+.auction-room [role="status"] { min-height: 1.5rem; }
+.auction-room ol, .auction-room ul { padding-left: 1.4rem; }
+.auction-room li { margin: .35rem 0; }

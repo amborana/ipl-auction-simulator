@@ -1,0 +1,234 @@
+import { useState } from "react";
+import {
+  applyAuctionCommand,
+  createAuctionState,
+  type AuctionCommand,
+  type AuctionPlayer,
+  type AuctionState,
+} from "./engine/auction/kernel";
+import {
+  decideFranchiseBid,
+  type FranchiseBidderStrategy,
+} from "./agents/franchise-bidder";
+import type { PlayerValuationEstimate } from "./valuation";
+
+export interface AuctionRoomFranchise {
+  readonly id: string;
+  readonly displayName: string;
+  readonly purseLakhs: number;
+}
+interface AuctionRoomProps {
+  readonly season: number;
+  readonly userFranchiseId: string;
+  readonly franchises: readonly AuctionRoomFranchise[];
+  readonly onExit: () => void;
+}
+
+const demoPlayers: readonly AuctionPlayer[] = [
+  { id: "sandbox-batter-01", displayName: "Fictional Batter 01", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
+  { id: "sandbox-batter-02", displayName: "Fictional Batter 02", role: "BATTER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
+  { id: "sandbox-bowler-01", displayName: "Fictional Bowler 01", role: "BOWLER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
+  { id: "sandbox-bowler-02", displayName: "Fictional Bowler 02", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 75, basis: "SIMULATED" } },
+  { id: "sandbox-allrounder-01", displayName: "Fictional All-rounder 01", role: "ALL_ROUNDER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+  { id: "sandbox-keeper-01", displayName: "Fictional Wicketkeeper 01", role: "WICKET_KEEPER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
+];
+
+const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.fromEntries(demoPlayers.map((player, index) => [
+  player.id,
+  {
+    playerId: player.id, evaluationSeason: 2027, role: player.role,
+    modelVersion: "role-weighted-performance-v1", calibrationVersion: "sandbox-fixture-v1",
+    performanceIndexBps: 5000 + index * 700, confidenceBps: 8500,
+    simulatedValueLakhs: [150, 135, 145, 155, 190, 125][index]!,
+    seasonsUsed: [], weightedMatches: 0, features: [],
+    explanation: ["Fictional sandbox estimate for UI and interaction testing; not a real player valuation."],
+  },
+]));
+
+function buildStrategies(franchises: readonly AuctionRoomFranchise[]): FranchiseBidderStrategy[] {
+  return franchises.map((franchise, index) => ({
+    version: "phase-one-rival-v1",
+    franchiseId: franchise.id,
+    targetRoleCounts: {
+      BATTER: 2 + (index % 2),
+      BOWLER: 2 + ((index + 1) % 2),
+      ALL_ROUNDER: 1,
+      WICKET_KEEPER: 1,
+    },
+    riskToleranceBps: 2500 + (index % 5) * 1250,
+    aggressionBps: 1500 + (index % 4) * 2000,
+    maximumNeedPremiumBps: 1800 + (index % 3) * 600,
+    maximumRiskPremiumBps: 500 + (index % 4) * 300,
+    maximumAggressionPremiumBps: 500 + (index % 5) * 250,
+    purseReserveLakhs: 100,
+  }));
+}
+
+function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[]): AuctionState {
+  if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
+  const pursePerFranchiseLakhs = Math.max(...franchises.map((item) => item.purseLakhs));
+  return createAuctionState({
+    auctionId: "phase-one-sandbox-" + season,
+    seed: season * 100 + 36,
+    ruleset: {
+      id: "phase-one-sandbox-v1", season, format: "CUSTOM",
+      pursePerFranchiseLakhs: Math.max(1, pursePerFranchiseLakhs),
+      minimumSquadSize: 0, maximumSquadSize: 25, maximumOverseasSquadSize: 8,
+      bidIncrementLakhs: 25,
+      evidence: { status: "SIMULATION", effectiveSeason: season, note: "Fictional sandbox rules for internal UI testing; not an official IPL auction ruleset." },
+      allowSimulationAssumptions: true,
+    },
+    players: demoPlayers,
+    franchises: franchises.map((item) => ({
+      id: item.id, displayName: item.displayName,
+      remainingPurseLakhs: Math.min(item.purseLakhs, Math.max(1, pursePerFranchiseLakhs)),
+      initialSquadPlayerIds: [],
+    })),
+  });
+}
+
+const money = (amount: number) => amount >= 100 ? "₹" + (amount / 100).toFixed(2) + " Cr" : "₹" + amount + " L";
+
+export default function AuctionRoom({ season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
+  const [auction, setAuction] = useState(() => createInitialState(season, franchises));
+  const [selectedPlayerId, setSelectedPlayerId] = useState(demoPlayers[0]!.id);
+  const [notice, setNotice] = useState("Nominate a player to open the first lot.");
+  const [decisions, setDecisions] = useState<string[]>([]);
+  const [error, setError] = useState("");
+
+  const userFranchise = auction.franchises[userFranchiseId];
+  const availablePlayers = demoPlayers.filter((player) =>
+    !auction.lotResults.some((result) => result.playerId === player.id) &&
+    !auction.soldTo[player.id]);
+  const requiredBid = auction.currentLot
+    ? auction.currentLot.currentBidLakhs === null
+      ? auction.currentLot.openingPriceLakhs
+      : auction.currentLot.currentBidLakhs + auction.ruleset.bidIncrementLakhs
+    : null;
+  const userIsHighest = auction.currentLot?.currentBidderId === userFranchiseId;
+  const auctionFinished = auction.phase === "COMPLETED";
+
+  function dispatch(command: AuctionCommand): boolean {
+    const result = applyAuctionCommand(auction, { ...command, expectedVersion: auction.version } as AuctionCommand);
+    if (!result.accepted) {
+      setError(result.code + ": " + result.message);
+      return false;
+    }
+    setAuction(result.state);
+    setError("");
+    setNotice(result.event.detail);
+    return true;
+  }
+
+  function nominate() {
+    if (!dispatch({ type: "NOMINATE", playerId: selectedPlayerId, expectedVersion: auction.version })) return;
+    setDecisions((current) => [...current, "You nominated " + auction.players[selectedPlayerId]!.displayName + "."]);
+  }
+
+  function placeUserBid() {
+    if (requiredBid === null || userIsHighest) return;
+    dispatch({ type: "BID", franchiseId: userFranchiseId, amountLakhs: requiredBid, expectedVersion: auction.version });
+  }
+
+  function runRivalRound() {
+    if (!auction.currentLot) return;
+    let next = auction;
+    const rivals = franchises.filter((item) => item.id !== userFranchiseId);
+    if (rivals.length === 0) return;
+    const offset = auction.lotResults.length % rivals.length;
+    const ordered = [...rivals.slice(offset), ...rivals.slice(0, offset)];
+    const roundDecisions: string[] = [];
+    let acceptedBid = false;
+    for (const rival of ordered) {
+      const strategy = buildStrategies(franchises).find((item) => item.franchiseId === rival.id)!;
+      const playerId = next.currentLot?.playerId;
+      if (!playerId || next.phase !== "LOT_OPEN") break;
+      const decision = decideFranchiseBid(next, strategy, estimates[playerId]);
+      if (decision.action === "BID" && decision.command) {
+        const result = applyAuctionCommand(next, decision.command);
+        if (result.accepted) {
+          next = result.state;
+          acceptedBid = true;
+          roundDecisions.push(rival.displayName + " bid " + money(decision.command.amountLakhs) + ".");
+        } else {
+          roundDecisions.push(rival.displayName + " passed: " + result.code + ".");
+        }
+      } else {
+        roundDecisions.push(rival.displayName + " passed: " + decision.reason + ".");
+      }
+    }
+    if (!acceptedBid) {
+      const close = applyAuctionCommand(next, { type: "CLOSE_LOT", expectedVersion: next.version });
+      if (close.accepted) next = close.state;
+      roundDecisions.push("No rival raised the bid; the lot was closed.");
+    }
+    setAuction(next);
+    setDecisions((current) => [...current, ...roundDecisions]);
+    setError("");
+    setNotice(acceptedBid ? "Rival round complete. You may respond to the standing bid." : "Rival round complete; the lot is settled.");
+  }
+
+  function completeAuction() {
+    if (availablePlayers.length > 0 || auction.phase !== "READY") return;
+    dispatch({ type: "COMPLETE_AUCTION", expectedVersion: auction.version });
+  }
+
+  return (
+    <main className="shell auction-room" data-testid="auction-room">
+      <header className="topbar">
+        <span className="eyebrow">IPL {season} · AUCTION SANDBOX</span>
+        <button className="text-button" onClick={onExit}>← Back to career</button>
+      </header>
+      <section className="hero compact">
+        <p className="eyebrow">PHASE 1 · PLAYABLE AUCTION</p>
+        <h1>Live Auction Room</h1>
+        <p className="lede">A deterministic sandbox with fictional players and nine independent rival strategies. This is not the official IPL auction register or a claim about real franchise behaviour.</p>
+      </section>
+      <section className="summary-grid" aria-label="Franchise purse dashboard">
+        {franchises.map((item) => {
+          const state = auction.franchises[item.id]!;
+          return <div className="panel" key={item.id} data-testid={"franchise-" + item.id}>
+            <small>{item.displayName}</small>
+            <strong>{money(state.remainingPurseLakhs)}</strong>
+            <span>{state.squadPlayerIds.length} players</span>
+            {item.id === userFranchiseId && <b className="tag">YOUR FRANCHISE</b>}
+          </div>;
+        })}
+      </section>
+      {auction.phase !== "COMPLETED" ? (
+        <section className="panel auction-controls">
+          <p className="eyebrow">AUCTION CONTROL</p>
+          {auction.phase === "READY" ? <>
+            <h2>Nominate the next player</h2>
+            <label>Available player<select aria-label="Available player" value={selectedPlayerId} onChange={(event) => setSelectedPlayerId(event.target.value)}>
+              {availablePlayers.map((player) => <option key={player.id} value={player.id}>{player.displayName} · {player.role.replaceAll("_", " ")} · Reserve {money(player.basePrice.amountLakhs)}</option>)}
+            </select></label>
+            <button className="primary" onClick={nominate} disabled={availablePlayers.length === 0}>Nominate selected player</button>
+            {availablePlayers.length === 0 && <button className="primary" onClick={completeAuction}>Complete auction</button>}
+          </> : <>
+            <h2>{auction.players[auction.currentLot!.playerId]!.displayName}</h2>
+            <div className="summary-grid">
+              <div><small>Opening price</small><strong>{money(auction.currentLot!.openingPriceLakhs)}</strong></div>
+              <div><small>Current bid</small><strong>{auction.currentLot!.currentBidLakhs === null ? "No bids" : money(auction.currentLot!.currentBidLakhs)}</strong></div>
+              <div><small>Highest bidder</small><strong>{auction.currentLot!.currentBidderId ? auction.franchises[auction.currentLot!.currentBidderId]!.displayName : "None"}</strong></div>
+            </div>
+            <p>Next legal bid: <strong>{requiredBid === null ? "—" : money(requiredBid)}</strong></p>
+            <button className="primary" onClick={placeUserBid} disabled={userIsHighest || requiredBid === null || (userFranchise?.remainingPurseLakhs ?? 0) < requiredBid}>Place bid {requiredBid === null ? "" : money(requiredBid)}</button>
+            <button className="secondary" onClick={runRivalRound}>Run rival bidding round</button>
+          </>}
+          <p role="status" aria-live="polite">{notice}</p>
+          {error && <p role="alert" className="alert error">{error}</p>}
+        </section>
+      ) : <section className="panel">
+        <p className="eyebrow">AUCTION COMPLETE</p><h2>Final squads</h2>
+        {franchises.map((item) => <p key={item.id}><strong>{item.displayName}</strong>: {auction.franchises[item.id]!.squadPlayerIds.map((id) => auction.players[id]!.displayName).join(", ") || "No purchases"}</p>)}
+      </section>}
+      <section className="panel">
+        <p className="eyebrow">EVENT HISTORY</p><h2>Bid and decision log</h2>
+        <ol>{auction.events.map((event) => <li key={event.sequence}>#{event.sequence} · {event.detail}</li>)}</ol>
+        {decisions.length > 0 && <ul>{decisions.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+        {auction.lotResults.length > 0 && <><h3>Settled lots</h3>{auction.lotResults.map((result) => <p key={result.playerId}>{auction.players[result.playerId]!.displayName}: {result.status}{result.winnerFranchiseId ? " · " + auction.franchises[result.winnerFranchiseId]!.displayName + " · " + money(result.soldPriceLakhs ?? 0) : ""}</p>)}</>}
+      </section>
+    </main>
+  );
+}

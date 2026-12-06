@@ -11,7 +11,7 @@ export default defineConfig({
         "src/agents/franchise-bidder.ts",
         "src/agents/simulate-auction.ts",
       ],
-      reporter: ["text", "json-summary", "lcov"],
+      reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },

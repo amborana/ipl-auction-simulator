@@ -58,6 +58,7 @@ jobs:
             prototype/cricsheet-audit-report.json
             prototype/src/data/ipl-player-seasons.json
             prototype/src/data/ipl-2027-auction-register.json
+            prototype/coverage/
           if-no-files-found: ignore
           retention-days: 30
 

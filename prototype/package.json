@@ -8,7 +8,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "vite --host 0.0.0.0",
-    "test:selenium": "node ./selenium/career-store.smoke.mjs && node ./selenium/career-setup.smoke.mjs",
+    "test:selenium": "node ./selenium/career-store.smoke.mjs && node ./selenium/career-setup.smoke.mjs && node ./selenium/auction-room.smoke.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
