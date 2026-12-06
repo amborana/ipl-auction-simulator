@@ -80,6 +80,22 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(() => createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 120.5)).toThrow(/positive whole number/);
   });
 
+  it("rejects an invalid selected franchise in real-franchise mode", () => {
+    expect(() => resolveCareerFranchises(2026, {
+      mode: "REAL",
+      selectedFranchiseId: "deccan-chargers",
+    })).toThrow(/competed in the selected season/);
+  });
+
+  it("rejects a custom name that duplicates another franchise", () => {
+    expect(() => resolveCareerFranchises(2026, {
+      mode: "CUSTOM",
+      selectedFranchiseId: "chennai-super-kings",
+      customName: "Mumbai Indians",
+      customCity: "Chennai",
+    })).toThrow(/different from the other IPL teams/);
+  });
+
   it("requires a custom team name and city", () => {
     expect(() => resolveCareerFranchises(2026, {
       mode: "CUSTOM",
