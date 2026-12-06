@@ -4,15 +4,16 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --check ../scripts/import-cricsheet-ipl.mjs && node --check ../scripts/audit-cricsheet-import.mjs && node --check ../scripts/validate-cricsheet-scorecard.mjs && node --check ../scripts/download-and-import-cricsheet-ipl.mjs && node --test ../scripts/cricsheet-aggregates.test.mjs ../scripts/import-cricsheet-ipl.test.mjs && vitest run",
+    "test": "node --check ../scripts/import-cricsheet-ipl.mjs && node --check ../scripts/audit-cricsheet-import.mjs && node --check ../scripts/validate-cricsheet-scorecard.mjs && node --check ../scripts/download-and-import-cricsheet-ipl.mjs && node --test ../scripts/cricsheet-aggregates.test.mjs ../scripts/import-cricsheet-ipl.test.mjs ../scripts/ipl-auction-register.test.mjs && vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "vite --host 0.0.0.0",
-    "test:selenium": "node ./selenium/career-store.smoke.mjs",
+    "test:selenium": "node ./selenium/career-store.smoke.mjs && node ./selenium/career-setup.smoke.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
-    "data:import:cricsheet": "node ../scripts/download-and-import-cricsheet-ipl.mjs"
+    "data:import:cricsheet": "node ../scripts/download-and-import-cricsheet-ipl.mjs",
+    "data:import:ipl-auction-2027": "node ../scripts/download-and-import-ipl-2027-auction-register.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
