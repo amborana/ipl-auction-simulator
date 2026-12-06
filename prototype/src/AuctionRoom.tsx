@@ -83,6 +83,8 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
       allowSimulationAssumptions: true,
       matchingRightsEnabled: true,
       maximumRetentionsPerFranchise: 1,
+      allowAcceleratedLots: true,
+      allowLotWithdrawals: true,
     },
     players: demoPlayers,
     franchises: franchises.map((item) => ({
@@ -257,7 +259,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <button className="primary" onClick={nominate} disabled={availablePlayers.length === 0}>Nominate selected player</button>
             {availablePlayers.length === 0 && <button className="primary" onClick={completeAuction}>Complete auction</button>}
           </> : <>
-            <h2>{auction.players[auction.currentLot!.playerId]!.displayName}</h2>
+            <h2>{auction.players[auction.currentLot!.playerId]!.displayName} · Lot attempt {auction.currentLot!.attemptNumber}</h2>
             <div className="summary-grid">
               <div><small>Opening price</small><strong>{money(auction.currentLot!.openingPriceLakhs)}</strong></div>
               <div><small>Current bid</small><strong>{auction.currentLot!.currentBidLakhs === null ? "No bids" : money(auction.currentLot!.currentBidLakhs)}</strong></div>
@@ -266,6 +268,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <p>Next legal bid: <strong>{requiredBid === null ? "—" : money(requiredBid)}</strong></p>
             <button className="primary" onClick={placeUserBid} disabled={userIsHighest || requiredBid === null || (userFranchise?.remainingPurseLakhs ?? 0) < requiredBid}>Place bid {requiredBid === null ? "" : money(requiredBid)}</button>
             <button className="secondary" onClick={runRivalRound}>Run rival bidding round</button>
+            {auction.ruleset.allowLotWithdrawals && <button className="secondary" onClick={() => dispatch({ type: "WITHDRAW_LOT", expectedVersion: auction.version })}>Withdraw lot</button>}
           </>}
         </section>
       ) : <section className="panel">
@@ -276,7 +279,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         <p className="eyebrow">EVENT HISTORY</p><h2>Bid and decision log</h2>
         <ol>{auction.events.map((event) => <li key={event.sequence}>#{event.sequence} · {event.detail}</li>)}</ol>
         {decisions.length > 0 && <ul>{decisions.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-        {auction.lotResults.length > 0 && <><h3>Settled lots</h3>{auction.lotResults.map((result) => <p key={result.playerId}>{auction.players[result.playerId]!.displayName}: {result.status}{result.winnerFranchiseId ? " · " + auction.franchises[result.winnerFranchiseId]!.displayName + " · " + money(result.soldPriceLakhs ?? 0) : ""}</p>)}</>}
+        {auction.lotResults.length > 0 && <><h3>Settled lots</h3>{auction.lotResults.map((result) => <p key={result.playerId + "-" + result.attemptNumber}>{auction.players[result.playerId]!.displayName} · Attempt {result.attemptNumber}: {result.status}{result.winnerFranchiseId ? " · " + auction.franchises[result.winnerFranchiseId]!.displayName + " · " + money(result.soldPriceLakhs ?? 0) : ""}{(result.status === "UNSOLD" || result.status === "WITHDRAWN") && auction.ruleset.allowAcceleratedLots && auction.phase === "READY" && <button className="secondary" onClick={() => dispatch({ type: "NOMINATE", playerId: result.playerId, accelerated: true, expectedVersion: auction.version })}>Re-enter accelerated lot</button>}</p>)}</>}
       </section>
       </>}
     </main>
