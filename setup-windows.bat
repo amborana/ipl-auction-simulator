@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title IPL Franchise Manager - Windows Setup
 
 set "REPO_URL=https://github.com/amborana/ipl-auction-simulator.git"
-set "PROJECT_BRANCH=chore/windows-local-setup"
+set "PROJECT_BRANCH=feat/career-setup-preauction-ui"
 set "INSTALL_DIR=%USERPROFILE%\source\ipl-franchise-manager"
 set "PROJECT_DIR=%~dp0"
 
