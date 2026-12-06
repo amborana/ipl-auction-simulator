@@ -80,12 +80,14 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
       bidIncrementLakhs: 25,
       evidence: { status: "SIMULATION", effectiveSeason: season, note: "Fictional sandbox rules for internal UI testing; not an official IPL auction ruleset." },
       allowSimulationAssumptions: true,
+      matchingRightsEnabled: true,
     },
     players: demoPlayers,
     franchises: franchises.map((item) => ({
       id: item.id, displayName: item.displayName,
       remainingPurseLakhs: Math.min(item.purseLakhs, Math.max(1, pursePerFranchiseLakhs)),
       initialSquadPlayerIds: [],
+      matchingRightsPlayerIds: item.id === userFranchiseId ? ["sandbox-batter-01"] : [],
     })),
   });
 }
@@ -206,7 +208,14 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
       {auction.phase !== "COMPLETED" ? (
         <section className="panel auction-controls">
           <p className="eyebrow">AUCTION CONTROL</p>
-          {auction.phase === "READY" ? <>
+          {auction.phase === "RTM_PENDING" ? <>
+            <h2>Right to Match decision</h2>
+            <p>{auction.franchises[auction.currentLot!.pendingMatchingRightFranchiseId!]!.displayName} may match the standing bid of {money(auction.currentLot!.currentBidLakhs!)} for {auction.players[auction.currentLot!.playerId]!.displayName}.</p>
+            {auction.currentLot!.pendingMatchingRightFranchiseId === userFranchiseId ? <>
+              <button className="primary" onClick={() => dispatch({ type: "EXERCISE_RTM", franchiseId: userFranchiseId, expectedVersion: auction.version })}>Exercise matching right</button>
+              <button className="secondary" onClick={() => dispatch({ type: "DECLINE_RTM", franchiseId: userFranchiseId, expectedVersion: auction.version })}>Decline matching right</button>
+            </> : <p role="status">Waiting for the matching-right holder to decide.</p>}
+          </> : auction.phase === "READY" ? <>
             <h2>Nominate the next player</h2>
             <label>Available player<select aria-label="Available player" value={selectedPlayerId} onChange={(event) => setSelectedPlayerId(event.target.value)}>
               {availablePlayers.map((player) => <option key={player.id} value={player.id}>{player.displayName} · {player.role.replaceAll("_", " ")} · Reserve {money(player.basePrice.amountLakhs)}</option>)}
@@ -224,9 +233,6 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <button className="primary" onClick={placeUserBid} disabled={userIsHighest || requiredBid === null || (userFranchise?.remainingPurseLakhs ?? 0) < requiredBid}>Place bid {requiredBid === null ? "" : money(requiredBid)}</button>
             <button className="secondary" onClick={runRivalRound}>Run rival bidding round</button>
           </>}
-          <p role="status" aria-live="polite">{notice}</p>
-          {error && <p role="alert" className="alert error">{error}</p>}
-          {error.startsWith("UNKNOWN_NATIONALITY") && <button className="secondary" onClick={excludeSelectedPlayer}>Exclude player from sandbox pool</button>}
         </section>
       ) : <section className="panel">
         <p className="eyebrow">AUCTION COMPLETE</p><h2>Final squads</h2>
