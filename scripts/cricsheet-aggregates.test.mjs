@@ -44,4 +44,6 @@ test("only dismissals credited to the bowler increase bowler wickets", () => {
   for (const kind of ["bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"]) {
     assert.equal(isBowlerCreditedDismissal(kind), true, kind);
   }
+  assert.equal(isBowlerCreditedDismissal("future unknown dismissal"), false);
+  assert.equal(isBowlerCreditedDismissal(""), false);
 });
