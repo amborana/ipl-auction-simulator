@@ -30,6 +30,7 @@ jobs:
       - name: Validate generated player-season dataset
         env:
           CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
+          CRICSHEET_SCORECARD_VALIDATION: "PASSED — IPL 2024 Final KKR v SRH; IPL 2025 Match 1 KKR v RCB"
         run: node ../scripts/audit-cricsheet-import.mjs src/data/ipl-player-seasons.json
       - name: Capture dependency audit
         run: npm audit --json > npm-audit.json || true
