@@ -802,6 +802,12 @@ describe("agent auction RTM decisions", () => {
     expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, valuation)).toBe(true);
     const noPendingLot = { ...pending, currentLot: null } as AuctionState;
     expect(shouldExerciseMatchingRight(noPendingLot, "beta", holderStrategy, valuation)).toBe(false);
+    const franchisesWithoutHolder = { ...pending.franchises };
+    delete franchisesWithoutHolder.beta;
+    const noHolder = { ...pending, franchises: franchisesWithoutHolder } as AuctionState;
+    expect(shouldExerciseMatchingRight(noHolder, "beta", holderStrategy, valuation)).toBe(false);
+    const noStandingPrice = { ...pending, currentLot: { ...pending.currentLot!, currentBidLakhs: null } } as AuctionState;
+    expect(shouldExerciseMatchingRight(noStandingPrice, "beta", holderStrategy, valuation)).toBe(false);
     const wrongPendingHolder = { ...pending, currentLot: { ...pending.currentLot!, pendingMatchingRightFranchiseId: "alpha" } } as AuctionState;
     expect(shouldExerciseMatchingRight(wrongPendingHolder, "beta", holderStrategy, valuation)).toBe(false);
   });
