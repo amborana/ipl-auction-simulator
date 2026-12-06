@@ -104,7 +104,7 @@ export function resolveCareerFranchises(year: number, choice: CareerFranchiseCho
   const name = choice.customName?.trim();
   const city = choice.customCity?.trim();
   if (!name || !city) throw new Error("Enter a name and home city for your custom franchise");
-  if (historical.some((team) => team.id !== replaced.id && team.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+  if (historical.some((team) => team.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
     throw new Error("Choose a custom franchise name that is different from the other IPL teams");
   }
   const custom: IplFranchiseRecord = {
