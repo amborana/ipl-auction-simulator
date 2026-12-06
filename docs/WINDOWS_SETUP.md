@@ -36,7 +36,7 @@ After a successful update, the updater automatically launches `run-windows.bat`;
 
 ## Current branch setting
 
-The scripts currently use `chore/windows-local-setup`, which contains both the current browser prototype and the Windows scripts. After this sidecar is merged into the career UI branch, change `PROJECT_BRANCH` in both batch files to `feat/career-setup-preauction-ui`. Once that feature is merged to the default branch, change it again to `main` (or the repository's then-current default branch).
+The scripts target `feat/career-setup-preauction-ui`, the branch this Windows setup sidecar is intended to join. Until PR #27 is merged into that branch, run the scripts from the current checkout (where the Windows files are present). After the career UI branch is merged to the default branch, change `PROJECT_BRANCH` in both batch files to `main` (or the repository's then-current default branch).
 
 ## Important scope note
 
