@@ -62,6 +62,14 @@ for (const innings of match.innings ?? []) {
 function assertEqual(actual, expected, label) {
   if (actual !== expected) throw new Error(label + ": expected " + expected + ", got " + actual);
 }
+function findPlayer(map, names) {
+  for (const name of names) if (map.has(name)) return map.get(name);
+  const normalize = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [actualName, value] of map) {
+    if (names.some((name) => normalize(name) === normalize(actualName))) return value;
+  }
+  return undefined;
+}
 const kkr = inningsByTeam.get("Kolkata Knight Riders");
 const rcbEntry = [...inningsByTeam.entries()].find(([team]) => /Royal Challengers/.test(team));
 if (!kkr || !rcbEntry) throw new Error("Expected both KKR and RCB innings in the selected match");
@@ -73,21 +81,23 @@ assertEqual(rcb.totalRuns, 177, "RCB total");
 assertEqual(rcb.wickets, 3, "RCB wickets");
 
 const expectedBatting = [
-  [rcb, "Virat Kohli", 59, 36],
-  [rcb, "Phil Salt", 56, 31],
-  [rcb, "Rajat Patidar", 34, 16],
+  [rcb, ["Virat Kohli", "V Kohli"], 59, 36],
+  [rcb, ["Phil Salt", "Philip Salt", "P Salt"], 56, 31],
+  [rcb, ["Rajat Patidar", "R Patidar"], 34, 16],
 ];
-for (const [innings, player, runs, balls] of expectedBatting) {
-  const actual = innings.batters.get(player);
-  if (!actual) throw new Error("Missing batting entry for " + player + ". Available batters: " + [...innings.batters.keys()].join(", "));
-  assertEqual(actual.runs, runs, player + " runs");
-  assertEqual(actual.balls, balls, player + " balls faced");
+for (const [innings, playerAliases, runs, balls] of expectedBatting) {
+  const actual = findPlayer(innings.batters, playerAliases);
+  const label = playerAliases[0];
+  if (!actual) throw new Error("Missing batting entry for " + label + ". Available batters: " + [...innings.batters.keys()].join(", "));
+  assertEqual(actual.runs, runs, label + " runs");
+  assertEqual(actual.balls, balls, label + " balls faced");
 }
 for (const [player, wickets, runs] of [
   ["Krunal Pandya", 3, 29],
   ["Josh Hazlewood", 2, 22],
 ]) {
-  const actual = kkr.bowlers.get(player);
+  const aliases = player === "Krunal Pandya" ? ["Krunal Pandya", "K Pandya"] : ["Josh Hazlewood", "J Hazlewood"];
+  const actual = findPlayer(kkr.bowlers, aliases);
   if (!actual) throw new Error("Missing bowling entry for " + player + ". Available bowlers: " + [...kkr.bowlers.keys()].join(", "));
   assertEqual(actual.wickets, wickets, player + " wickets");
   assertEqual(actual.runs, runs, player + " runs conceded");
