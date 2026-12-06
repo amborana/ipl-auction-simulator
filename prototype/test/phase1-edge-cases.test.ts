@@ -38,7 +38,8 @@ function makeInput(overrides: Partial<CreateAuctionInput> & { ruleset?: Partial<
 function makeState(overrides: Partial<CreateAuctionInput> & { ruleset?: Partial<AuctionRuleset> } = {}): AuctionState {
   return createAuctionState(makeInput(overrides));
 }
-function command(state: AuctionState, input: Omit<AuctionCommand, "expectedVersion">): AuctionCommand {
+type CommandInput = AuctionCommand extends infer Command ? Command extends AuctionCommand ? Omit<Command, "expectedVersion"> : never : never;
+function command(state: AuctionState, input: CommandInput): AuctionCommand {
   return { ...input, expectedVersion: state.version } as AuctionCommand;
 }
 function apply(state: AuctionState, input: Omit<AuctionCommand, "expectedVersion">) {
