@@ -868,3 +868,151 @@ describe("agent auction RTM decisions", () => {
     expect(result.decisions.some((decision) => decision.action === "RTM_DECLINED" && decision.franchiseId === "beta")).toBe(true);
   });
 });
+
+
+describe("season-configured retentions and purse reconciliation", () => {
+  const retainedPlayer = players.find((player) => player.id === "retained")!;
+  const retentionPlan = (overrides: Partial<CreateAuctionInput> & { ruleset?: Partial<AuctionRuleset> } = {}) => makeInput({
+    ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1, ...overrides.ruleset },
+    franchises: [
+      {
+        ...franchises[0]!,
+        remainingPurseLakhs: 700,
+        initialSquadPlayerIds: ["retained"],
+        retainedPlayerIds: ["retained"],
+        retentionPricesByPlayerId: { retained: { amountLakhs: 200, basis: "SIMULATED" } },
+        preAuctionCommitmentsLakhs: 100,
+      },
+      franchises[1]!,
+    ],
+    ...overrides,
+  });
+
+  it("records retention spend and reconciles retained players, other commitments and remaining purse", () => {
+    const state = createAuctionState(retentionPlan());
+    expect(state.franchises.alpha).toMatchObject({
+      remainingPurseLakhs: 700,
+      squadPlayerIds: ["retained"],
+      retainedPlayerIds: ["retained"],
+      retentionSpendLakhs: 200,
+      preAuctionCommitmentsLakhs: 100,
+    });
+  });
+
+  it("rejects invalid retention caps, duplicate or unconfigured retention plans", () => {
+    expect(() => createAuctionState(makeInput({ ruleset: { ...ruleset, maximumRetentionsPerFranchise: -1 } })))
+      .toThrow(/maximumRetentionsPerFranchise/);
+    expect(() => createAuctionState(makeInput({
+      franchises: [{ ...franchises[0]!, retainedPlayerIds: ["retained"] }, franchises[1]!],
+    }))).toThrow(/maximumRetentionsPerFranchise must be configured/);
+    expect(() => createAuctionState(retentionPlan({
+      ruleset: { maximumRetentionsPerFranchise: 0 },
+    }))).toThrow(/exceeds maximumRetentionsPerFranchise/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 2 },
+      franchises: [
+        { ...franchises[0]!, retainedPlayerIds: ["retained", "retained"] },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retained player list contains duplicates/);
+  });
+
+  it("requires retained players to be in the initial squad and have retained registration status", () => {
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, retainedPlayerIds: ["retained"], retentionPricesByPlayerId: { retained: { amountLakhs: 100, basis: "SIMULATED" } } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retained player must be included in the initial squad/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["indian"], retainedPlayerIds: ["indian"], retentionPricesByPlayerId: { indian: { amountLakhs: 100, basis: "SIMULATED" } } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/RETAINED registration status/);
+  });
+
+  it("requires exactly one valid retention price for every retained player", () => {
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"] },
+        franchises[1]!,
+      ],
+    }))).toThrow(/exactly one retention price/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"], retentionPricesByPlayerId: { retained: { amountLakhs: 100, basis: "SIMULATED" }, indian: { amountLakhs: 100, basis: "SIMULATED" } } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/exactly one retention price/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"], retentionPricesByPlayerId: { retained: { amountLakhs: 0, basis: "SIMULATED" } } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retention price amount/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"], retentionPricesByPlayerId: { retained: { amountLakhs: 100, basis: "OFFICIAL" } } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/HTTP\(S\) source URL/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"], retentionPricesByPlayerId: { retained: { amountLakhs: 100, basis: "FAKE" } as unknown as AuctionPrice } },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retention price basis/);
+  });
+
+  it("rejects invalid pre-auction commitments and purse reconciliation", () => {
+    expect(() => createAuctionState(makeInput({
+      franchises: [{ ...franchises[0]!, preAuctionCommitmentsLakhs: -1 }, franchises[1]!],
+    }))).toThrow(/preAuctionCommitmentsLakhs/);
+    expect(() => createAuctionState(retentionPlan({
+      franchises: [
+        {
+          ...franchises[0]!, remainingPurseLakhs: 699,
+          initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"],
+          retentionPricesByPlayerId: { retained: { amountLakhs: 200, basis: "SIMULATED" } },
+          preAuctionCommitmentsLakhs: 100,
+        },
+        franchises[1]!,
+      ],
+    }))).toThrow(/must reconcile/);
+  });
+
+  it("rejects simulated retention prices when simulation assumptions are disabled", () => {
+    const verifiedPlayers = players.map((player) => ({
+      ...player,
+      basePrice: { amountLakhs: player.basePrice.amountLakhs, basis: "OFFICIAL" as const, sourceUrl: "https://example.test/player" },
+    }));
+    expect(() => createAuctionState(makeInput({
+      ruleset: {
+        id: "verified-retention", season: 2027, format: "MINI",
+        pursePerFranchiseLakhs: 1000, minimumSquadSize: 0, maximumSquadSize: 5,
+        maximumOverseasSquadSize: 2, bidIncrementLakhs: 25,
+        maximumRetentionsPerFranchise: 1,
+        evidence: { status: "VERIFIED", effectiveSeason: 2027, sourceUrl: "https://example.test/rules", note: "Verified retention rules." },
+        allowSimulationAssumptions: false,
+      },
+      players: verifiedPlayers,
+      franchises: [
+        {
+          ...franchises[0]!, remainingPurseLakhs: 700,
+          initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"],
+          retentionPricesByPlayerId: { retained: { amountLakhs: 200, basis: "SIMULATED" } },
+          preAuctionCommitmentsLakhs: 100,
+        },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retention price simulated prices require/);
+  });
+});
