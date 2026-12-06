@@ -40,16 +40,22 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
 
-  async function settleCurrentLot() {
+  async function settleCurrentLot({ bidForUser = true, exerciseRtm = false } = {}) {
     for (let turn = 0; turn < 30; turn += 1) {
       if ((await driver.findElements(By.xpath("//button[contains(., 'Nominate selected player')]"))).length > 0) return;
+      const rtmLabel = exerciseRtm ? "Exercise matching right" : "Decline matching right";
+      const rtmButtons = await driver.findElements(By.xpath("//button[contains(., '" + rtmLabel + "')]"));
+      if (rtmButtons.length > 0) {
+        await rtmButtons[0].click();
+        return;
+      }
       const bidButtons = await driver.findElements(By.xpath("//button[contains(., 'Place bid')]"));
-      if (bidButtons.length > 0 && await bidButtons[0].isEnabled()) await bidButtons[0].click();
+      if (bidForUser && bidButtons.length > 0 && await bidButtons[0].isEnabled()) await bidButtons[0].click();
       const rivalButton = await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]"));
       await rivalButton.click();
       await driver.wait(async () => {
         const text = await driver.findElement(By.css(".auction-room")).getText();
-        return text.includes("Rival round complete") || text.includes("Nominate selected player");
+        return text.includes("Rival round complete") || text.includes("Nominate selected player") || text.includes("Right to Match decision");
       }, 5_000);
     }
     throw new Error("Lot did not settle within 30 deterministic bidding rounds");
@@ -63,7 +69,7 @@ try {
     await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys(playerName);
     await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
     await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Run rival bidding round')]")), 5_000);
-    await settleCurrentLot();
+    await settleCurrentLot({ bidForUser: playerName !== "Fictional Batter 01", exerciseRtm: true });
   }
   const availableSelect = await driver.findElement(By.css("select[aria-label='Available player']")).getText();
   if (!(await driver.findElements(By.xpath("//button[contains(., 'Complete auction')]"))).length) {
@@ -76,7 +82,8 @@ try {
   assert.match(log, /Bid and decision log/);
   assert.match(log, /Fictional Batter 01/);
   assert.match(log, /Final squads/);
-  console.log("Selenium passed: career hand-off, auction launch, nomination, user bid and rival-agent round.");
+  assert.match(log, /Matching right exercised/);
+  console.log("Selenium passed: career hand-off, auction launch, eligibility rejection, unsold lot, rival bidding, RTM exercise and final squads.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
