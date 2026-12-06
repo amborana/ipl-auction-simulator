@@ -10,18 +10,8 @@
     "noFallthroughCasesInSwitch": true,
     "declaration": true,
     "skipLibCheck": true,
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "types": [
-      "vitest/globals",
-      "@playwright/test"
-    ],
-    "jsx": "react-jsx"
+    "lib": ["ES2022", "DOM"],
+    "types": ["vitest/globals"]
   },
-  "include": [
-    "src/**/*.ts",
-    "test/**/*.ts"
-  ]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

@@ -1,0 +1,42 @@
+name: Prototype checks
+
+on:
+  pull_request:
+    paths:
+      - "prototype/**"
+      - ".github/workflows/prototype.yml"
+  push:
+    branches: [main]
+    paths:
+      - "prototype/**"
+      - ".github/workflows/prototype.yml"
+
+jobs:
+  unit-integration-simulation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm test
+
+  selenium-browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:selenium
