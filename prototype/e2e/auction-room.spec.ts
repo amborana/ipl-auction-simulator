@@ -28,6 +28,8 @@ test("auction room is keyboard-operable, responsive and free of serious WCAG vio
   await page.getByRole("button", { name: "Start auction" }).click();
   await page.getByLabel("Available player").selectOption("sandbox-batter-01");
   await page.getByRole("button", { name: "Nominate selected player" }).click();
+  const liveA11y = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(liveA11y.violations.filter((item) => item.impact === "critical" || item.impact === "serious")).toEqual([]);
   const liveWidth = await page.locator("body").evaluate((element) => element.scrollWidth);
   expect(liveWidth).toBeLessThanOrEqual(390);
   const pass = page.getByRole("button", { name: "Pass and let rivals bid" });
