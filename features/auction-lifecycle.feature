@@ -83,3 +83,9 @@ Feature: Deterministic auction lifecycle
     Then the matching-right decision is pending for beta
     When franchise beta declines the matching right
     Then franchise alpha owns the player for 100 lakh
+
+  @AC-AUC-009
+  Scenario: Account for retained players and pre-auction commitments before the auction
+    Given an auction with one retained player and pre-auction commitments
+    Then franchise alpha has 12700 lakh remaining after retentions
+    And franchise alpha has retention spend of 200 lakh

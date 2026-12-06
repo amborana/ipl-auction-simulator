@@ -133,3 +133,25 @@ Then("the matching-right decision is pending for {word}", function (franchiseId)
   assert.equal(this.state.phase, "RTM_PENDING");
   assert.equal(this.state.currentLot?.pendingMatchingRightFranchiseId, franchiseId);
 });
+
+Given("an auction with one retained player and pre-auction commitments", function () {
+  const input = makeInput({
+    id: "player-1", displayName: "Retained Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "RETAINED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  input.ruleset.maximumRetentionsPerFranchise = 1;
+  input.franchises[0].remainingPurseLakhs = 12700;
+  input.franchises[0].initialSquadPlayerIds = ["player-1"];
+  input.franchises[0].retainedPlayerIds = ["player-1"];
+  input.franchises[0].retentionPricesByPlayerId = {
+    "player-1": { amountLakhs: 200, basis: "SIMULATED" },
+  };
+  input.franchises[0].preAuctionCommitmentsLakhs = 100;
+  this.state = createAuctionState(input);
+});
+Then("franchise {word} has {int} lakh remaining after retentions", function (franchiseId, amount) {
+  assert.equal(this.state.franchises[franchiseId].remainingPurseLakhs, amount);
+});
+Then("franchise {word} has retention spend of {int} lakh", function (franchiseId, amount) {
+  assert.equal(this.state.franchises[franchiseId].retentionSpendLakhs, amount);
+});
