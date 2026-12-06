@@ -89,7 +89,7 @@ describe("scoreDelivery", () => {
   it("rejects ambiguous or invalid extras instead of silently scoring them", () => {
     expect(() => scoreDelivery({ batterRuns: -1 })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, noBalls: 1 } })).toThrow();
-    expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, batterRuns: 1 } as never })).toThrow();
+    expect(() => scoreDelivery({ batterRuns: 1, extras: { wides: 1 } })).toThrow(/wide cannot also be credited/);
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, byes: 1 } })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { byes: 1, legByes: 1 } })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: -1 } })).toThrow();
@@ -125,6 +125,7 @@ describe("scoreDelivery", () => {
       fc.nat({ max: 1 }),
       (batterRuns, noBall, wide) => {
         fc.pre(!(noBall === 1 && wide === 1));
+        fc.pre(!(wide === 1 && batterRuns > 0));
         const score = scoreDelivery({
           batterRuns,
           extras: noBall ? { noBalls: 1 } : wide ? { wides: 1 } : {},
