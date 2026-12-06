@@ -24,14 +24,13 @@ The agents should not approve/merge their own work, weaken tests to obtain green
 
 ## Browser automation decision
 
-The prototype already uses Playwright with Chromium, a Vite webServer, screenshots and trace-on-failure. The existing CI workflow runs typecheck, unit/property/integration tests, production build and Chromium end-to-end tests, uploading browser diagnostics on failure.
-
-Therefore Playwright is the default browser automation tool for both automated regression and manual QA workflows. Selenium is not currently installed or configured. Adding Selenium now would duplicate browser tooling without improving the current local/CI test path. Revisit Selenium only if a concrete need appears (for example, an existing Selenium Grid, a required browser matrix, or an external test-management integration that cannot be served by Playwright).
+The prototype uses Playwright with Chromium, a Vite webServer, screenshots, accessibility checks and trace-on-failure for the full UI journey. Selenium WebDriver is also installed and used for a deliberately narrow IndexedDB persistence smoke test. Playwright remains the default for UI regression; Selenium must not duplicate the same broad UI journey without an evidenced need.
 
 ## Safe test environment
 
 - Local prototype: run from prototype/ with npm install and npm run dev.
 - Playwright test server: http://127.0.0.1:4173, started by prototype/playwright.config.ts.
+- Playwright: Chromium UI journey, accessibility and mobile viewport checks; Selenium: isolated Chromium IndexedDB save/load/list/delete smoke.
 - Browser: Chromium currently configured; expand to Firefox/WebKit after stable baseline and runtime review.
 - Data: fictional fixtures and isolated browser contexts only.
 - Persistence: explicitly test IndexedDB save/reload and clean-state setup.
@@ -47,7 +46,7 @@ Therefore Playwright is the default browser automation tool for both automated r
 - [ ] Validate the profiles in the user's chosen compatible agent host.
 - [ ] Run the current test suite and record a clean baseline on this branch.
 - [ ] Expand meaningful browser journeys as application features are delivered.
-- [ ] Add Firefox/WebKit or Selenium only when an evidenced requirement justifies it.
+- [ ] Expand to Firefox/WebKit only when the browser matrix and CI runtime are justified.
 
 ## Status semantics
 
