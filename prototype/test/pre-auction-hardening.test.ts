@@ -62,13 +62,6 @@ describe("pre-auction domain hardening", () => {
     expect(() => createPreAuctionState({
       seed: 1, rules, franchises: [], players: [{ ...players[0]!, minimumSalaryLakhs: 200 }],
     })).toThrow(/minimum salary/);
-    const created = createCustomPlayer(state, {
-      id: "custom-with-attributes", displayName: "Custom With Attributes", age: 22, role: "BATTER",
-      attributes: { batting: 80, running: 70 }, minimumSalaryLakhs: 50, expectedSalaryLakhs: 100,
-      preferredContractYears: 2, salaryWeightBps: 2_500, opportunityWeightBps: 2_500,
-      cultureWeightBps: 2_500, prestigeWeightBps: 2_500, acceptanceThresholdBps: 0,
-    });
-    expect(created.players["custom-with-attributes"]?.attributes).toEqual({ batting: 80, running: 70 });
   });
   it("rejects custom players with inverted salary expectations", () => {
     expect(() => createCustomPlayer(makeState(), {
@@ -77,6 +70,13 @@ describe("pre-auction domain hardening", () => {
       preferredContractYears: 2, salaryWeightBps: 2_500, opportunityWeightBps: 2_500,
       cultureWeightBps: 2_500, prestigeWeightBps: 2_500, acceptanceThresholdBps: 0,
     })).toThrow(/minimum salary/);
+    const created = createCustomPlayer(makeState(), {
+      id: "custom-with-attributes", displayName: "Custom With Attributes", age: 22, role: "BATTER",
+      attributes: { batting: 80, running: 70 }, minimumSalaryLakhs: 50, expectedSalaryLakhs: 100,
+      preferredContractYears: 2, salaryWeightBps: 2_500, opportunityWeightBps: 2_500,
+      cultureWeightBps: 2_500, prestigeWeightBps: 2_500, acceptanceThresholdBps: 0,
+    });
+    expect(created.players["custom-with-attributes"]?.attributes).toEqual({ batting: 80, running: 70 });
   });
 
   it("safely handles prototype-shaped player, franchise and offer identifiers", () => {
