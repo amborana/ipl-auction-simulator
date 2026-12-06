@@ -83,6 +83,7 @@ export default function App() {
         if (mounted && latest && latest.schemaVersion >= 3) {
           setCareerId(latest.id);
           setMarket(latest.state.market);
+          setRules(latest.state.market.rules);
           setUserFranchiseId(latest.state.userFranchiseId);
           setSelectedPlayerId(latest.state.selectedPlayerId);
           setSeasonYear(latest.state.seasonYear);
