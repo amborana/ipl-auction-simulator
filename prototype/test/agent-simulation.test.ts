@@ -34,9 +34,9 @@ const strategies: FranchiseBidderStrategy[] = franchises.map((franchise, index) 
   purseReserveLakhs: 100,
 }));
 
-function createState() {
+function createState(seed = 7) {
   return createAuctionState({
-    auctionId: "ten-agent-test", seed: 7,
+    auctionId: "ten-agent-test-" + seed, seed,
     ruleset: {
       id: "ten-agent-simulation", season: 2026, format: "MINI",
       pursePerFranchiseLakhs: 13_000, minimumSquadSize: 0, maximumSquadSize: 25,
@@ -123,5 +123,30 @@ describe("deterministic multi-agent auction orchestration", () => {
     expect(result.completed).toBe(false);
     expect(result.completionError).toContain("MINIMUM_SQUAD_NOT_MET");
     expect(result.state.phase).toBe("READY");
+  });
+});
+
+describe("nine-rival strategy diversity matrix", () => {
+  it("keeps ten franchise strategies distinct and deterministic across fixed seeds", () => {
+    const profiles = new Set(strategies.map((strategy) => JSON.stringify(strategy)));
+    expect(strategies).toHaveLength(10);
+    expect(profiles.size).toBe(10);
+    for (const seed of [2027, 2028, 2029]) {
+      const input = {
+        initialState: createState(seed), nominationOrder: ["p1", "p2"], strategies,
+        estimatesByPlayerId: {
+          p1: estimatePlayerValue("p1", "ALL_ROUNDER", stats, 2026),
+          p2: estimatePlayerValue("p2", "BATTER", stats, 2026),
+        },
+      };
+      const first = runAgentAuction(input);
+      const second = runAgentAuction(input);
+      expect(first).toEqual(second);
+      for (const franchise of Object.values(first.state.franchises)) {
+        expect(franchise.remainingPurseLakhs).toBeGreaterThanOrEqual(0);
+        expect(franchise.squadPlayerIds.length).toBeLessThanOrEqual(first.state.ruleset.maximumSquadSize);
+        expect(new Set(franchise.squadPlayerIds).size).toBe(franchise.squadPlayerIds.length);
+      }
+    }
   });
 });

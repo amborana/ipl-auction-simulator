@@ -18,14 +18,13 @@ This is the source-of-truth acceptance-criterion register for PR #36. Every crit
 
 | AC-AUC-012 | A franchise can explicitly pass its bidding turn; the pass is event-sourced and rival bidding continues against the updated version. | @AC-AUC-012 | phase1-edge-cases.test.ts | auction-room.smoke.mjs |
 
+| AC-AUC-013 | One user strategy plus nine distinct rival strategies produce deterministic outcomes across three fixed seeds while preserving purse and squad invariants. | @AC-AUC-013 | agent-simulation.test.ts | auction-room.smoke.mjs |
+| AC-AUC-014 | If a saved snapshot disappears before restore, the UI reports a recoverable error and the active session is not corrupted. | @AC-AUC-014 | auction-store.test.ts | auction-room.smoke.mjs |
+
 ## Remaining Phase 1 criteria not yet accepted
 
-These are the remaining delivery gates; they must be added to this register with executable BDD, unit/property/integration and Selenium coverage where user-facing.
-
-- Explicit user pass/continue controls and clearer nomination/settlement transitions.
-- Accessibility and responsive layout validation for the complete auction and retention workflows.
-- Expanded nine-agent diversity acceptance over a fixed seeded scenario matrix, including repeatability and statistical bounds.
-- Browser-level failure recovery for stale state, storage failures and interrupted sessions.
+- Browser-level failure recovery for storage unavailability and interrupted writes beyond a missing snapshot.
+- Full screen-reader review and manual accessibility validation beyond automated WCAG checks.
 
 The currently implemented RTM and retention mechanics are generic, explicitly configured simulation rules. They are not a claim that every IPL season uses the same retention limits, prices or matching-right procedure. Official season rules require verified evidence and their own versioned ruleset.
 

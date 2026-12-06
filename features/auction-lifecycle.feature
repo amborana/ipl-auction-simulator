@@ -116,3 +116,15 @@ Feature: Deterministic auction lifecycle
     Then the bid is accepted
     When the lot closes
     Then franchise beta owns the player for 100 lakh
+
+  @AC-AUC-013
+  Scenario: Run nine differentiated rival strategies deterministically across a fixed seed matrix
+    Given an auction with nine differentiated rival strategies
+    When the agents simulate the auction twice across three fixed seeds
+    Then all nine rivals are distinct and each seeded result is deterministic
+
+  @AC-AUC-014
+  Scenario: Recover safely when a saved auction snapshot disappears before restore
+    Given a saved in-progress auction snapshot
+    When the saved snapshot is removed before restore
+    Then restore reports a missing snapshot without changing active state

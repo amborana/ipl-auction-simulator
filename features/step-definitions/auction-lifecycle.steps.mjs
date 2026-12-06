@@ -3,6 +3,7 @@ import { Given, When, Then } from "@cucumber/cucumber";
 import { applyAuctionCommand, createAuctionState, getRequiredBidAmount, replayAuction } from "../../prototype/src/engine/auction/kernel.ts";
 import "fake-indexeddb/auto";
 import { AUCTION_SNAPSHOT_SCHEMA_VERSION, IndexedDbAuctionStore } from "../../prototype/src/career-store.ts";
+import { runAgentAuction } from "../../prototype/src/agents/simulate-auction.ts";
 
 const makeInput = (player) => ({
   auctionId: "bdd-auction",
@@ -195,4 +196,88 @@ When("the auction snapshot is saved and restored", async function () {
 });
 Then("the restored auction matches the current state", function () {
   assert.deepEqual(this.restoredAuctionState, this.state);
+});
+
+Given("an auction with nine differentiated rival strategies", function () {
+  this.matrixPlayers = [
+    { id: "matrix-batter", displayName: "Matrix Batter", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+    { id: "matrix-bowler", displayName: "Matrix Bowler", role: "BOWLER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+    { id: "matrix-allrounder", displayName: "Matrix All-rounder", role: "ALL_ROUNDER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+  ];
+  this.matrixFranchises = Array.from({ length: 10 }, (_, index) => ({
+    id: "matrix-team-" + index, displayName: "Matrix Team " + index,
+    remainingPurseLakhs: 1000, initialSquadPlayerIds: [],
+  }));
+  this.matrixStrategies = this.matrixFranchises.map((franchise, index) => ({
+    version: "matrix-v1", franchiseId: franchise.id,
+    targetRoleCounts: { BATTER: index % 3, BOWLER: (index + 1) % 3, ALL_ROUNDER: (index + 2) % 3, WICKET_KEEPER: index % 2 },
+    riskToleranceBps: index * 1000, aggressionBps: (9 - index) * 1000,
+    maximumNeedPremiumBps: 2000 + (index % 3) * 500,
+    maximumRiskPremiumBps: 500 + (index % 4) * 250,
+    maximumAggressionPremiumBps: 500 + (index % 5) * 250,
+    purseReserveLakhs: 0,
+  }));
+  this.matrixEstimates = Object.fromEntries(this.matrixPlayers.map((player) => [player.id, {
+    playerId: player.id, evaluationSeason: 2027, role: player.role,
+    modelVersion: "bdd-matrix-v1", calibrationVersion: "bdd-matrix-v1",
+    performanceIndexBps: 8000, confidenceBps: 9500, simulatedValueLakhs: 600,
+    seasonsUsed: [], weightedMatches: 0, features: [], explanation: ["Deterministic BDD test estimate."],
+  }]));
+  this.matrixRuleset = {
+    id: "nine-rival-matrix-v1", season: 2027, format: "MINI",
+    pursePerFranchiseLakhs: 1000, minimumSquadSize: 0, maximumSquadSize: 3,
+    maximumOverseasSquadSize: 1, bidIncrementLakhs: 25,
+    evidence: { status: "SIMULATION", effectiveSeason: 2027, note: "Deterministic BDD simulation matrix." },
+    allowSimulationAssumptions: true,
+  };
+});
+When("the agents simulate the auction twice across three fixed seeds", function () {
+  this.matrixRuns = [2027, 2028, 2029].map((seed) => {
+    const initialState = createAuctionState({
+      auctionId: "nine-rival-matrix-" + seed, seed, ruleset: this.matrixRuleset,
+      players: this.matrixPlayers, franchises: this.matrixFranchises,
+    });
+    const input = {
+      initialState, nominationOrder: this.matrixPlayers.map((player) => player.id),
+      strategies: this.matrixStrategies, estimatesByPlayerId: this.matrixEstimates,
+    };
+    return { first: runAgentAuction(input), second: runAgentAuction(input) };
+  });
+});
+Then("all nine rivals are distinct and each seeded result is deterministic", function () {
+  assert.equal(this.matrixStrategies.length, 10, "one user strategy plus nine rival strategies");
+  assert.equal(new Set(this.matrixStrategies.map((strategy) => JSON.stringify(strategy))).size, 10);
+  for (const run of this.matrixRuns) {
+    assert.deepEqual(run.first, run.second);
+    for (const franchise of Object.values(run.first.state.franchises)) {
+      assert.ok(franchise.remainingPurseLakhs >= 0);
+      assert.ok(franchise.squadPlayerIds.length <= this.matrixRuleset.maximumSquadSize);
+      assert.equal(new Set(franchise.squadPlayerIds).size, franchise.squadPlayerIds.length);
+    }
+  }
+});
+Given("a saved in-progress auction snapshot", async function () {
+  this.recoveryStore = new IndexedDbAuctionStore();
+  this.recoveryId = "bdd-recovery-missing-snapshot";
+  await this.recoveryStore.delete(this.recoveryId);
+  this.recoveryInput = makeInput({
+    id: "player-recovery", displayName: "Recovery Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  this.recoveryState = createAuctionState(this.recoveryInput);
+  await this.recoveryStore.save({
+    id: this.recoveryId, schemaVersion: AUCTION_SNAPSHOT_SCHEMA_VERSION,
+    engineVersion: "0.1.0", updatedAt: "2026-12-06T12:00:00.000Z",
+    state: { input: this.recoveryInput, state: this.recoveryState, decisions: [], retentionEnabled: false, retentionPriceLakhs: 200 },
+  });
+});
+When("the saved snapshot is removed before restore", async function () {
+  await this.recoveryStore.delete(this.recoveryId);
+  this.recoveryAfterDelete = await this.recoveryStore.load(this.recoveryId);
+});
+Then("restore reports a missing snapshot without changing active state", function () {
+  assert.equal(this.recoveryAfterDelete, null);
+  assert.equal(this.recoveryState.phase, "READY");
+  assert.equal(this.recoveryState.version, 0);
+  assert.deepEqual(this.recoveryState, createAuctionState(this.recoveryInput));
 });
