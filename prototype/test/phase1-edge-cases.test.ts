@@ -16,7 +16,7 @@ import {
   validateFranchiseBidderStrategy,
   type FranchiseBidderStrategy,
 } from "../src/agents/franchise-bidder";
-import { runAgentAuction } from "../src/agents/simulate-auction";
+import { runAgentAuction, shouldExerciseMatchingRight } from "../src/agents/simulate-auction";
 import type { PlayerValuationEstimate } from "../src/valuation";
 
 const ruleset: AuctionRuleset = {
@@ -771,6 +771,41 @@ describe("agent auction RTM decisions", () => {
     ],
   });
 
+
+  it("fails closed for missing, mismatched, low-confidence, invalid-value and reserve-constrained RTM estimates", () => {
+    const state = createAuctionState({
+      auctionId: "decision-rtm", seed: 4,
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      players,
+      franchises: [
+        franchises[0]!,
+        { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+      ],
+    });
+    const nominated = apply(state, { type: "NOMINATE", playerId: "indian" });
+    if (!nominated.accepted) throw new Error("fixture nomination failed");
+    const bid = apply(nominated.state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    if (!bid.accepted) throw new Error("fixture bid failed");
+    const closed = apply(bid.state, { type: "CLOSE_LOT" });
+    if (!closed.accepted) throw new Error("fixture close failed");
+    const pending = closed.state;
+    const holderStrategy = { ...baseStrategy, franchiseId: "beta", purseReserveLakhs: 0 };
+    expect(shouldExerciseMatchingRight(state, "beta", holderStrategy, valuation)).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, undefined)).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, playerId: "other" })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, confidenceBps: Number.NaN })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, confidenceBps: 4000 })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, simulatedValueLakhs: null })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, simulatedValueLakhs: 1.5 })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, { ...valuation, simulatedValueLakhs: 50 })).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", { ...holderStrategy, purseReserveLakhs: 1000 }, valuation)).toBe(false);
+    expect(shouldExerciseMatchingRight(pending, "beta", holderStrategy, valuation)).toBe(true);
+    const noPendingLot = { ...pending, currentLot: null } as AuctionState;
+    expect(shouldExerciseMatchingRight(noPendingLot, "beta", holderStrategy, valuation)).toBe(false);
+    const wrongPendingHolder = { ...pending, currentLot: { ...pending.currentLot!, pendingMatchingRightFranchiseId: "alpha" } } as AuctionState;
+    expect(shouldExerciseMatchingRight(wrongPendingHolder, "beta", holderStrategy, valuation)).toBe(false);
+  });
+
   it("exercises a matching right when valuation, confidence and reserved purse support the standing bid", () => {
     const strategies = strategiesFor();
     strategies[1] = { ...strategies[1]!, purseReserveLakhs: 900 };
@@ -781,6 +816,38 @@ describe("agent auction RTM decisions", () => {
     expect(result.completed).toBe(true);
     expect(result.state.soldTo.indian).toBe("beta");
     expect(result.decisions.some((decision) => decision.action === "RTM_EXERCISED" && decision.franchiseId === "beta")).toBe(true);
+  });
+
+
+  it("declines RTM when an estimate disappears from the own-property registry at decision time", () => {
+    const strategies = strategiesFor();
+    strategies[1] = { ...strategies[1]!, purseReserveLakhs: 900 };
+    const target = estimatesFor();
+    let descriptorReads = 0;
+    const estimates = new Proxy(target, {
+      getOwnPropertyDescriptor(object, property) {
+        if (property === "indian") {
+          descriptorReads += 1;
+          if (descriptorReads > 2) return undefined;
+        }
+        return Reflect.getOwnPropertyDescriptor(object, property);
+      },
+    });
+    const result = runAgentAuction({
+      initialState: createAuctionState({
+        auctionId: "agent-rtm-proxy", seed: 12,
+        ruleset: { ...ruleset, matchingRightsEnabled: true },
+        players,
+        franchises: [
+          franchises[0]!,
+          { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+        ],
+      }),
+      nominationOrder: ["indian"], strategies, estimatesByPlayerId: estimates,
+    });
+    expect(result.state.soldTo.indian).toBe("alpha");
+    expect(result.decisions.some((decision) => decision.action === "RTM_DECLINED")).toBe(true);
+    expect(descriptorReads).toBeGreaterThan(2);
   });
 
   it("declines a matching right when exercising would breach the franchise purse reserve", () => {
