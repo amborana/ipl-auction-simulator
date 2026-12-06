@@ -12,14 +12,12 @@ import {
   type PreAuctionRules,
   type PreAuctionState,
 } from "./pre-auction";
-import { DEMO_FRANCHISES, createDemoMarket } from "./demo-market";
+import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket, getDefaultAuctionPurseCr } from "./ipl-seasons";
+import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
+import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 
-interface CareerSnapshot {
-  readonly market: PreAuctionState;
-  readonly userFranchiseId: string;
-  readonly selectedPlayerId: string;
-}
+type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
 const DEFAULT_RULES: PreAuctionRules = {
   maxSigningsPerFranchise: 3,
@@ -34,12 +32,26 @@ const DEFAULT_RULES: PreAuctionRules = {
 };
 const money = (lakhs: number) => lakhs >= 100 ? `₹${(lakhs / 100).toFixed(2)} Cr` : `₹${lakhs} L`;
 const active = (status: string) => status === "PENDING" || status === "COUNTERED";
+const roleLabel = (role: string) => role === "UNCLASSIFIED" ? "ROLE UNVERIFIED" : role.replaceAll("_", " ");
+const statValue = (value: number | null | undefined, suffix = "") => value === null || value === undefined ? "—" : `${value}${suffix}`;
 
 export default function App() {
   const [ready, setReady] = useState(false);
   const [market, setMarket] = useState<PreAuctionState | null>(null);
   const [careerId, setCareerId] = useState("");
-  const [userFranchiseId, setUserFranchiseId] = useState<string>(DEMO_FRANCHISES[0].id);
+  const [seasonYear, setSeasonYear] = useState(DEFAULT_IPL_SEASON);
+  const [initialPurseCr, setInitialPurseCr] = useState(getDefaultAuctionPurseCr(DEFAULT_IPL_SEASON));
+  const [playerSearch, setPlayerSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("ALL");
+  const [teamFilter, setTeamFilter] = useState("ALL");
+  const [statsFilter, setStatsFilter] = useState("ALL");
+  const [playerSort, setPlayerSort] = useState("NAME");
+  const [franchiseMode, setFranchiseMode] = useState<"REAL" | "CUSTOM">("REAL");
+  const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
+  const [customFranchiseName, setCustomFranchiseName] = useState("");
+  const [customFranchiseCity, setCustomFranchiseCity] = useState("");
+  const [replacedFranchiseId, setReplacedFranchiseId] = useState<string | null>(null);
+  const [userFranchiseId, setUserFranchiseId] = useState<string>("chennai-super-kings");
   const [selectedPlayerId, setSelectedPlayerId] = useState("p-arya");
   const [rules, setRules] = useState<PreAuctionRules>(DEFAULT_RULES);
   const [salary, setSalary] = useState(160);
@@ -62,11 +74,28 @@ export default function App() {
       if (records.length > 0) {
         const latest = await store.load(records[0]!.id);
         if (mounted && latest) {
-          setCareerId(latest.id);
-          setMarket(latest.state.market);
-          setUserFranchiseId(latest.state.userFranchiseId);
-          setSelectedPlayerId(latest.state.selectedPlayerId);
-          setMessage("Your saved career has been restored.");
+          const result = classifyCareerSave(latest);
+          if (result.kind === "CURRENT" || result.kind === "MIGRATED") {
+            const state = result.save.state;
+            setCareerId(result.save.id);
+            setMarket(state.market);
+            setRules(state.market.rules);
+            setUserFranchiseId(state.userFranchiseId);
+            setSelectedPlayerId(state.selectedPlayerId);
+            setSeasonYear(state.seasonYear);
+            setFranchiseMode(state.franchiseMode);
+            setReplacedFranchiseId(state.replacedFranchiseId);
+            setInitialPurseCr(state.initialPurseLakhs! / 100);
+            setMessage(result.kind === "MIGRATED"
+              ? "Your saved career was upgraded to the current save format."
+              : "Your saved career has been restored.");
+          } else if (result.kind === "LEGACY_DEMO") {
+            setMessage("A previous fictional demo career is preserved but cannot be converted safely to a real IPL season. Start a new season-aware career; the old save has not been deleted.");
+          } else if (result.kind === "UNSUPPORTED") {
+            setMessage("This career was saved by a newer or unsupported version. It has been preserved without changes.");
+          } else {
+            setMessage("The saved career data is invalid or incomplete. It has been preserved; start a new career rather than overwriting it.");
+          }
         }
       }
     }).catch(() => {
@@ -81,16 +110,16 @@ export default function App() {
     if (!ready || !market || !careerId) return;
     const save: CareerSave<CareerSnapshot> = {
       id: careerId,
-      schemaVersion: 1,
+      schemaVersion: 4,
       engineVersion: "0.1.0",
       updatedAt: new Date().toISOString(),
-      state: { market, userFranchiseId, selectedPlayerId },
+      state: { market, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId, initialPurseLakhs: initialPurseCr * 100 },
     };
     void store.save(save).then(() => setSaved(true)).catch(() => {
       setSaved(false);
       setError("Could not save this career locally. Check browser storage permissions.");
     });
-  }, [ready, market, careerId, userFranchiseId, selectedPlayerId]);
+  }, [ready, market, careerId, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId, initialPurseCr]);
 
   const franchise = market?.franchises[userFranchiseId];
   const signingSummary = useMemo(
@@ -98,7 +127,29 @@ export default function App() {
     [market, userFranchiseId],
   );
   const players = market ? Object.values(market.players) : [];
+  const teamOptions = useMemo(() => [...new Set(players.flatMap((player) => player.teams ?? (player.team ? [player.team] : [])))].sort(), [players]);
+  const filteredPlayers = useMemo(() => {
+    const query = playerSearch.trim().toLocaleLowerCase();
+    const filtered = players.filter((player) => {
+      const matchesQuery = !query || `${player.displayName} ${(player.teams ?? (player.team ? [player.team] : [])).join(" ")} ${player.role}`.toLocaleLowerCase().includes(query);
+      const matchesRole = roleFilter === "ALL" || player.role === roleFilter;
+      const playerTeams = player.teams ?? (player.team ? [player.team] : []);
+      const matchesTeam = teamFilter === "ALL" || (teamFilter === "UNASSIGNED" ? playerTeams.length === 0 : playerTeams.includes(teamFilter));
+      const hasStats = Boolean(player.seasonStats);
+      const matchesStats = statsFilter === "ALL" || (statsFilter === "WITH_STATS" ? hasStats : !hasStats);
+      return matchesQuery && matchesRole && matchesTeam && matchesStats;
+    });
+    return filtered.sort((a, b) => {
+      if (playerSort === "MATCHES") return (b.seasonMatches ?? 0) - (a.seasonMatches ?? 0) || a.displayName.localeCompare(b.displayName);
+      if (playerSort === "RUNS") return (b.seasonStats?.batting.runs ?? -1) - (a.seasonStats?.batting.runs ?? -1) || a.displayName.localeCompare(b.displayName);
+      if (playerSort === "WICKETS") return (b.seasonStats?.bowling.wickets ?? -1) - (a.seasonStats?.bowling.wickets ?? -1) || a.displayName.localeCompare(b.displayName);
+      if (playerSort === "VALUE_HIGH") return b.expectedSalaryLakhs - a.expectedSalaryLakhs || a.displayName.localeCompare(b.displayName);
+      if (playerSort === "VALUE_LOW") return a.expectedSalaryLakhs - b.expectedSalaryLakhs || a.displayName.localeCompare(b.displayName);
+      return a.displayName.localeCompare(b.displayName);
+    });
+  }, [players, playerSearch, roleFilter, teamFilter, statsFilter, playerSort]);
   const selectedPlayer = market?.players[selectedPlayerId];
+  const selectedPlayerTeams = selectedPlayer?.teams ?? (selectedPlayer?.team ? [selectedPlayer.team] : []);
   const selectedOffers = market ? Object.values(market.offers).filter((offer) => offer.playerId === selectedPlayerId) : [];
   const counter = selectedOffers.find((offer) => offer.franchiseId === userFranchiseId && offer.status === "COUNTERED");
   const unresolved = market ? Object.values(market.offers).some((offer) => active(offer.status)) : false;
@@ -118,10 +169,20 @@ export default function App() {
     try {
       const seedBuffer = new Uint32Array(1);
       crypto.getRandomValues(seedBuffer);
-      const next = createDemoMarket(seedBuffer[0]!, rules);
+      const next = createSeasonMarket(seedBuffer[0]!, rules, seasonYear, {
+        mode: franchiseMode,
+        selectedFranchiseId: selectedHistoricalFranchiseId,
+        customName: customFranchiseName,
+        customCity: customFranchiseCity,
+      }, initialPurseCr * 100);
+      const selectedTeam = Object.values(next.franchises).find((team) => team.id.startsWith("custom-replacement-")) ?? next.franchises[franchiseMode === "REAL" ? selectedHistoricalFranchiseId : `custom-replacement-${selectedHistoricalFranchiseId}`];
+      if (!selectedTeam) throw new Error("Could not resolve the selected franchise");
+      setUserFranchiseId(selectedTeam.id);
+      setSelectedPlayerId(Object.keys(next.players)[0] ?? "");
+      setReplacedFranchiseId(next.replacedFranchiseId);
       setMarket(next);
       setCareerId(crypto.randomUUID());
-      setMessage("Career created. Your pre-auction signing window is open.");
+      setMessage(`IPL ${seasonYear} player pool loaded. Market estimates are simulated; player records are sourced.`);
       setError("");
       setSaved(false);
     } catch (cause) {
@@ -202,13 +263,25 @@ export default function App() {
         <p className="lede">Create your franchise career, shape its recruitment rules and negotiate with players before the main auction begins.</p>
       </header>
       <section className="panel setup">
-        <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your franchise</h2></div><span className="tag">FICTIONAL TEST WORLD</span></div>
-        <div className="franchise-grid">
-          {DEMO_FRANCHISES.map((team) => <button key={team.id} className={userFranchiseId === team.id ? "team-card selected" : "team-card"} onClick={() => setUserFranchiseId(team.id)} type="button">
-            <span className="team-mark">{team.displayName.split(" ").map((word) => word[0]).join("")}</span><strong>{team.displayName}</strong><small>Prestige {Math.round(team.prestigeBps / 100)} / 100</small>
-          </button>)}
+        <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your era</h2></div><span className="tag">HISTORICAL FRANCHISE MODE</span></div>
+        <div className="rules-grid season-setup-grid">
+          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); setInitialPurseCr(getDefaultAuctionPurseCr(year)); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
+            {IPL_SEASONS.slice().reverse().map((year) => <option key={year} value={year}>{year} season {getAvailablePlayerPoolSeasons().includes(year) ? "· data ready" : "· import required"}</option>)}
+          </select><small>Choose a historical starting point from 2008 onward.</small></label>
+          <label>Franchise type<select value={franchiseMode} onChange={(e) => setFranchiseMode(e.target.value as "REAL" | "CUSTOM")}><option value="REAL">Take over an IPL franchise</option><option value="CUSTOM">Create my own franchise</option></select><small>Custom clubs replace one team from this season; team count stays unchanged.</small></label>
+          <label>Franchise to take over / replace<select value={selectedHistoricalFranchiseId} onChange={(e) => setSelectedHistoricalFranchiseId(e.target.value)}>
+            {getFranchisesForSeason(seasonYear).map((team) => <option key={team.id} value={team.id}>{team.name} · {team.city}</option>)}
+          </select></label>
+          {franchiseMode === "CUSTOM" && <>
+            <label>Custom franchise name<input value={customFranchiseName} onChange={(e) => setCustomFranchiseName(e.target.value)} placeholder="e.g. Bengaluru Blazers"/></label>
+            <label>Home city<input value={customFranchiseCity} onChange={(e) => setCustomFranchiseCity(e.target.value)} placeholder="e.g. Bengaluru"/></label>
+          </>}
         </div>
+        <div className="franchise-preview"><span className="team-mark">{getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name.split(" ").map((word) => word[0]).join("")}</span><div><strong>{franchiseMode === "CUSTOM" ? (customFranchiseName.trim() || "Your custom franchise") : getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name}</strong><small>{franchiseMode === "CUSTOM" ? `Replaces ${getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name} in ${seasonYear}` : `Competing in IPL ${seasonYear}`}</small></div></div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
+        <div className="rules-grid purse-setup-grid">
+          <label>Starting purse per franchise (₹ crore)<input aria-label="Starting purse per franchise in crore" type="number" min="1" max="1000" step="1" value={initialPurseCr} onChange={(e) => setInitialPurseCr(Number(e.target.value))}/><small>Season defaults: ₹120 Cr (2025), ₹125 Cr (2026), ₹130 Cr (2027). Older seasons use an editable ₹120 Cr simulation default.</small></label>
+        </div>
         <div className="rules-grid">
           <label>Maximum pre-auction signings<input aria-label="Maximum pre-auction signings" type="number" min="0" max="15" value={rules.maxSigningsPerFranchise} onChange={(e) => setRules({ ...rules, maxSigningsPerFranchise: Number(e.target.value) })}/><small>Not fixed to five. Choose any cap from 0 to 15.</small></label>
           <label>Maximum contract length<select value={rules.maxContractYears} onChange={(e) => setRules({ ...rules, maxContractYears: Number(e.target.value) })}><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label>
@@ -220,7 +293,7 @@ export default function App() {
         <label className="toggle"><input type="checkbox" checked={rules.allowCustomPlayer} onChange={(e) => setRules({ ...rules, allowCustomPlayer: e.target.checked })}/> Allow one custom-created player in this career</label>
         <button className="primary" onClick={startCareer}>Create career <span>→</span></button>
       </section>
-      <p className="footnote">All teams and players in this prototype are fictional. Career saves stay in this browser.</p>
+      <p className="footnote">The 2026 real-player roster is bundled. Historical season pools and complete scorecards become available after the Cricsheet import. Career saves stay in this browser.</p>
       {error && <p className="alert error" role="alert">{error}</p>}
     </main>
   );
@@ -244,22 +317,43 @@ export default function App() {
     <main className="shell">
       <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state" aria-live="polite">{saved ? "● Saved locally" : "◌ Saving career…"}</span></header>
       <section className="market-heading">
-        <div><p className="eyebrow">SEASON 01 · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p></div>
+        <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p></div>
         <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
       </section>
       <div className="workspace">
         <section className="panel market-panel">
-          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Available talent</h2></div><span className="tag">{players.length} PLAYERS</span></div>
+          <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Season player pool</h2></div><span className="tag">{players.length} PLAYERS</span></div>
+          <div className="data-warning"><span>!</span><div><strong>Real IPL player records</strong>{players.length} season-scoped player records loaded · {players.filter((player) => player.seasonStats).length} with sourced batting/bowling aggregates. This is a season participant pool, not a historical auction-registration or free-agent list; availability is simulated. Auction valuations are game estimates, not historical sale prices. {players.some((player) => !player.seasonStats) ? "Run the Cricsheet import to add full season scorecards and unlock older seasons." : "Season scorecards are available for this player pool."}</div></div>
+          <div className="player-discovery-controls" aria-label="Player search and filters">
+            <label className="player-search">Search players<input type="search" value={playerSearch} onChange={(e) => setPlayerSearch(e.target.value)} placeholder="Search name, team or role…" /></label>
+            <label>Role<select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}><option value="ALL">All roles</option><option value="BATTER">Batter</option><option value="BOWLER">Bowler</option><option value="ALL_ROUNDER">All-rounder</option><option value="WICKET_KEEPER">Wicket keeper</option><option value="UNCLASSIFIED">Unclassified</option></select></label>
+            <label>Team<select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}><option value="ALL">All teams</option>{teamOptions.map((team) => <option key={team} value={team}>{team}</option>)}<option value="UNASSIGNED">Team not listed</option></select></label>
+            <label>Data<select value={statsFilter} onChange={(e) => setStatsFilter(e.target.value)}><option value="ALL">All records</option><option value="WITH_STATS">With scorecards</option><option value="WITHOUT_STATS">Without scorecards</option></select></label>
+            <label>Sort by<select value={playerSort} onChange={(e) => setPlayerSort(e.target.value)}><option value="NAME">Name A–Z</option><option value="MATCHES">Most matches</option><option value="RUNS">Most runs</option><option value="WICKETS">Most wickets</option><option value="VALUE_HIGH">Highest estimate</option><option value="VALUE_LOW">Lowest estimate</option></select></label>
+            <button type="button" className="filter-reset" onClick={() => { setPlayerSearch(""); setRoleFilter("ALL"); setTeamFilter("ALL"); setStatsFilter("ALL"); setPlayerSort("NAME"); }}>Reset</button>
+          </div>
+          <div className="player-results-meta"><strong>{filteredPlayers.length}</strong> of {players.length} players <span>· Filters combine across categories</span></div>
           <div className="player-list">
-            {players.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
-              <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{player.role.replace("_", " ")} · Expected {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
+            {filteredPlayers.length === 0 && <p className="empty-results">No players match those filters. Try clearing one or more filters.</p>}
+            {filteredPlayers.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
+              <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{roleLabel(player.role)} · {player.seasonMatches ?? 0} matches{(player.teams?.length ? player.teams.join(" / ") : player.team) ? ` · ${player.teams?.length ? player.teams.join(" / ") : player.team}` : ""} · Game estimate {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
             </button>)}
           </div>
           <div className="player-detail">
             <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
-            <p className="muted">{selectedPlayer?.role.replace("_", " ")}{selectedPlayer?.age ? ` · Age ${selectedPlayer.age}` : ""} · Minimum expectation {money(selectedPlayer?.minimumSalaryLakhs ?? 0)}</p>
-            {selectedPlayer?.attributes && <div className="detail-stats">{Object.entries(selectedPlayer.attributes).map(([attribute, value]) => <span key={attribute}><small>{attribute}</small><b>{value} / {rules.maximumPlayerAttribute}</b></span>)}</div>}
-            <div className="detail-stats"><span><small>Expected salary</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
+            <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{selectedPlayerTeams.length ? ` · ${selectedPlayerTeams.join(" / ")}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
+            {selectedPlayer?.seasonStats ? <div className="real-stat-grid">
+              <span><small>Runs</small><b>{selectedPlayer.seasonStats.batting.runs}</b></span>
+              <span><small>Batting average</small><b>{statValue(selectedPlayer.seasonStats.batting.average)}</b></span>
+              <span><small>Strike rate</small><b>{statValue(selectedPlayer.seasonStats.batting.strikeRate)}</b></span>
+              <span><small>4s / 6s</small><b>{selectedPlayer.seasonStats.batting.fours} / {selectedPlayer.seasonStats.batting.sixes}</b></span>
+              <span><small>50s / 100s</small><b>{selectedPlayer.seasonStats.batting.fifties} / {selectedPlayer.seasonStats.batting.hundreds}</b></span>
+              <span><small>Wickets</small><b>{selectedPlayer.seasonStats.bowling.wickets}</b></span>
+              <span><small>Bowling economy</small><b>{statValue(selectedPlayer.seasonStats.bowling.economy)}</b></span>
+              <span><small>Best bowling</small><b>{selectedPlayer.seasonStats.bowling.bestFigures ? `${selectedPlayer.seasonStats.bowling.bestFigures.wickets}/${selectedPlayer.seasonStats.bowling.bestFigures.runs}` : "—"}</b></span>
+            </div> : <p className="muted stats-missing">Real player identity and season appearances are loaded. Batting and bowling scorecards are not imported yet; run <code>npm run data:import:cricsheet</code> to populate the statistics.</p>}
+            <p className="source-note">{selectedPlayer?.seasonStats ? `Statistics source: ${selectedPlayer.seasonStats.source}.` : "2026 roster metadata: openIPL, derived from Cricsheet (CC BY 4.0)."} Role basis: {selectedPlayer?.roleBasis === "VERIFIED_SOURCE" ? "sourced roster metadata" : "season-statistical estimate"}. Market valuation is simulated.</p>
+            <div className="detail-stats"><span><small>Game valuation</small><b>{money(selectedPlayer?.expectedSalaryLakhs ?? 0)}</b></span><span><small>Preferred term</small><b>{selectedPlayer?.preferredContractYears} years</b></span></div>
             <div className="offer-form">
               <label>Offer salary (lakh)<input type="number" min={rules.minimumOfferLakhs} max={rules.maximumOfferLakhs} value={salary} onChange={(e) => setSalary(Number(e.target.value))}/></label>
               <label>Contract<select value={contractYears} onChange={(e) => setContractYears(Number(e.target.value))}>{Array.from({ length: rules.maxContractYears }, (_, i) => <option key={i+1} value={i+1}>{i+1} year{i ? "s" : ""}</option>)}</select></label>
@@ -290,7 +384,7 @@ export default function App() {
       </div>
       {message && <p className="toast" role="status">{message}</p>}
       {error && <p className="alert error" role="alert">{error}</p>}
-      <p className="footnote">Prototype build · fictional teams and players · local-first career save {saved ? "is up to date" : "is syncing"}</p>
+      <p className="footnote">IPL {seasonYear} · {franchiseMode === "CUSTOM" ? `Custom replacement for ${replacedFranchiseId ?? "selected franchise"}` : "Historical franchise"} · real IPL player pool · local-first career save {saved ? "is up to date" : "is syncing"}</p>
     </main>
   );
 }

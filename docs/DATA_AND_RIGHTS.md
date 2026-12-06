@@ -10,14 +10,7 @@ Verified real player; historical/retired real player; generated fictional player
 ## Provenance
 Every factual field records source name/URL, retrieval date, season/period, verification status, confidence/quality note and licence/terms review. Missing data remains missing unless explicitly labelled as estimated. Never invent historical statistics.
 
-## Fact vs simulation
-Historical stats and sourced biographical facts are read-only source facts. Simulated ratings, form, morale, fitness, potential and career outcomes live in separate career-state models and are labelled in the UI.
+## IPL match and player statistics
+Cricsheet IPL JSON is the primary source for derived season aggregates. Its JSON/YAML/CSV data is published under ODbL-1.0; preserve attribution and comply with applicable share-alike obligations. The importer records season, player registry ID, source URL, licence and retrieval timestamp. Derived aggregates must be validated against official scorecards before production. Cricsheet match files do not reliably supply player roles, nationality, age, batting/bowling style or auction prices; those fields must remain absent until separately sourced and reviewed. Never infer a biography from a name or a player role from a partial statistical sample.
 
-## Rights register
-Names, league/team marks, logos, photos, likeness, datasets, music, sound effects, voices and commentary are separate rights categories. Record asset ID, source/creator, licence, attribution, permitted use, territory, expiry and review status. Unclear rights means do not ship commercially.
-
-## Generated prospects
-Use fictional names and biographies. Avoid profiles that could be mistaken for real people. Prefer original avatars over scraped photos and never clone voices without authorisation.
-
-## Release gate
-Before public release, complete rights review for all datasets, images, logos, audio and brand references. Keep a replaceable fictional-content path.
+The bundled 2026 participant roster and sourced role metadata are from [openIPL](https://github.com/sachin-dul/openIPL), whose data is licensed CC BY 4.0 and derived from Cricsheet. Attribute openIPL and Cricsheet. Historical roles inferred from a season's statistical sample are marked as estimates; the 2026 roster roles are marked as sourced metadata. Simulated market valuation and negotiation attributes must never be represented as actual auction prices or real player traits.

@@ -1,0 +1,2196 @@
+{
+  "roster": [
+    {
+      "player": "A Badoni",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "A Kamboj",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "A Mhatre",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "6"
+    },
+    {
+      "player": "A Nortje",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "1"
+    },
+    {
+      "player": "A Raghuvanshi",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "12"
+    },
+    {
+      "player": "AA Kulkarni",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "AF Milne",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "1"
+    },
+    {
+      "player": "AJ Hosein",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "AK Markram",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "AM Ghazanfar",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "AM Rahane",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "AR Patel",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "AS Roy",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "Abdul Samad",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "Abhinandan Singh",
+      "team": "Royal Challengers Bengaluru",
+      "role": "bowler",
+      "matches": "3"
+    },
+    {
+      "player": "Abhishek Sharma",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "15"
+    },
+    {
+      "player": "Abishek Porel",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "4"
+    },
+    {
+      "player": "Akash Singh",
+      "team": "Lucknow Super Giants",
+      "role": "bowler",
+      "matches": "2"
+    },
+    {
+      "player": "Akshat Raghuwanshi",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "Aniket Verma",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "8"
+    },
+    {
+      "player": "Arjun Tendulkar",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "1"
+    },
+    {
+      "player": "Arshad Khan",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "Arshdeep Singh",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "Ashok Sharma",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "Ashutosh Sharma",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "8"
+    },
+    {
+      "player": "Ashwani Kumar",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "Auqib Nabi",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "5"
+    },
+    {
+      "player": "Avesh Khan",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "Azmatullah Omarzai",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "B Kumar",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "16"
+    },
+    {
+      "player": "B Muzarabani",
+      "team": "Kolkata Knight Riders",
+      "role": "bowler",
+      "matches": "2"
+    },
+    {
+      "player": "B Sai Sudharsan",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "17"
+    },
+    {
+      "player": "BJ Dwarshuis",
+      "team": "Punjab Kings",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "Brijesh Sharma",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "C Bosch",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "C Connolly",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "C Green",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "CV Varun",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "D Brevis",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "8"
+    },
+    {
+      "player": "D Ferreira",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "D Madushanka",
+      "team": "Sunrisers Hyderabad",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "D Padikkal",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "15"
+    },
+    {
+      "player": "DA Miller",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "10"
+    },
+    {
+      "player": "DA Payne",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "2"
+    },
+    {
+      "player": "DL Chahar",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "8"
+    },
+    {
+      "player": "DS Rathi",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "DV Malewar",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "Dhruv Jurel",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "16"
+    },
+    {
+      "player": "E Malinga",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "15"
+    },
+    {
+      "player": "FH Allen",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "11"
+    },
+    {
+      "player": "GD Phillips",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "5"
+    },
+    {
+      "player": "GF Linde",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "Gurjapneet Singh",
+      "team": "Chennai Super Kings",
+      "role": "bowler",
+      "matches": "8"
+    },
+    {
+      "player": "H Klaasen",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "15"
+    },
+    {
+      "player": "HH Pandya",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "HV Patel",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "5"
+    },
+    {
+      "player": "Harpreet Brar",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "2"
+    },
+    {
+      "player": "Harsh Dubey",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "8"
+    },
+    {
+      "player": "Himmat Singh",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "5"
+    },
+    {
+      "player": "Ishan Kishan",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "15"
+    },
+    {
+      "player": "J Overton",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "JA Duffy",
+      "team": "Royal Challengers Bengaluru",
+      "role": "bowler",
+      "matches": "6"
+    },
+    {
+      "player": "JC Archer",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "16"
+    },
+    {
+      "player": "JC Buttler",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "17"
+    },
+    {
+      "player": "JD Unadkat",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "4"
+    },
+    {
+      "player": "JG Bethell",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "JJ Bumrah",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "JM Cox",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "0"
+    },
+    {
+      "player": "JM Sharma",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "12"
+    },
+    {
+      "player": "JO Holder",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "JP Inglis",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "5"
+    },
+    {
+      "player": "JR Hazlewood",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "K Khejroliya",
+      "team": "Gujarat Titans",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "K Rabada",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "17"
+    },
+    {
+      "player": "KA Jamieson",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "2"
+    },
+    {
+      "player": "KH Pandya",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "16"
+    },
+    {
+      "player": "KK Ahmed",
+      "team": "Chennai Super Kings",
+      "role": "bowler",
+      "matches": "5"
+    },
+    {
+      "player": "KK Nair",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "KL Rahul",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "Kartik Sharma",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "11"
+    },
+    {
+      "player": "Kartik Tyagi",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "Krish Bhagat",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "Kuldeep Yadav",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "12"
+    },
+    {
+      "player": "Kumar Kushagra",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "1"
+    },
+    {
+      "player": "L Ngidi",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "LG Pretorius",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "LH Ferguson",
+      "team": "Punjab Kings",
+      "role": "bowler",
+      "matches": "3"
+    },
+    {
+      "player": "LS Livingstone",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "M Jansen",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "12"
+    },
+    {
+      "player": "M Markande",
+      "team": "Mumbai Indians",
+      "role": "bowler",
+      "matches": "3"
+    },
+    {
+      "player": "M Pathirana",
+      "team": "Kolkata Knight Riders",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "M Prasidh Krishna",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "12"
+    },
+    {
+      "player": "M Shahrukh Khan",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "5"
+    },
+    {
+      "player": "M Siddharth",
+      "team": "Lucknow Super Giants",
+      "role": "bowler",
+      "matches": "4"
+    },
+    {
+      "player": "M Tiwari",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "MA Starc",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "MD Choudhary",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "10"
+    },
+    {
+      "player": "MD Shanaka",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "MJ Henry",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "MJ Santner",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "4"
+    },
+    {
+      "player": "MJ Suthar",
+      "team": "Gujarat Titans",
+      "role": "bowler",
+      "matches": "3"
+    },
+    {
+      "player": "MK Pandey",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "MP Stoinis",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "MP Yadav",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "4"
+    },
+    {
+      "player": "MR Marsh",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "MW Short",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "Mohammed Shami",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "Mohammed Siraj",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "17"
+    },
+    {
+      "player": "Mohsin Khan",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "Mukesh Choudhary",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "8"
+    },
+    {
+      "player": "Mukesh Kumar",
+      "team": "Delhi Capitals",
+      "role": "bowler",
+      "matches": "10"
+    },
+    {
+      "player": "N Burger",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "N Pooran",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "N Rana",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "9"
+    },
+    {
+      "player": "N Sindhu",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "5"
+    },
+    {
+      "player": "N Wadhera",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "6"
+    },
+    {
+      "player": "Naman Dhir",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "Navdeep Saini",
+      "team": "Kolkata Knight Riders",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "Nithish Kumar Reddy",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "Noor Ahmad",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "P Dubey",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "0"
+    },
+    {
+      "player": "P Nissanka",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "10"
+    },
+    {
+      "player": "P Simran Singh",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "PD Salt",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "6"
+    },
+    {
+      "player": "PJ Cummins",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "8"
+    },
+    {
+      "player": "PP Hinge",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "PR Veer",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "PVD Chameera",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "1"
+    },
+    {
+      "player": "Prince Yadav",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "Priyansh Arya",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "Q de Kock",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "3"
+    },
+    {
+      "player": "R Minz",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "R Parag",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "R Powell",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "R Sai Kishore",
+      "team": "Gujarat Titans",
+      "role": "bowler",
+      "matches": "2"
+    },
+    {
+      "player": "R Shepherd",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "14"
+    },
+    {
+      "player": "R Smaran",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "4"
+    },
+    {
+      "player": "R Tewatia",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "15"
+    },
+    {
+      "player": "RA Bawa",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "2"
+    },
+    {
+      "player": "RA Jadeja",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "RD Chahar",
+      "team": "Chennai Super Kings",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "RD Gaikwad",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "RD Rickelton",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "12"
+    },
+    {
+      "player": "RG Sharma",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "9"
+    },
+    {
+      "player": "RK Singh",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "11"
+    },
+    {
+      "player": "RM Patidar",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "RR Pant",
+      "team": "Lucknow Super Giants",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "RS Ghosh",
+      "team": "Chennai Super Kings",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "Raghu Sharma",
+      "team": "Mumbai Indians",
+      "role": "bowler",
+      "matches": "5"
+    },
+    {
+      "player": "Ramandeep Singh",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "6"
+    },
+    {
+      "player": "Rashid Khan",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "17"
+    },
+    {
+      "player": "Rasikh Salam",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "12"
+    },
+    {
+      "player": "Ravi Bishnoi",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "9"
+    },
+    {
+      "player": "Ravi Singh",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "1"
+    },
+    {
+      "player": "S Arora",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "10"
+    },
+    {
+      "player": "S Dube",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "12"
+    },
+    {
+      "player": "SA Yadav",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "SB Dubey",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "6"
+    },
+    {
+      "player": "SE Rutherford",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "SH Johnson",
+      "team": "Chennai Super Kings",
+      "role": "all-rounder",
+      "matches": "3"
+    },
+    {
+      "player": "SN Khan",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "SN Thakur",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "8"
+    },
+    {
+      "player": "SO Hetmyer",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "SP Narine",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "SR Dubey",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "4"
+    },
+    {
+      "player": "SS Iyer",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "SS Mishra",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "2"
+    },
+    {
+      "player": "SU Parakh",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "4"
+    },
+    {
+      "player": "SV Samson",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "Sakib Hussain",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "Salil Arora",
+      "team": "Sunrisers Hyderabad",
+      "role": "batter",
+      "matches": "1"
+    },
+    {
+      "player": "Sameer Rizvi",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "9"
+    },
+    {
+      "player": "Sandeep Sharma",
+      "team": "Rajasthan Royals",
+      "role": "bowler",
+      "matches": "6"
+    },
+    {
+      "player": "Shahbaz Ahmed",
+      "team": "Lucknow Super Giants",
+      "role": "all-rounder",
+      "matches": "5"
+    },
+    {
+      "player": "Shashank Singh",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "11"
+    },
+    {
+      "player": "Shivang Kumar",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "13"
+    },
+    {
+      "player": "Shubman Gill",
+      "team": "Gujarat Titans",
+      "role": "batter",
+      "matches": "16"
+    },
+    {
+      "player": "Suryansh Shedge",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "Suyash Sharma",
+      "team": "Royal Challengers Bengaluru",
+      "role": "bowler",
+      "matches": "12"
+    },
+    {
+      "player": "T Dahiya",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "2"
+    },
+    {
+      "player": "T Natarajan",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "T Stubbs",
+      "team": "Delhi Capitals",
+      "role": "batter",
+      "matches": "13"
+    },
+    {
+      "player": "T Vijay",
+      "team": "Delhi Capitals",
+      "role": "bowler",
+      "matches": "1"
+    },
+    {
+      "player": "TA Boult",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "5"
+    },
+    {
+      "player": "TH David",
+      "team": "Royal Challengers Bengaluru",
+      "role": "all-rounder",
+      "matches": "15"
+    },
+    {
+      "player": "TL Seifert",
+      "team": "Kolkata Knight Riders",
+      "role": "batter",
+      "matches": "3"
+    },
+    {
+      "player": "TM Head",
+      "team": "Sunrisers Hyderabad",
+      "role": "all-rounder",
+      "matches": "15"
+    },
+    {
+      "player": "TU Deshpande",
+      "team": "Rajasthan Royals",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "Tilak Varma",
+      "team": "Mumbai Indians",
+      "role": "batter",
+      "matches": "14"
+    },
+    {
+      "player": "Urvil Patel",
+      "team": "Chennai Super Kings",
+      "role": "batter",
+      "matches": "7"
+    },
+    {
+      "player": "V Kohli",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "16"
+    },
+    {
+      "player": "V Nigam",
+      "team": "Delhi Capitals",
+      "role": "all-rounder",
+      "matches": "5"
+    },
+    {
+      "player": "V Suryavanshi",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "16"
+    },
+    {
+      "player": "VG Arora",
+      "team": "Kolkata Knight Riders",
+      "role": "all-rounder",
+      "matches": "10"
+    },
+    {
+      "player": "VR Iyer",
+      "team": "Royal Challengers Bengaluru",
+      "role": "batter",
+      "matches": "6"
+    },
+    {
+      "player": "Vijaykumar Vyshak",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "9"
+    },
+    {
+      "player": "Vishnu Vinod",
+      "team": "Punjab Kings",
+      "role": "batter",
+      "matches": "1"
+    },
+    {
+      "player": "WG Jacks",
+      "team": "Mumbai Indians",
+      "role": "all-rounder",
+      "matches": "7"
+    },
+    {
+      "player": "Washington Sundar",
+      "team": "Gujarat Titans",
+      "role": "all-rounder",
+      "matches": "16"
+    },
+    {
+      "player": "XC Bartlett",
+      "team": "Punjab Kings",
+      "role": "all-rounder",
+      "matches": "9"
+    },
+    {
+      "player": "YBK Jaiswal",
+      "team": "Rajasthan Royals",
+      "role": "batter",
+      "matches": "16"
+    },
+    {
+      "player": "YS Chahal",
+      "team": "Punjab Kings",
+      "role": "bowler",
+      "matches": "12"
+    },
+    {
+      "player": "Yash Raj Punja",
+      "team": "Rajasthan Royals",
+      "role": "bowler",
+      "matches": "8"
+    },
+    {
+      "player": "Yash Thakur",
+      "team": "Punjab Kings",
+      "role": "bowler",
+      "matches": "1"
+    }
+  ],
+  "registry": [
+    {
+      "player": "A Badoni",
+      "cricsheet_id": "872b03f7"
+    },
+    {
+      "player": "A Bengeri",
+      "cricsheet_id": "c109497d"
+    },
+    {
+      "player": "A Kamboj",
+      "cricsheet_id": "fcc21ace"
+    },
+    {
+      "player": "A Kripal Singh",
+      "cricsheet_id": "8f559207"
+    },
+    {
+      "player": "A Mhatre",
+      "cricsheet_id": "b2b4f545"
+    },
+    {
+      "player": "A Nortje",
+      "cricsheet_id": "acdc62f5"
+    },
+    {
+      "player": "A Raghuvanshi",
+      "cricsheet_id": "d7017798"
+    },
+    {
+      "player": "A Totre",
+      "cricsheet_id": "b1d7d7bc"
+    },
+    {
+      "player": "AA Kulkarni",
+      "cricsheet_id": "2d140b79"
+    },
+    {
+      "player": "AF Milne",
+      "cricsheet_id": "350bb1b1"
+    },
+    {
+      "player": "AJ Hosein",
+      "cricsheet_id": "4d7f517e"
+    },
+    {
+      "player": "AK Argal",
+      "cricsheet_id": "0ee78cf3"
+    },
+    {
+      "player": "AK Markram",
+      "cricsheet_id": "6a26221c"
+    },
+    {
+      "player": "AM Ghazanfar",
+      "cricsheet_id": "9ca68676"
+    },
+    {
+      "player": "AM Rahane",
+      "cricsheet_id": "29e95537"
+    },
+    {
+      "player": "AR Patel",
+      "cricsheet_id": "2e171977"
+    },
+    {
+      "player": "AS Roy",
+      "cricsheet_id": "e4cdf230"
+    },
+    {
+      "player": "AT Holdstock",
+      "cricsheet_id": "6fa3258c"
+    },
+    {
+      "player": "Abdul Samad",
+      "cricsheet_id": "8e514b4c"
+    },
+    {
+      "player": "Abhijit Bhattacharya",
+      "cricsheet_id": "59ec9638"
+    },
+    {
+      "player": "Abhinandan Singh",
+      "cricsheet_id": "82c10dac"
+    },
+    {
+      "player": "Abhishek Sharma",
+      "cricsheet_id": "f29185a1"
+    },
+    {
+      "player": "Abishek Porel",
+      "cricsheet_id": "ad3b6e95"
+    },
+    {
+      "player": "Akash Singh",
+      "cricsheet_id": "b483905d"
+    },
+    {
+      "player": "Akshat Raghuwanshi",
+      "cricsheet_id": "d8d67045"
+    },
+    {
+      "player": "Amit Rana",
+      "cricsheet_id": "f5db088b"
+    },
+    {
+      "player": "Amit Sharma",
+      "cricsheet_id": "7ea3e0cc"
+    },
+    {
+      "player": "Aniket Verma",
+      "cricsheet_id": "a3b0600d"
+    },
+    {
+      "player": "Anish Sahasrabudhe",
+      "cricsheet_id": "2892df67"
+    },
+    {
+      "player": "Arjun Tendulkar",
+      "cricsheet_id": "44aac2f0"
+    },
+    {
+      "player": "Arshad Khan",
+      "cricsheet_id": "12314277"
+    },
+    {
+      "player": "Arshdeep Singh",
+      "cricsheet_id": "244048f6"
+    },
+    {
+      "player": "Ashok Sharma",
+      "cricsheet_id": "50c09020"
+    },
+    {
+      "player": "Ashutosh Sharma",
+      "cricsheet_id": "84d9c311"
+    },
+    {
+      "player": "Ashwani Kumar",
+      "cricsheet_id": "d45c29b1"
+    },
+    {
+      "player": "Auqib Nabi",
+      "cricsheet_id": "7c3c0337"
+    },
+    {
+      "player": "Avesh Khan",
+      "cricsheet_id": "eef2536f"
+    },
+    {
+      "player": "Azmatullah Omarzai",
+      "cricsheet_id": "8f6dd463"
+    },
+    {
+      "player": "B Kumar",
+      "cricsheet_id": "2e81a32d"
+    },
+    {
+      "player": "B Muzarabani",
+      "cricsheet_id": "449f4e3c"
+    },
+    {
+      "player": "B Sai Sudharsan",
+      "cricsheet_id": "d5130a30"
+    },
+    {
+      "player": "BJ Dwarshuis",
+      "cricsheet_id": "e1b9f3a9"
+    },
+    {
+      "player": "Bhavesh Patel",
+      "cricsheet_id": "ee03dc30"
+    },
+    {
+      "player": "Brijesh Sharma",
+      "cricsheet_id": "133bbd61"
+    },
+    {
+      "player": "C Bosch",
+      "cricsheet_id": "172dff15"
+    },
+    {
+      "player": "C Connolly",
+      "cricsheet_id": "fe366f34"
+    },
+    {
+      "player": "C Green",
+      "cricsheet_id": "eaa76d3c"
+    },
+    {
+      "player": "CV Varun",
+      "cricsheet_id": "5b7ab5a9"
+    },
+    {
+      "player": "D Brevis",
+      "cricsheet_id": "844e79d1"
+    },
+    {
+      "player": "D Ferreira",
+      "cricsheet_id": "f0af99a7"
+    },
+    {
+      "player": "D Madushanka",
+      "cricsheet_id": "de7d833e"
+    },
+    {
+      "player": "D Padikkal",
+      "cricsheet_id": "2c25d4f5"
+    },
+    {
+      "player": "DA Miller",
+      "cricsheet_id": "d67d5f00"
+    },
+    {
+      "player": "DA Payne",
+      "cricsheet_id": "6c79c098"
+    },
+    {
+      "player": "DL Chahar",
+      "cricsheet_id": "23eeb873"
+    },
+    {
+      "player": "DS Manohar",
+      "cricsheet_id": "b35f3ac8"
+    },
+    {
+      "player": "DS Rathi",
+      "cricsheet_id": "13fc5c6d"
+    },
+    {
+      "player": "DV Malewar",
+      "cricsheet_id": "9e6032fa"
+    },
+    {
+      "player": "Dhruv Jurel",
+      "cricsheet_id": "bcf325d2"
+    },
+    {
+      "player": "E Malinga",
+      "cricsheet_id": "5750bcb4"
+    },
+    {
+      "player": "FH Allen",
+      "cricsheet_id": "bf74b130"
+    },
+    {
+      "player": "GD Phillips",
+      "cricsheet_id": "9a46c4e5"
+    },
+    {
+      "player": "GF Linde",
+      "cricsheet_id": "e5437608"
+    },
+    {
+      "player": "Gurjapneet Singh",
+      "cricsheet_id": "cc61ee8f"
+    },
+    {
+      "player": "H Klaasen",
+      "cricsheet_id": "235c2bb6"
+    },
+    {
+      "player": "HAS Khalid",
+      "cricsheet_id": "291ded7c"
+    },
+    {
+      "player": "HDPK Dharmasena",
+      "cricsheet_id": "323e4c16"
+    },
+    {
+      "player": "HH Pandya",
+      "cricsheet_id": "dbe50b21"
+    },
+    {
+      "player": "HV Patel",
+      "cricsheet_id": "f986ca1a"
+    },
+    {
+      "player": "Harpreet Brar",
+      "cricsheet_id": "c05edf8e"
+    },
+    {
+      "player": "Harsh Dubey",
+      "cricsheet_id": "25228673"
+    },
+    {
+      "player": "Himmat Singh",
+      "cricsheet_id": "ebcfef83"
+    },
+    {
+      "player": "IR Siddiqui",
+      "cricsheet_id": "6436f803"
+    },
+    {
+      "player": "Ishan Kishan",
+      "cricsheet_id": "752f7486"
+    },
+    {
+      "player": "J Madanagopal",
+      "cricsheet_id": "8275b04a"
+    },
+    {
+      "player": "J Overton",
+      "cricsheet_id": "59559bc2"
+    },
+    {
+      "player": "J Srinath",
+      "cricsheet_id": "bad31fac"
+    },
+    {
+      "player": "JA Duffy",
+      "cricsheet_id": "dadbdb68"
+    },
+    {
+      "player": "JC Archer",
+      "cricsheet_id": "5574750c"
+    },
+    {
+      "player": "JC Buttler",
+      "cricsheet_id": "99b75528"
+    },
+    {
+      "player": "JD Unadkat",
+      "cricsheet_id": "1e66c162"
+    },
+    {
+      "player": "JG Bethell",
+      "cricsheet_id": "3c55c703"
+    },
+    {
+      "player": "JJ Bumrah",
+      "cricsheet_id": "462411b3"
+    },
+    {
+      "player": "JM Cox",
+      "cricsheet_id": "ff154ecd"
+    },
+    {
+      "player": "JM Sharma",
+      "cricsheet_id": "800d2d97"
+    },
+    {
+      "player": "JO Holder",
+      "cricsheet_id": "0f721006"
+    },
+    {
+      "player": "JP Inglis",
+      "cricsheet_id": "989889ff"
+    },
+    {
+      "player": "JR Hazlewood",
+      "cricsheet_id": "03806cf8"
+    },
+    {
+      "player": "K Kelkar",
+      "cricsheet_id": "1d88908d"
+    },
+    {
+      "player": "K Khejroliya",
+      "cricsheet_id": "fa2f1dde"
+    },
+    {
+      "player": "K Rabada",
+      "cricsheet_id": "e62dd25d"
+    },
+    {
+      "player": "K Swaroopanand",
+      "cricsheet_id": "aa2a4962"
+    },
+    {
+      "player": "KA Jamieson",
+      "cricsheet_id": "68c56d09"
+    },
+    {
+      "player": "KH Pandya",
+      "cricsheet_id": "5b8c830e"
+    },
+    {
+      "player": "KK Ahmed",
+      "cricsheet_id": "a2f46292"
+    },
+    {
+      "player": "KK Nair",
+      "cricsheet_id": "944533a5"
+    },
+    {
+      "player": "KL Rahul",
+      "cricsheet_id": "b17e2f24"
+    },
+    {
+      "player": "KM Gandhi",
+      "cricsheet_id": "a9421c64"
+    },
+    {
+      "player": "KN Ananthapadmanabhan",
+      "cricsheet_id": "3144063a"
+    },
+    {
+      "player": "Kartik Sharma",
+      "cricsheet_id": "7b679de5"
+    },
+    {
+      "player": "Kartik Tyagi",
+      "cricsheet_id": "5d2eea49"
+    },
+    {
+      "player": "Krish Bhagat",
+      "cricsheet_id": "e48a4814"
+    },
+    {
+      "player": "Kuldeep Yadav",
+      "cricsheet_id": "8d2c70ad"
+    },
+    {
+      "player": "Kumar Kushagra",
+      "cricsheet_id": "57ca01b3"
+    },
+    {
+      "player": "L Ngidi",
+      "cricsheet_id": "f834dcfc"
+    },
+    {
+      "player": "LG Pretorius",
+      "cricsheet_id": "60aa2db3"
+    },
+    {
+      "player": "LH Ferguson",
+      "cricsheet_id": "2f9d0389"
+    },
+    {
+      "player": "LS Livingstone",
+      "cricsheet_id": "50c6bc2b"
+    },
+    {
+      "player": "M Jansen",
+      "cricsheet_id": "81c36ee9"
+    },
+    {
+      "player": "M Krishnadas",
+      "cricsheet_id": "e298c588"
+    },
+    {
+      "player": "M Markande",
+      "cricsheet_id": "a9fd84fb"
+    },
+    {
+      "player": "M Pathirana",
+      "cricsheet_id": "64839cb3"
+    },
+    {
+      "player": "M Prasidh Krishna",
+      "cricsheet_id": "85e0cf10"
+    },
+    {
+      "player": "M Shahrukh Khan",
+      "cricsheet_id": "7dcb9bc9"
+    },
+    {
+      "player": "M Siddharth",
+      "cricsheet_id": "cf0ccafa"
+    },
+    {
+      "player": "M Tiwari",
+      "cricsheet_id": "fb5f69e4"
+    },
+    {
+      "player": "MA Starc",
+      "cricsheet_id": "3fb19989"
+    },
+    {
+      "player": "MD Choudhary",
+      "cricsheet_id": "1c84109e"
+    },
+    {
+      "player": "MD Shanaka",
+      "cricsheet_id": "3ff033bb"
+    },
+    {
+      "player": "MJ Henry",
+      "cricsheet_id": "e84ac20c"
+    },
+    {
+      "player": "MJ Santner",
+      "cricsheet_id": "e4a0deae"
+    },
+    {
+      "player": "MJ Suthar",
+      "cricsheet_id": "025c4400"
+    },
+    {
+      "player": "MK Pandey",
+      "cricsheet_id": "93b4fc78"
+    },
+    {
+      "player": "MP Stoinis",
+      "cricsheet_id": "d9273ee7"
+    },
+    {
+      "player": "MP Yadav",
+      "cricsheet_id": "b1ad996b"
+    },
+    {
+      "player": "MR Marsh",
+      "cricsheet_id": "3d8feaf8"
+    },
+    {
+      "player": "MV Saidharshan Kumar",
+      "cricsheet_id": "54b6007b"
+    },
+    {
+      "player": "MW Short",
+      "cricsheet_id": "a90e53ec"
+    },
+    {
+      "player": "Mayank Rawat",
+      "cricsheet_id": "2b801189"
+    },
+    {
+      "player": "Mohammed Shami",
+      "cricsheet_id": "8cf9814c"
+    },
+    {
+      "player": "Mohammed Siraj",
+      "cricsheet_id": "2f49c897"
+    },
+    {
+      "player": "Mohsin Khan",
+      "cricsheet_id": "c33d8116"
+    },
+    {
+      "player": "Mukesh Choudhary",
+      "cricsheet_id": "765a4731"
+    },
+    {
+      "player": "Mukesh Kumar",
+      "cricsheet_id": "2cffab74"
+    },
+    {
+      "player": "N Burger",
+      "cricsheet_id": "465aa633"
+    },
+    {
+      "player": "N Pooran",
+      "cricsheet_id": "3241e3fd"
+    },
+    {
+      "player": "N Rana",
+      "cricsheet_id": "fb2d1dda"
+    },
+    {
+      "player": "N Sindhu",
+      "cricsheet_id": "3cea23da"
+    },
+    {
+      "player": "N Wadhera",
+      "cricsheet_id": "d1a60072"
+    },
+    {
+      "player": "Naman Dhir",
+      "cricsheet_id": "fffa744b"
+    },
+    {
+      "player": "Navdeep Saini",
+      "cricsheet_id": "21d4e29b"
+    },
+    {
+      "player": "Nithish Kumar Reddy",
+      "cricsheet_id": "aad0c365"
+    },
+    {
+      "player": "Nitin Menon",
+      "cricsheet_id": "e1d41d9e"
+    },
+    {
+      "player": "Noor Ahmad",
+      "cricsheet_id": "efc04be7"
+    },
+    {
+      "player": "P Dharmani",
+      "cricsheet_id": "eaa90ab4"
+    },
+    {
+      "player": "P Dubey",
+      "cricsheet_id": "ed5a5510"
+    },
+    {
+      "player": "P Joshi",
+      "cricsheet_id": "ffc0e370"
+    },
+    {
+      "player": "P Nissanka",
+      "cricsheet_id": "8ee36b18"
+    },
+    {
+      "player": "P Simran Singh",
+      "cricsheet_id": "9418198b"
+    },
+    {
+      "player": "PD Salt",
+      "cricsheet_id": "3d284ca3"
+    },
+    {
+      "player": "PJ Cummins",
+      "cricsheet_id": "ded9240e"
+    },
+    {
+      "player": "PP Hinge",
+      "cricsheet_id": "ece7b6b3"
+    },
+    {
+      "player": "PR Veer",
+      "cricsheet_id": "e148e6bd"
+    },
+    {
+      "player": "PVD Chameera",
+      "cricsheet_id": "327b58d3"
+    },
+    {
+      "player": "Prakash Bhatt",
+      "cricsheet_id": "f848ab0b"
+    },
+    {
+      "player": "Prince Yadav",
+      "cricsheet_id": "80b2fb19"
+    },
+    {
+      "player": "Priyansh Arya",
+      "cricsheet_id": "b5797845"
+    },
+    {
+      "player": "Q de Kock",
+      "cricsheet_id": "372455c4"
+    },
+    {
+      "player": "R Minz",
+      "cricsheet_id": "bafd0398"
+    },
+    {
+      "player": "R Pandit",
+      "cricsheet_id": "8a604384"
+    },
+    {
+      "player": "R Parag",
+      "cricsheet_id": "04a418e8"
+    },
+    {
+      "player": "R Powell",
+      "cricsheet_id": "650d5e49"
+    },
+    {
+      "player": "R Sai Kishore",
+      "cricsheet_id": "c7a995d3"
+    },
+    {
+      "player": "R Seth",
+      "cricsheet_id": "540a44ba"
+    },
+    {
+      "player": "R Shepherd",
+      "cricsheet_id": "c5aef772"
+    },
+    {
+      "player": "R Smaran",
+      "cricsheet_id": "c1e53c3f"
+    },
+    {
+      "player": "R Tewatia",
+      "cricsheet_id": "39a2dfa8"
+    },
+    {
+      "player": "RA Bawa",
+      "cricsheet_id": "ba6b2f91"
+    },
+    {
+      "player": "RA Jadeja",
+      "cricsheet_id": "fe93fd9d"
+    },
+    {
+      "player": "RD Chahar",
+      "cricsheet_id": "2ed569a0"
+    },
+    {
+      "player": "RD Gaikwad",
+      "cricsheet_id": "45a43fe2"
+    },
+    {
+      "player": "RD Rickelton",
+      "cricsheet_id": "e66732f8"
+    },
+    {
+      "player": "RG Sharma",
+      "cricsheet_id": "740742ef"
+    },
+    {
+      "player": "RK Singh",
+      "cricsheet_id": "0a509d6b"
+    },
+    {
+      "player": "RM Patidar",
+      "cricsheet_id": "c740ea83"
+    },
+    {
+      "player": "RR Pant",
+      "cricsheet_id": "919a3be2"
+    },
+    {
+      "player": "RS Ghosh",
+      "cricsheet_id": "dee07622"
+    },
+    {
+      "player": "Raghu Sharma",
+      "cricsheet_id": "5b615e7c"
+    },
+    {
+      "player": "Ramandeep Singh",
+      "cricsheet_id": "be24ead0"
+    },
+    {
+      "player": "Rashid Khan",
+      "cricsheet_id": "5f547c8b"
+    },
+    {
+      "player": "Rasikh Salam",
+      "cricsheet_id": "b8527c3d"
+    },
+    {
+      "player": "Ravi Bishnoi",
+      "cricsheet_id": "df064e1a"
+    },
+    {
+      "player": "Ravi Singh",
+      "cricsheet_id": "548516a6"
+    },
+    {
+      "player": "S Arora",
+      "cricsheet_id": "d7423da1"
+    },
+    {
+      "player": "S Dube",
+      "cricsheet_id": "a4e37e47"
+    },
+    {
+      "player": "SA Yadav",
+      "cricsheet_id": "271f83cd"
+    },
+    {
+      "player": "SB Dubey",
+      "cricsheet_id": "6b2ff18f"
+    },
+    {
+      "player": "SE Rutherford",
+      "cricsheet_id": "d014d5ac"
+    },
+    {
+      "player": "SH Johnson",
+      "cricsheet_id": "83c3e8e3"
+    },
+    {
+      "player": "SJ Nogajski",
+      "cricsheet_id": "9b3f9323"
+    },
+    {
+      "player": "SN Khan",
+      "cricsheet_id": "f088b960"
+    },
+    {
+      "player": "SN Thakur",
+      "cricsheet_id": "1abb78f8"
+    },
+    {
+      "player": "SO Hetmyer",
+      "cricsheet_id": "48a1d7b7"
+    },
+    {
+      "player": "SP Narine",
+      "cricsheet_id": "9d430b40"
+    },
+    {
+      "player": "SR Dubey",
+      "cricsheet_id": "11061889"
+    },
+    {
+      "player": "SS Iyer",
+      "cricsheet_id": "85ec8e33"
+    },
+    {
+      "player": "SS Mishra",
+      "cricsheet_id": "92500ad5"
+    },
+    {
+      "player": "SU Parakh",
+      "cricsheet_id": "926c7443"
+    },
+    {
+      "player": "SV Samson",
+      "cricsheet_id": "a4cc73aa"
+    },
+    {
+      "player": "Sakib Hussain",
+      "cricsheet_id": "280fff14"
+    },
+    {
+      "player": "Salil Arora",
+      "cricsheet_id": "d7423da1"
+    },
+    {
+      "player": "Sameer Rizvi",
+      "cricsheet_id": "f89d3b11"
+    },
+    {
+      "player": "Sandeep Sharma",
+      "cricsheet_id": "ce820073"
+    },
+    {
+      "player": "Shahbaz Ahmed",
+      "cricsheet_id": "f9e6e7ef"
+    },
+    {
+      "player": "Shakti Singh",
+      "cricsheet_id": "eb90d319"
+    },
+    {
+      "player": "Shashank Singh",
+      "cricsheet_id": "26989d80"
+    },
+    {
+      "player": "Shivang Kumar",
+      "cricsheet_id": "7b44eb3e"
+    },
+    {
+      "player": "Shubman Gill",
+      "cricsheet_id": "b4b99816"
+    },
+    {
+      "player": "Suryansh Shedge",
+      "cricsheet_id": "970ddd24"
+    },
+    {
+      "player": "Suyash Sharma",
+      "cricsheet_id": "9440ef41"
+    },
+    {
+      "player": "T Dahiya",
+      "cricsheet_id": "f12fe2a1"
+    },
+    {
+      "player": "T Ematty",
+      "cricsheet_id": "e995f8e9"
+    },
+    {
+      "player": "T Natarajan",
+      "cricsheet_id": "ce794613"
+    },
+    {
+      "player": "T Stubbs",
+      "cricsheet_id": "85b3fab2"
+    },
+    {
+      "player": "T Vijay",
+      "cricsheet_id": "51ec3919"
+    },
+    {
+      "player": "TA Boult",
+      "cricsheet_id": "a818c1be"
+    },
+    {
+      "player": "TH David",
+      "cricsheet_id": "f1f99156"
+    },
+    {
+      "player": "TL Seifert",
+      "cricsheet_id": "4663bd23"
+    },
+    {
+      "player": "TM Head",
+      "cricsheet_id": "12b610c2"
+    },
+    {
+      "player": "TM Srivastava",
+      "cricsheet_id": "a76d10ba"
+    },
+    {
+      "player": "TU Deshpande",
+      "cricsheet_id": "46a9bea1"
+    },
+    {
+      "player": "Tilak Varma",
+      "cricsheet_id": "b0482a1d"
+    },
+    {
+      "player": "UV Gandhe",
+      "cricsheet_id": "43dd4011"
+    },
+    {
+      "player": "Urvil Patel",
+      "cricsheet_id": "cf59b3f0"
+    },
+    {
+      "player": "V Kohli",
+      "cricsheet_id": "ba607b88"
+    },
+    {
+      "player": "V Narayan Kutty",
+      "cricsheet_id": "4bacee3d"
+    },
+    {
+      "player": "V Nigam",
+      "cricsheet_id": "5ffc0565"
+    },
+    {
+      "player": "V Suryavanshi",
+      "cricsheet_id": "470f446b"
+    },
+    {
+      "player": "VG Arora",
+      "cricsheet_id": "7c3b3b78"
+    },
+    {
+      "player": "VK Sharma",
+      "cricsheet_id": "a7a49df4"
+    },
+    {
+      "player": "VR Iyer",
+      "cricsheet_id": "a24be938"
+    },
+    {
+      "player": "Vijaykumar Vyshak",
+      "cricsheet_id": "54e52590"
+    },
+    {
+      "player": "Vinod Seshan",
+      "cricsheet_id": "a3357a27"
+    },
+    {
+      "player": "Vishnu Vinod",
+      "cricsheet_id": "0494fa6e"
+    },
+    {
+      "player": "WG Jacks",
+      "cricsheet_id": "9caf69a1"
+    },
+    {
+      "player": "Washington Sundar",
+      "cricsheet_id": "f19ccfad"
+    },
+    {
+      "player": "XC Bartlett",
+      "cricsheet_id": "3b53243a"
+    },
+    {
+      "player": "YBK Jaiswal",
+      "cricsheet_id": "6c19c6e5"
+    },
+    {
+      "player": "YS Chahal",
+      "cricsheet_id": "57ee1fde"
+    },
+    {
+      "player": "Yash Raj Punja",
+      "cricsheet_id": "02dfebbe"
+    },
+    {
+      "player": "Yash Thakur",
+      "cricsheet_id": "4b31f3a3"
+    }
+  ],
+  "source": "sachin-dul/openIPL",
+  "license": "CC BY 4.0"
+}
