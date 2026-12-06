@@ -83,6 +83,7 @@ try {
   assert.match(log, /Fictional Batter 01/);
   assert.match(log, /Final squads/);
   assert.match(log, /Matching right exercised/);
+  assert.match(log, /Matching right exercised/);
   console.log("Selenium passed: career hand-off, auction launch, eligibility rejection, unsold lot, rival bidding, RTM exercise and final squads.");
 } finally {
   if (driver) await driver.quit();
