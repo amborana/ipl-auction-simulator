@@ -122,3 +122,13 @@ export function getRealPlayersForSeason(season: number): PlayerAgentProfile[] {
   }
   return profiles;
 }
+
+/** Returns canonical season aggregates up to (and excluding no part of) the requested season. */
+export function getPlayerSeasonHistory(playerId: string, throughSeason = 2026): PlayerSeasonStats[] {
+  if (!playerId.trim()) throw new Error("playerId must be non-empty");
+  if (!Number.isSafeInteger(throughSeason) || throughSeason < 2008) throw new Error("throughSeason must be a supported IPL season");
+  return historical.playerSeasonRecords
+    .filter((record) => record.playerId === playerId && record.season <= throughSeason)
+    .sort((a, b) => a.season - b.season)
+    .map(toSeasonStats);
+}
