@@ -86,7 +86,6 @@ function isMarket(value: unknown): value is PreAuctionState {
         !isSafePositiveInteger(raw.expectedSalaryLakhs) ||
         Number(raw.minimumSalaryLakhs) > Number(rules.maximumOfferLakhs) ||
         Number(raw.expectedSalaryLakhs) > Number(rules.maximumOfferLakhs) ||
-        Number(raw.minimumSalaryLakhs) > Number(raw.expectedSalaryLakhs) ||
         !isSafePositiveInteger(raw.preferredContractYears) ||
         Number(raw.preferredContractYears) > Number(rules.maxContractYears)) return false;
     for (const field of ["salaryWeightBps", "opportunityWeightBps", "cultureWeightBps",
