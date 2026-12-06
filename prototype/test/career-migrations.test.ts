@@ -94,6 +94,34 @@ describe("career save compatibility", () => {
     expect(classifyCareerSave(save(2)).kind).toBe("UNSUPPORTED");
   });
 
+  it("rejects negative simulation counters and invalid rule ranges", () => {
+    const negativeSeed = save(4);
+    negativeSeed.state.market.seed = -1;
+    expect(classifyCareerSave(negativeSeed).kind).toBe("INVALID");
+
+    const invalidRules = save(4);
+    invalidRules.state.market.rules.minimumOfferLakhs = 500;
+    invalidRules.state.market.rules.maximumOfferLakhs = 100;
+    expect(classifyCareerSave(invalidRules).kind).toBe("INVALID");
+  });
+
+  it("rejects player references that do not exist in the saved market", () => {
+    const raw = save(4);
+    raw.state.market.offers = {
+      "offer-1": {
+        id: "offer-1",
+        playerId: "missing-player",
+        franchiseId: "chennai-super-kings",
+        terms: { salaryLakhs: 100, contractYears: 1, promisedRole: "CORE" },
+        status: "PENDING",
+        createdRound: 0,
+        expiresAtRound: 2,
+        counterRounds: 0,
+      },
+    };
+    expect(classifyCareerSave(raw).kind).toBe("INVALID");
+  });
+
   it("rejects malformed snapshots without mutating them", () => {
     const raw = save(4, { state: { market: {}, userFranchiseId: "missing" } });
     expect(classifyCareerSave(raw).kind).toBe("INVALID");
