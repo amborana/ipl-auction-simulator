@@ -410,7 +410,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <p>Next legal bid: <strong>{requiredBid === null ? "—" : money(requiredBid)}</strong></p>
             <button className="primary" onClick={placeUserBid} disabled={userIsHighest || requiredBid === null || (userFranchise?.remainingPurseLakhs ?? 0) < requiredBid}>Place bid {requiredBid === null ? "" : money(requiredBid)}</button>
             <button className="secondary" onClick={passAndRunRivalRound}>Pass and let rivals bid</button>
-            <button className="secondary" onClick={runRivalRound}>Run rival bidding round</button>
+            <button className="secondary" onClick={() => runRivalRound()}>Run rival bidding round</button>
             {auction.ruleset.allowLotWithdrawals && <button className="secondary" onClick={() => dispatch({ type: "WITHDRAW_LOT", expectedVersion: auction.version })}>Withdraw lot</button>}
           </>}
         </section>
