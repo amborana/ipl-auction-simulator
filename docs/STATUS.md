@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** Foundation work and official IPL 2027 register ingestion are merged. Phase 1 playable auction implementation is complete in PR #36; the final exact-head CI run and merge are pending.  
+**Overall status:** Foundation work, official IPL 2027 register ingestion and Phase 1 playable auction are merged into `main`.  
 **Product mode:** Internal, non-commercial development. External distribution remains gated by data, likeness, branding and redistribution rights review.
 
 ## Integrated work
@@ -25,11 +25,9 @@ All implementation merges were performed in dependency order with merge commits.
 
 ## Active implementation
 
-| PR | Capability | State |
-|---|---|---|
-| #36 | Phase 1 playable auction: lifecycle, rival agents, live UX, persistence/replay and mandatory 100% BDD/Selenium/unit DoD | Implemented; final exact-head CI and merge pending |
+Phase 1 PR #36 is merged. Its 15 acceptance criteria, executable BDD suite, Selenium browser journeys, 100% critical-domain coverage gates and Playwright accessibility/responsive checks are integrated into `main`.
 
-PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #35 are integrated.
+PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #36 are integrated.
 
 ## Engineering boundaries
 
@@ -61,8 +59,8 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 
 ## Phase 1 acceptance status
 
-- PR #36 contains 15 executable acceptance criteria with BDD, unit/property/integration and Selenium traceability. One domain-only stale-command criterion is intentionally not a browser workflow.
-- The critical auction kernel and rival-agent modules enforce 100% statement, branch, function and line coverage.
+- PR #36 merged as commit `572a4d24488a5876e92e473cc5c872972ad89d1f` after all checks passed on implementation head `9445a2e18163ac5368598eef6f5da72db762b0a1`.
+- 15 executable acceptance criteria have BDD scenarios and unit/Selenium traceability. One domain-only stale-command criterion is intentionally not a browser workflow.
+- 212 unit/integration tests passed across 20 test files. Critical auction-kernel and rival-agent modules enforce 100% statement, branch, function and line coverage.
 - CI includes Selenium browser journeys, Playwright E2E with axe accessibility checks, responsive and keyboard interaction checks, Windows smoke, typecheck, build and dependency audit.
-- Final merge is gated on all checks passing for the exact PR head SHA.
 - Keep the 259 unresolved 2027 identities out of automatic historical-stat joins and retain data/branding rights gates.
