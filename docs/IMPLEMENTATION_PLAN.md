@@ -106,3 +106,10 @@ Code builds; tests pass; acceptance criteria verified; no critical known regress
 
 ## 7. Stop / continue gates
 Stop expanding scope if prototype testers cannot explain the core loop, if auction decisions feel arbitrary, if offline saves are unreliable, if rival teams behave identically, or if users cannot tell why outcomes happened. Fix the loop before adding content volume or presentation polish.
+
+ 
+## 8. Integrated project checkpoint (2026-12-06)
+
+The following implementation and design PRs have been merged into `main`: #23, #25, #27, #28, #30, #31, #32, #33, #34, #19 and #21. Merge commits preserve dependency ancestry. PR #35 remains open while its official-register ingestion changes are reconciled with the merged workflow and package scripts. PR #17 is superseded by #23 and must not be merged independently.
+
+The official 2027 register contains 282 entries. Only 23 identities currently have unique exact matches; 259 remain unresolved for manual review. Do not infer identities or attach historical performance to unresolved entries. Keep the generated dataset as a CI artifact and retain source/data redistribution rights review as a release gate.
