@@ -32,6 +32,10 @@ jobs:
           CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
           CRICSHEET_SCORECARD_VALIDATION: "PASSED — IPL 2024 Final KKR v SRH; IPL 2025 Match 1 KKR v RCB"
         run: node ../scripts/audit-cricsheet-import.mjs src/data/ipl-player-seasons.json
+      - name: Install PDF text extraction utility
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Import official IPL 2027 auction register
+        run: node ../scripts/download-and-import-ipl-2027-auction-register.mjs
       - name: Capture dependency audit
         run: npm audit --json > npm-audit.json || true
       - name: Enforce dependency vulnerability threshold
@@ -48,6 +52,7 @@ jobs:
             prototype/npm-audit.json
             prototype/cricsheet-audit-report.json
             prototype/src/data/ipl-player-seasons.json
+            prototype/src/data/ipl-2027-auction-register.json
           if-no-files-found: ignore
           retention-days: 30
 
@@ -64,6 +69,8 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Run Selenium WebDriver browser smoke test
+        run: npm run test:selenium
       - name: Upload browser test diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
@@ -72,17 +79,3 @@ jobs:
           path: prototype/test-results/
           if-no-files-found: ignore
           retention-days: 7
-
-  selenium-browser:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: prototype
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm install
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:selenium
