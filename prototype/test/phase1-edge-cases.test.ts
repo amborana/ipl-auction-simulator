@@ -598,3 +598,143 @@ describe("auctioneer controls, accelerated lots and progressive increments", () 
     }
   });
 });
+
+
+describe("ruleset-configured matching rights", () => {
+  const matchingInput = (betaPurse = 1000) => makeInput({
+    ruleset: { ...ruleset, matchingRightsEnabled: true },
+    franchises: [
+      franchises[0]!,
+      { ...franchises[1]!, remainingPurseLakhs: betaPurse, matchingRightsPlayerIds: ["indian"] },
+    ],
+  });
+  const pendingRtm = () => {
+    let state = open(makeState(matchingInput()));
+    const bid = apply(state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    if (!bid.accepted) throw new Error("Fixture bid failed");
+    const close = apply(bid.state, { type: "CLOSE_LOT" });
+    if (!close.accepted) throw new Error("Fixture close failed");
+    state = close.state;
+    return state;
+  };
+
+  it("validates matching-right configuration, unique ownership and player eligibility", () => {
+    expect(() => createAuctionState(makeInput({
+      franchises: [franchises[0]!, { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] }],
+    }))).toThrow(/matchingRightsEnabled=true/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: "yes" as unknown as boolean },
+    }))).toThrow(/matchingRightsEnabled/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [franchises[0]!, { ...franchises[1]!, matchingRightsPlayerIds: ["missing"] }],
+    }))).toThrow(/unknown player/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [franchises[0]!, { ...franchises[1]!, matchingRightsPlayerIds: ["unknown"] }],
+    }))).toThrow(/registered with known nationality/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [
+        { ...franchises[0]!, matchingRightsPlayerIds: ["indian"] },
+        { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+      ],
+    }))).toThrow(/only one matching-right owner/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["indian"] },
+        { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+      ],
+    }))).toThrow(/retained and have a matching right/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [
+        { ...franchises[0]!, matchingRightsPlayerIds: ["indian"] },
+        { ...franchises[1]!, initialSquadPlayerIds: ["indian"] },
+      ],
+    }))).toThrow(/retained and have a matching right/);
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, matchingRightsEnabled: true },
+      franchises: [{ ...franchises[0]!, matchingRightsPlayerIds: ["indian", "indian"] }, franchises[1]!],
+    }))).toThrow(/duplicate players/);
+  });
+
+  it("offers a matching right only after a valid standing bid and commits exercise atomically", () => {
+    const state = pendingRtm();
+    expect(state.phase).toBe("RTM_PENDING");
+    expect(state.currentLot?.pendingMatchingRightFranchiseId).toBe("beta");
+    expect(state.soldTo.indian).toBeUndefined();
+    expect(state.franchises.alpha!.remainingPurseLakhs).toBe(1000);
+    expect(state.franchises.beta!.remainingPurseLakhs).toBe(1000);
+    expect(apply(state, { type: "EXERCISE_RTM", franchiseId: "alpha" }))
+      .toMatchObject({ accepted: false, code: "MATCHING_RIGHT_NOT_AVAILABLE" });
+    const exercised = apply(state, { type: "EXERCISE_RTM", franchiseId: "beta" });
+    expect(exercised).toMatchObject({
+      accepted: true,
+      state: {
+        phase: "READY",
+        soldTo: { indian: "beta" },
+        lotResults: [{ status: "SOLD", winnerFranchiseId: "beta", soldPriceLakhs: 100 }],
+      },
+    });
+    if (exercised.accepted) {
+      expect(exercised.state.franchises.beta!.remainingPurseLakhs).toBe(900);
+      expect(exercised.state.franchises.beta!.squadPlayerIds).toContain("indian");
+      expect(exercised.state.franchises.beta!.matchingRightsPlayerIds).toEqual([]);
+    }
+  });
+
+  it("commits the standing bidder when the matching right is declined", () => {
+    const state = pendingRtm();
+    const declined = apply(state, { type: "DECLINE_RTM", franchiseId: "beta" });
+    expect(declined).toMatchObject({
+      accepted: true,
+      state: {
+        phase: "READY",
+        soldTo: { indian: "alpha" },
+        lotResults: [{ status: "SOLD", winnerFranchiseId: "alpha", soldPriceLakhs: 100 }],
+      },
+    });
+    if (declined.accepted) {
+      expect(declined.state.franchises.alpha!.remainingPurseLakhs).toBe(900);
+      expect(declined.state.franchises.beta!.remainingPurseLakhs).toBe(1000);
+      expect(declined.state.franchises.beta!.matchingRightsPlayerIds).toEqual([]);
+    }
+  });
+
+  it("does not offer a right to an ineligible holder and rejects an exercise after purse changes", () => {
+    const ineligible = open(makeState(matchingInput(50)));
+    const bid = apply(ineligible, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    expect(bid.accepted).toBe(true);
+    if (!bid.accepted) return;
+    const closed = apply(bid.state, { type: "CLOSE_LOT" });
+    expect(closed).toMatchObject({ accepted: true, state: { phase: "READY", soldTo: { indian: "alpha" } } });
+
+    const pending = pendingRtm();
+    const changed = {
+      ...pending,
+      franchises: {
+        ...pending.franchises,
+        beta: { ...pending.franchises.beta!, remainingPurseLakhs: 0 },
+      },
+    } as AuctionState;
+    expect(apply(changed, { type: "EXERCISE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "INSUFFICIENT_PURSE" });
+  });
+
+  it("rejects RTM commands outside the pending phase and malformed pending decline state", () => {
+    const ready = makeState();
+    expect(apply(ready, { type: "EXERCISE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "INVALID_PHASE" });
+    expect(apply(ready, { type: "DECLINE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "INVALID_PHASE" });
+    const pending = pendingRtm();
+    const malformed = {
+      ...pending,
+      currentLot: { ...pending.currentLot!, currentBidderId: null, currentBidLakhs: null },
+    } as AuctionState;
+    expect(apply(malformed, { type: "DECLINE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "INVALID_COMMAND" });
+  });
+});

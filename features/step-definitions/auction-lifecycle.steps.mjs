@@ -111,3 +111,25 @@ Then("the lot opens on attempt {int}", function (attempt) {
 Then("the next legal bid is {int} lakh", function (amount) {
   assert.equal(getRequiredBidAmount(this.state), amount);
 });
+
+Given("an auction with a matching right for franchise beta", function () {
+  const input = makeInput({
+    id: "player-1", displayName: "Test Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  input.ruleset.matchingRightsEnabled = true;
+  input.franchises[1].matchingRightsPlayerIds = ["player-1"];
+  this.state = createAuctionState(input);
+});
+When("franchise {word} exercises the matching right", function (franchiseId) {
+  this.last = applyAuctionCommand(this.state, { type: "EXERCISE_RTM", franchiseId, expectedVersion: this.state.version });
+  if (this.last.accepted) this.state = this.last.state;
+});
+When("franchise {word} declines the matching right", function (franchiseId) {
+  this.last = applyAuctionCommand(this.state, { type: "DECLINE_RTM", franchiseId, expectedVersion: this.state.version });
+  if (this.last.accepted) this.state = this.last.state;
+});
+Then("the matching-right decision is pending for {word}", function (franchiseId) {
+  assert.equal(this.state.phase, "RTM_PENDING");
+  assert.equal(this.state.currentLot?.pendingMatchingRightFranchiseId, franchiseId);
+});

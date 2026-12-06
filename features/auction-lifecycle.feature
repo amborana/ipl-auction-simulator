@@ -61,3 +61,25 @@ Feature: Deterministic auction lifecycle
     Then the lot is withdrawn
     When franchise alpha nominates the player as an accelerated lot
     Then the lot opens on attempt 2
+
+  @AC-AUC-007
+  Scenario: Exercise a matching right at the standing bid
+    Given an auction with a matching right for franchise beta
+    When franchise alpha nominates the player
+    When franchise alpha bids 100 lakh
+    Then the bid is accepted
+    When the lot closes
+    Then the matching-right decision is pending for beta
+    When franchise beta exercises the matching right
+    Then franchise beta owns the player for 100 lakh
+
+  @AC-AUC-008
+  Scenario: Decline a matching right and award the lot to the standing bidder
+    Given an auction with a matching right for franchise beta
+    When franchise alpha nominates the player
+    When franchise alpha bids 100 lakh
+    Then the bid is accepted
+    When the lot closes
+    Then the matching-right decision is pending for beta
+    When franchise beta declines the matching right
+    Then franchise alpha owns the player for 100 lakh

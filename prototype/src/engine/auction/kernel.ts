@@ -363,7 +363,6 @@ function finalizeSoldLot(
 ): AuctionCommandResult {
   const lot = state.currentLot!;
   const player = state.players[lot.playerId]!;
-  const winner = state.franchises[winnerFranchiseId]!;
   const updatedFranchises: Record<string, AuctionFranchiseState> = Object.create(null) as Record<string, AuctionFranchiseState>;
   for (const franchise of Object.values(state.franchises)) {
     updatedFranchises[franchise.id] = {
