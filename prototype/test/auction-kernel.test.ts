@@ -8,6 +8,12 @@ import {
   type CreateAuctionInput,
 } from "../src/engine/auction/kernel";
 
+type CommandInput = AuctionCommand extends infer Command
+  ? Command extends AuctionCommand
+    ? Omit<Command, "expectedVersion">
+    : never
+  : never;
+
 const input: CreateAuctionInput = {
   auctionId: "ipl-2027-mini-test",
   seed: 2701,
@@ -29,7 +35,9 @@ const input: CreateAuctionInput = {
   },
   players: [
     { id: "p-indian", displayName: "Indian Player", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+    { id: "p-indian-2", displayName: "Second Indian Player", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
     { id: "p-overseas", displayName: "Overseas Player", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 200, basis: "SIMULATED" } },
+    { id: "p-overseas-2", displayName: "Second Overseas Player", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 200, basis: "SIMULATED" } },
     { id: "p-unknown", displayName: "Unknown Player", role: "ALL_ROUNDER", nationality: "UNKNOWN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
     { id: "p-unregistered", displayName: "Unregistered Player", role: "WICKET_KEEPER", nationality: "INDIAN", registrationStatus: "UNKNOWN", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   ],
@@ -39,7 +47,7 @@ const input: CreateAuctionInput = {
   ],
 };
 
-function apply(state: ReturnType<typeof createAuctionState>, command: Omit<AuctionCommand, "expectedVersion">) {
+function apply(state: ReturnType<typeof createAuctionState>, command: CommandInput) {
   return applyAuctionCommand(state, { ...command, expectedVersion: state.version } as AuctionCommand);
 }
 
@@ -75,24 +83,25 @@ describe("headless auction kernel", () => {
     const nominated = apply(state, { type: "NOMINATE", playerId: "p-indian" });
     expect(nominated.accepted).toBe(true);
     if (!nominated.accepted) return;
-    expect(apply(nominated.state, { type: "BID", franchiseId: "alpha", amountLakhs: 125 }).code).toBe("BID_INCREMENT");
+    expect(apply(nominated.state, { type: "BID", franchiseId: "alpha", amountLakhs: 125 })).toMatchObject({ accepted: false, code: "BID_INCREMENT" });
     const firstBid = apply(nominated.state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
     expect(firstBid.accepted).toBe(true);
     if (!firstBid.accepted) return;
-    expect(apply(firstBid.state, { type: "BID", franchiseId: "alpha", amountLakhs: 125 }).code).toBe("ALREADY_HIGHEST_BIDDER");
-    expect(apply(firstBid.state, { type: "BID", franchiseId: "beta", amountLakhs: 150 }).accepted).toBe(true);
+    expect(apply(firstBid.state, { type: "BID", franchiseId: "alpha", amountLakhs: 125 })).toMatchObject({ accepted: false, code: "ALREADY_HIGHEST_BIDDER" });
+    expect(apply(firstBid.state, { type: "BID", franchiseId: "beta", amountLakhs: 125 })).toMatchObject({ accepted: true });
     expect(applyAuctionCommand(firstBid.state, { type: "CLOSE_LOT", expectedVersion: 0 })).toMatchObject({ accepted: false, code: "STALE_VERSION" });
   });
 
   it("commits sale and purse debit once, then prevents a second sale", () => {
     let state = createAuctionState(input);
-    for (const command of [
+    const commands: CommandInput[] = [
       { type: "NOMINATE", playerId: "p-indian" },
       { type: "BID", franchiseId: "alpha", amountLakhs: 100 },
       { type: "BID", franchiseId: "beta", amountLakhs: 125 },
       { type: "CLOSE_LOT" },
-    ] as const) {
-      const result = apply(state, command as Omit<AuctionCommand, "expectedVersion">);
+    ];
+    for (const command of commands) {
+      const result = apply(state, command);
       expect(result.accepted).toBe(true);
       if (result.accepted) state = result.state;
     }
@@ -105,28 +114,29 @@ describe("headless auction kernel", () => {
   it("enforces overseas and squad limits before accepting a bid", () => {
     const constrained: CreateAuctionInput = {
       ...input,
-      ruleset: { ...input.ruleset, maximumSquadSize: 1, maximumOverseasSquadSize: 0 },
+      ruleset: { ...input.ruleset, maximumSquadSize: 2, maximumOverseasSquadSize: 1 },
       franchises: [
-        { id: "alpha", displayName: "Alpha", remainingPurseLakhs: 1_000, initialSquadPlayerIds: [] },
-        { id: "beta", displayName: "Beta", remainingPurseLakhs: 1_000, initialSquadPlayerIds: ["p-indian"] },
+        { id: "alpha", displayName: "Alpha", remainingPurseLakhs: 1_000, initialSquadPlayerIds: ["p-overseas"] },
+        { id: "beta", displayName: "Beta", remainingPurseLakhs: 1_000, initialSquadPlayerIds: [] },
+        { id: "gamma", displayName: "Gamma", remainingPurseLakhs: 1_000, initialSquadPlayerIds: ["p-indian", "p-indian-2"] },
       ],
     };
     const state = createAuctionState(constrained);
-    const nominated = apply(state, { type: "NOMINATE", playerId: "p-overseas" });
+    const nominated = apply(state, { type: "NOMINATE", playerId: "p-overseas-2" });
     expect(nominated.accepted).toBe(true);
     if (!nominated.accepted) return;
-    expect(apply(nominated.state, { type: "BID", franchiseId: "beta", amountLakhs: 200 })).toMatchObject({ accepted: false, code: "SQUAD_LIMIT" });
     expect(apply(nominated.state, { type: "BID", franchiseId: "alpha", amountLakhs: 200 })).toMatchObject({ accepted: false, code: "OVERSEAS_LIMIT" });
+    expect(apply(nominated.state, { type: "BID", franchiseId: "gamma", amountLakhs: 200 })).toMatchObject({ accepted: false, code: "SQUAD_LIMIT" });
+    expect(apply(nominated.state, { type: "BID", franchiseId: "beta", amountLakhs: 200 })).toMatchObject({ accepted: true });
   });
 
-  it("rejects bids beyond available purse without changing state", () => {
+  it("rejects nominations when no franchise can afford the reserve price", () => {
     const lowPurse = { ...input, franchises: [
       { id: "alpha", displayName: "Alpha", remainingPurseLakhs: 100, initialSquadPlayerIds: [] },
       { id: "beta", displayName: "Beta", remainingPurseLakhs: 100, initialSquadPlayerIds: [] },
     ] };
     const state = createAuctionState(lowPurse);
-    const nominated = apply(state, { type: "NOMINATE", playerId: "p-overseas" });
-    expect(nominated).toMatchObject({ accepted: false, code: "NO_ELIGIBLE_BUYER" });
+    expect(apply(state, { type: "NOMINATE", playerId: "p-overseas" })).toMatchObject({ accepted: false, code: "NO_ELIGIBLE_BUYER" });
     expect(state.version).toBe(0);
   });
 
@@ -146,14 +156,15 @@ describe("headless auction kernel", () => {
 
   it("replays the accepted command log into the exact same final state", () => {
     let state = createAuctionState(input);
-    for (const command of [
+    const commands: CommandInput[] = [
       { type: "NOMINATE", playerId: "p-indian" },
       { type: "BID", franchiseId: "alpha", amountLakhs: 100 },
       { type: "BID", franchiseId: "beta", amountLakhs: 125 },
       { type: "CLOSE_LOT" },
       { type: "COMPLETE_AUCTION" },
-    ] as const) {
-      const result = apply(state, command as Omit<AuctionCommand, "expectedVersion">);
+    ];
+    for (const command of commands) {
+      const result = apply(state, command);
       expect(result.accepted).toBe(true);
       if (result.accepted) state = result.state;
     }
@@ -194,7 +205,7 @@ describe("headless auction kernel", () => {
           { type: "BID", franchiseId: "alpha", amountLakhs: reserveLakhs },
           { type: "CLOSE_LOT" },
         ] as const) {
-          const result = apply(state, command as Omit<AuctionCommand, "expectedVersion">);
+          const result = apply(state, command);
           if (result.accepted) state = result.state;
         }
         return Object.values(state.franchises).every((franchise) => franchise.remainingPurseLakhs >= 0);
