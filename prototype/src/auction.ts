@@ -61,11 +61,12 @@ export function runAuction(input: AuctionInput): AuctionResult {
   const purse = new Map<string, number>();
 
   for (const franchise of input.franchises) {
-    if (!franchise.id || franchiseIds.has(franchise.id)) throw new Error("Franchise ids must be unique and non-empty");
+    if (!franchise.id.trim() || franchiseIds.has(franchise.id)) throw new Error("Franchise ids must be unique and non-empty");
+    if (!franchise.displayName.trim()) throw new Error("Franchise display name is required");
     franchiseIds.add(franchise.id);
     assertNonNegativeInteger(franchise.purseLakhs, "purseLakhs");
-    if (!Number.isSafeInteger(franchise.valuationMultiplierBps) || franchise.valuationMultiplierBps <= 0) {
-      throw new Error("valuationMultiplierBps must be a positive integer");
+    if (!Number.isSafeInteger(franchise.valuationMultiplierBps) || franchise.valuationMultiplierBps <= 0 || franchise.valuationMultiplierBps > 1_000_000) {
+      throw new Error("valuationMultiplierBps must be between 1 and 1000000");
     }
     if (!Number.isSafeInteger(franchise.riskToleranceBps) || franchise.riskToleranceBps < 0 || franchise.riskToleranceBps > 10_000) {
       throw new Error("riskToleranceBps must be between 0 and 10000");
@@ -75,13 +76,22 @@ export function runAuction(input: AuctionInput): AuctionResult {
 
   if (!franchiseIds.has(input.userFranchiseId)) throw new Error("userFranchiseId must identify a franchise");
 
-  const results: AuctionLotResult[] = [];
   for (const player of input.players) {
-    if (!player.id || playerIds.has(player.id)) throw new Error("Player ids must be unique and non-empty");
+    if (!player.id.trim() || playerIds.has(player.id)) throw new Error("Player ids must be unique and non-empty");
+    if (!player.displayName.trim()) throw new Error("Player display name is required");
+    if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER"].includes(player.role)) throw new Error("Player role is invalid");
     playerIds.add(player.id);
     if (!Number.isSafeInteger(player.basePriceLakhs) || player.basePriceLakhs <= 0) {
       throw new Error("Player base price must be a positive safe integer");
     }
+  }
+  for (const [playerId, maximumBid] of Object.entries(input.userMaxBidsLakhs)) {
+    if (!playerIds.has(playerId)) throw new Error("User maximum bid references an unknown player");
+    assertNonNegativeInteger(maximumBid, "user maximum bid");
+  }
+
+  const results: AuctionLotResult[] = [];
+  for (const player of input.players) {
 
     const bids: { franchiseId: string; maximumBidLakhs: number; tieBreak: number }[] = [];
     for (const franchise of input.franchises) {
@@ -96,8 +106,11 @@ export function runAuction(input: AuctionInput): AuctionResult {
       } else {
         const random = createRandomSource(deriveSeed(input.seed, player.id, franchise.id));
         const variance = (random.next() * 2 - 1) * (franchise.riskToleranceBps / 10_000) * 0.12;
-        const valuation = Math.round(player.basePriceLakhs * franchise.valuationMultiplierBps / 10_000 * (1 + variance));
-        maximum = Math.min(available, Math.max(0, valuation));
+        const valuationFactor = (franchise.valuationMultiplierBps / 10_000) * (1 + variance);
+        // Clamp before multiplication so very large valid integer inputs cannot lose precision.
+        maximum = player.basePriceLakhs >= available / valuationFactor
+          ? available
+          : Math.min(available, Math.max(0, Math.round(player.basePriceLakhs * valuationFactor)));
       }
 
       if (maximum >= player.basePriceLakhs) {
