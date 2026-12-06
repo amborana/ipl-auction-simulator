@@ -112,6 +112,9 @@ export function scoreDelivery(input: DeliveryInput): DeliveryScore {
   if (extras.wides > 0 && extras.noBalls > 0) {
     throw new Error("A delivery cannot be recorded as both a wide and a no-ball");
   }
+  if (extras.wides > 0 && input.batterRuns > 0) {
+    throw new Error("A wide cannot also be credited with batter runs");
+  }
   if (extras.wides > 0 && (extras.byes > 0 || extras.legByes > 0)) {
     throw new Error("A wide cannot also be recorded with byes or leg-byes");
   }
