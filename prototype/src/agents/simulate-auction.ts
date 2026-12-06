@@ -62,10 +62,6 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
     if (strategyByFranchise.has(strategy.franchiseId)) throw new Error("duplicate strategy for franchise " + strategy.franchiseId);
     strategyByFranchise.set(strategy.franchiseId, strategy);
   }
-  if (franchiseIds.some((id) => !strategyByFranchise.has(id))) {
-    throw new Error("every franchise must have exactly one bidding strategy");
-  }
-
   if (new Set(input.nominationOrder).size !== input.nominationOrder.length) {
     throw new Error("nominationOrder must not contain duplicate players");
   }

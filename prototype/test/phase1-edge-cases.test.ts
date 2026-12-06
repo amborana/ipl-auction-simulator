@@ -346,6 +346,7 @@ describe("franchise bidder validation and decision branches", () => {
     }
     expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, purseReserveLakhs: -1 })).toThrow(/non-negative safe integer/);
     expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, targetRoleCounts: { BATTER: -1 } })).toThrow(/target role counts/);
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, targetRoleCounts: { BATTER: undefined } as unknown as FranchiseBidderStrategy["targetRoleCounts"] })).toThrow(/target role counts/);
     expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, targetRoleCounts: { COACH: 1 } as unknown as FranchiseBidderStrategy["targetRoleCounts"] })).toThrow(/unsupported role/);
   });
 
@@ -375,6 +376,12 @@ describe("franchise bidder validation and decision branches", () => {
     const demand = estimateRivalDemand(overseasFull, "overseas", "beta");
     expect(demand).toEqual([]);
     expect(estimateRivalDemand(overseasFull, "overseas").map((item) => item.franchiseId)).toEqual(["beta"]);
+    const heldIndian = { id: "held-indian", displayName: "Held Indian", role: "BATTER" as const, nationality: "INDIAN" as const, registrationStatus: "RETAINED" as const, basePrice: { amountLakhs: 50, basis: "SIMULATED" as const } };
+    const mixedSquad = makeState({
+      players: [...players, heldIndian],
+      franchises: [{ ...franchises[0]!, initialSquadPlayerIds: ["held-indian"] }, franchises[1]!],
+    });
+    expect(estimateRivalDemand(open(mixedSquad, "overseas"), "overseas", "beta").map((item) => item.franchiseId)).toEqual(["alpha"]);
   });
 
   it("passes safely for every missing, mismatched or unsupported decision input", () => {
