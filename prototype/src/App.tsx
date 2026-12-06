@@ -146,6 +146,7 @@ export default function App() {
     });
   }, [players, playerSearch, roleFilter, teamFilter, statsFilter, playerSort]);
   const selectedPlayer = market?.players[selectedPlayerId];
+  const selectedPlayerTeams = selectedPlayer?.teams ?? (selectedPlayer?.team ? [selectedPlayer.team] : []);
   const selectedOffers = market ? Object.values(market.offers).filter((offer) => offer.playerId === selectedPlayerId) : [];
   const counter = selectedOffers.find((offer) => offer.franchiseId === userFranchiseId && offer.status === "COUNTERED");
   const unresolved = market ? Object.values(market.offers).some((offer) => active(offer.status)) : false;
@@ -337,7 +338,7 @@ export default function App() {
           </div>
           <div className="player-detail">
             <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
-            <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{(selectedPlayer?.teams?.length ? selectedPlayer.teams.join(" / ") : selectedPlayer?.team) ? ` · ${selectedPlayer.teams?.length ? selectedPlayer.teams.join(" / ") : selectedPlayer?.team}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
+            <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{selectedPlayerTeams.length ? ` · ${selectedPlayerTeams.join(" / ")}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
             {selectedPlayer?.seasonStats ? <div className="real-stat-grid">
               <span><small>Runs</small><b>{selectedPlayer.seasonStats.batting.runs}</b></span>
               <span><small>Batting average</small><b>{statValue(selectedPlayer.seasonStats.batting.average)}</b></span>
