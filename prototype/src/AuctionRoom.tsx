@@ -67,7 +67,7 @@ function buildStrategies(franchises: readonly AuctionRoomFranchise[]): Franchise
   }));
 }
 
-function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[]): AuctionState {
+function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string): AuctionState {
   if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
   const pursePerFranchiseLakhs = Math.max(...franchises.map((item) => item.purseLakhs));
   return createAuctionState({
@@ -95,7 +95,7 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
 const money = (amount: number) => amount >= 100 ? "₹" + (amount / 100).toFixed(2) + " Cr" : "₹" + amount + " L";
 
 export default function AuctionRoom({ season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
-  const [auction, setAuction] = useState(() => createInitialState(season, franchises));
+  const [auction, setAuction] = useState(() => createInitialState(season, franchises, userFranchiseId));
   const [selectedPlayerId, setSelectedPlayerId] = useState(demoPlayers[0]!.id);
   const [notice, setNotice] = useState("Nominate a player to open the first lot.");
   const [decisions, setDecisions] = useState<string[]>([]);
