@@ -130,7 +130,8 @@ export default function App() {
     const filtered = players.filter((player) => {
       const matchesQuery = !query || `${player.displayName} ${(player.teams ?? (player.team ? [player.team] : [])).join(" ")} ${player.role}`.toLocaleLowerCase().includes(query);
       const matchesRole = roleFilter === "ALL" || player.role === roleFilter;
-      const playerTeams = player.teams ?? (player.team ? [player.team] : []);\n      const matchesTeam = teamFilter === "ALL" || (teamFilter === "UNASSIGNED" ? playerTeams.length === 0 : playerTeams.includes(teamFilter));
+      const playerTeams = player.teams ?? (player.team ? [player.team] : []);
+      const matchesTeam = teamFilter === "ALL" || (teamFilter === "UNASSIGNED" ? playerTeams.length === 0 : playerTeams.includes(teamFilter));
       const hasStats = Boolean(player.seasonStats);
       const matchesStats = statsFilter === "ALL" || (statsFilter === "WITH_STATS" ? hasStats : !hasStats);
       return matchesQuery && matchesRole && matchesTeam && matchesStats;
