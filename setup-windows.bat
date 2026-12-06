@@ -128,6 +128,11 @@ call npm run build
 if errorlevel 1 goto :failed
 
 popd
+if /I "%~1"=="--no-launch" (
+  echo.
+  echo Setup checks and production build completed successfully.
+  exit /b 0
+)
 echo.
 echo ============================================================
 echo   Setup complete!
