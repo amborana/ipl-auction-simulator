@@ -144,7 +144,9 @@ function isSafeIntegerAtLeast(value: number, minimum: number): boolean {
 }
 
 function isHttpUrl(value: string | undefined): boolean {
-  return typeof value === "string" && /^https?:\\/\\//i.test(value.trim());
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("http://");
 }
 
 function validateRuleset(ruleset: AuctionRuleset): void {
