@@ -276,8 +276,12 @@ describe("auction command rejection and completion paths", () => {
       .toMatchObject({ accepted: false, code: "SQUAD_LIMIT" });
 
     const overseasLimited = open(makeState({
-      ruleset: { ...ruleset, maximumOverseasSquadSize: 0 },
-    }), "overseas");
+      ruleset: { ...ruleset, maximumOverseasSquadSize: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["overseas"] },
+        franchises[1]!,
+      ],
+    }), "overseas-2");
     expect(apply(overseasLimited, { type: "BID", franchiseId: "alpha", amountLakhs: 100 }))
       .toMatchObject({ accepted: false, code: "OVERSEAS_LIMIT" });
   });
