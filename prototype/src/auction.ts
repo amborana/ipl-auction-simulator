@@ -1,6 +1,6 @@
 import { createRandomSource, deriveSeed } from "./random";
 
-export type PlayerRole = "BATTER" | "BOWLER" | "ALL_ROUNDER" | "WICKET_KEEPER";
+export type PlayerRole = "BATTER" | "BOWLER" | "ALL_ROUNDER" | "WICKET_KEEPER" | "UNCLASSIFIED";
 
 export interface AuctionPlayer {
   readonly id: string;
@@ -83,7 +83,7 @@ export function runAuction(input: AuctionInput): AuctionResult {
   for (const player of input.players) {
     if (!player.id.trim() || playerIds.has(player.id)) throw new Error("Player ids must be unique and non-empty");
     if (!player.displayName.trim()) throw new Error("Player display name is required");
-    if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER"].includes(player.role)) throw new Error("Player role is invalid");
+    if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(player.role)) throw new Error("Player role is invalid");
     playerIds.add(player.id);
     if (!Number.isSafeInteger(player.basePriceLakhs) || player.basePriceLakhs <= 0) {
       throw new Error("Player base price must be a positive safe integer");

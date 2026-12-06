@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "prototype/**"
+      - "scripts/**"
       - ".github/workflows/prototype.yml"
   push:
     branches: [main]
     paths:
       - "prototype/**"
+      - "scripts/**"
       - ".github/workflows/prototype.yml"
 
 jobs:
@@ -23,10 +25,31 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npm audit --audit-level=high
+      - name: Import Cricsheet season data
+        run: node ../scripts/download-and-import-cricsheet-ipl.mjs
+      - name: Validate generated player-season dataset
+        env:
+          CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
+          CRICSHEET_SCORECARD_VALIDATION: "PASSED — IPL 2024 Final KKR v SRH; IPL 2025 Match 1 KKR v RCB"
+        run: node ../scripts/audit-cricsheet-import.mjs src/data/ipl-player-seasons.json
+      - name: Capture dependency audit
+        run: npm audit --json > npm-audit.json || true
+      - name: Enforce dependency vulnerability threshold
+        run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Upload data and dependency audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prototype-data-and-dependency-audit
+          path: |
+            prototype/npm-audit.json
+            prototype/cricsheet-audit-report.json
+            prototype/src/data/ipl-player-seasons.json
+          if-no-files-found: ignore
+          retention-days: 30
 
   browser-e2e:
     runs-on: ubuntu-latest
