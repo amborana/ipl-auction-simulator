@@ -39,7 +39,7 @@ export interface PlayerSeasonStats {
   readonly season: number;
   readonly matches: number;
   readonly batting: { readonly innings: number; readonly runs: number; readonly balls: number; readonly fours: number; readonly sixes: number; readonly average: number | null; readonly strikeRate: number | null; readonly highestScore?: number; readonly fifties: number; readonly hundreds: number };
-  readonly bowling: { readonly innings?: number; readonly balls: number; readonly overs: number; readonly runsConceded: number; readonly wickets: number; readonly economy: number | null; readonly average: number | null; readonly bestFigures: { readonly wickets: number; readonly runs: number } | null };
+  readonly bowling: { readonly innings?: number; readonly balls: number; readonly overs: string; readonly runsConceded: number; readonly wickets: number; readonly economy: number | null; readonly average: number | null; readonly bestFigures: { readonly wickets: number; readonly runs: number } | null };
   readonly source: string;
 }
 
