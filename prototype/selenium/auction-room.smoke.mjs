@@ -124,6 +124,10 @@ try {
   assert.match(log, /Fictional Retained Player 01/);
   assert.match(log, /Matching right exercised/);
   assert.match(log, /You passed this round/);
+  const rivalDecisionLog = await driver.findElement(By.xpath("//h2[contains(., 'Bid and decision log')]/following-sibling::ul")).getText();
+  for (const rival of ["Delhi Capitals", "Gujarat Titans", "Kolkata Knight Riders", "Lucknow Super Giants", "Mumbai Indians", "Punjab Kings", "Rajasthan Royals", "Royal Challengers Bengaluru", "Sunrisers Hyderabad"]) {
+    assert.ok(rivalDecisionLog.includes(rival), "missing rival decision for " + rival);
+  }
   assert.match(log, /Deterministic replay verified/);
   await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
@@ -153,7 +157,28 @@ try {
   assert.match(declineLog, /WITHDRAWN/);
   assert.match(declineLog, /Attempt 2/);
   assert.match(declineLog, /Matching right declined/);
-  console.log("Selenium passed: retention planner, complete auction, RTM exercise and decline, withdrawal and accelerated re-entry.");
+  await driver.findElement(By.xpath("//button[contains(., 'Save auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Auction saved locally')]")), 5_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Resume saved auction')]")), 10_000);
+  const deletion = await driver.executeAsyncScript(function (done) {
+    const request = indexedDB.open("ipl-franchise-manager", 2);
+    request.onerror = () => done({ ok: false, message: request.error?.message });
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction("auctions", "readwrite");
+      transaction.objectStore("auctions").delete("phase-one-sandbox-2026-chennai-super-kings");
+      transaction.oncomplete = () => { db.close(); done({ ok: true }); };
+      transaction.onerror = () => { db.close(); done({ ok: false, message: transaction.error?.message }); };
+    };
+  });
+  assert.equal(deletion.ok, true, "could not remove the test snapshot before recovery check");
+  await driver.findElement(By.xpath("//button[contains(., 'Resume saved auction')]")).click();
+  await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
+  assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /RESUME_FAILED.*No saved auction was found/);
+  console.log("Selenium passed: auction lifecycle, nine rival decisions, keyboard/mobile controls, RTM, accelerated lots and missing-snapshot recovery.");
 
 } finally {
   if (driver) await driver.quit();
