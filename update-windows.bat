@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 title IPL Franchise Manager - Update
 
-set "PROJECT_BRANCH=feat/career-setup-preauction-ui"
+set "PROJECT_BRANCH=chore/windows-local-setup"
 set "PROJECT_DIR=%~dp0"
 
 echo.
