@@ -1,6 +1,6 @@
 # Component 02 — Player data and valuation
 
-**Implementation status:** Not started  
+**Implementation status:** Implemented baseline across PR #28, #34 and #35; identity review remains incomplete.  
 **Priority:** P0/P1 — required for credible recruitment decisions  
 **Primary language:** TypeScript for ingestion contracts and runtime features; optional Python for later offline model training.
 
@@ -125,3 +125,8 @@ This component outputs global evidence and an estimate. Franchise-specific fit a
 ## 9. Exit criteria
 
 One season's official player register is imported and audited; identity coverage is measured; feature calculations are reproducible; estimates carry uncertainty and explanations; all player facts have provenance; no missing field is silently invented.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #28 supplies season-aware IPL player-season records and Cricsheet-derived aggregates. PR #34 adds a deterministic role-aware valuation with recency, confidence and explicit simulated-value output; malformed statistics and unsafe value arithmetic are rejected. PR #35 imports the official 2027 final auction list separately from performance data. Its current identity reconciliation has 23 unique exact matches and 259 records requiring manual review. Do not fuzzy-match unresolved identities or infer registration from Cricsheet participation.
