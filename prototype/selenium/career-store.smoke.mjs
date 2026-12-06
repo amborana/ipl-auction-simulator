@@ -12,7 +12,18 @@ let driver;
 try {
   driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build();
   await driver.manage().setTimeouts({ pageLoad: 20_000, implicit: 0 });
-  await driver.get(baseUrl + "?mode=write");
+  let loaded = false;
+  let lastError;
+  for (let attempt = 0; attempt < 20 && !loaded; attempt += 1) {
+    try {
+      await driver.get(baseUrl + "?mode=write");
+      loaded = true;
+    } catch (error) {
+      lastError = error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+  if (!loaded) throw lastError ?? new Error("Vite server did not become available");
   const output = await driver.wait(until.elementLocated(By.id("result")), 15_000);
   await driver.wait(async () => (await output.getAttribute("data-status")) === "saved", 15_000);
   assert.equal(await output.getText(), "CAREER_SAVE_WRITTEN");
