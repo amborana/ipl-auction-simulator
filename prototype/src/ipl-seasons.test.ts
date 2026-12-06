@@ -20,6 +20,20 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(getFranchisesForSeason(2022)).toHaveLength(10);
   });
 
+  it("has the expected franchise count and unique identities in every supported season", () => {
+    const expectedCounts: Record<number, number> = {
+      2008: 8, 2009: 8, 2010: 8, 2011: 10, 2012: 9, 2013: 9,
+      2014: 8, 2015: 8, 2016: 8, 2017: 8, 2018: 8, 2019: 8,
+      2020: 8, 2021: 8, 2022: 10, 2023: 10, 2024: 10, 2025: 10, 2026: 10,
+    };
+    for (const [yearText, count] of Object.entries(expectedCounts)) {
+      const teams = getFranchisesForSeason(Number(yearText));
+      expect(teams).toHaveLength(count);
+      expect(new Set(teams.map((team) => team.id)).size).toBe(count);
+      expect(new Set(teams.map((team) => team.name)).size).toBe(count);
+    }
+  });
+
   it("uses season-correct historical franchise names", () => {
     expect(getFranchisesForSeason(2008).find((team) => team.id === "delhi-daredevils")?.name).toBe("Delhi Daredevils");
     expect(getFranchisesForSeason(2019).find((team) => team.id === "delhi-capitals")?.name).toBe("Delhi Capitals");
