@@ -20,7 +20,7 @@ export async function downloadZipWithRetry(url, {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       const response = await fetchImpl(url, {
-        headers: { Accept: "application/zip" },
+        headers: { Accept: "*/*" },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) throw new Error("Cricsheet download failed: HTTP " + response.status);
