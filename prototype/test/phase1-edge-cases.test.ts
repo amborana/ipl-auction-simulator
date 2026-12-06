@@ -738,3 +738,40 @@ describe("ruleset-configured matching rights", () => {
       .toMatchObject({ accepted: false, code: "INVALID_COMMAND" });
   });
 });
+
+
+describe("agent auction RTM decisions", () => {
+  const rtmState = () => createAuctionState({
+    auctionId: "agent-rtm", seed: 11,
+    ruleset: { ...ruleset, matchingRightsEnabled: true },
+    players,
+    franchises: [
+      franchises[0]!,
+      { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+    ],
+  });
+
+  it("exercises a matching right when valuation, confidence and reserved purse support the standing bid", () => {
+    const strategies = strategiesFor();
+    strategies[1] = { ...strategies[1]!, purseReserveLakhs: 900 };
+    const result = runAgentAuction({
+      initialState: rtmState(), nominationOrder: ["indian"], strategies,
+      estimatesByPlayerId: estimatesFor(),
+    });
+    expect(result.completed).toBe(true);
+    expect(result.state.soldTo.indian).toBe("beta");
+    expect(result.decisions.some((decision) => decision.action === "RTM_EXERCISED" && decision.franchiseId === "beta")).toBe(true);
+  });
+
+  it("declines a matching right when exercising would breach the franchise purse reserve", () => {
+    const strategies = strategiesFor();
+    strategies[1] = { ...strategies[1]!, purseReserveLakhs: 1000 };
+    const result = runAgentAuction({
+      initialState: rtmState(), nominationOrder: ["indian"], strategies,
+      estimatesByPlayerId: estimatesFor(),
+    });
+    expect(result.completed).toBe(true);
+    expect(result.state.soldTo.indian).toBe("alpha");
+    expect(result.decisions.some((decision) => decision.action === "RTM_DECLINED" && decision.franchiseId === "beta")).toBe(true);
+  });
+});

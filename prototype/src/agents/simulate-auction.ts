@@ -129,10 +129,8 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
       const holderId = state.currentLot.pendingMatchingRightFranchiseId;
       const holder = state.franchises[holderId]!;
       const strategy = strategyByFranchise.get(holderId)!;
-      const player = state.players[state.currentLot.playerId]!;
       const price = state.currentLot.currentBidLakhs!;
       const estimate = Object.hasOwn(input.estimatesByPlayerId, playerId) ? input.estimatesByPlayerId[playerId] : undefined;
-      const overseasCount = holder.squadPlayerIds.filter((id) => state.players[id]?.nationality === "OVERSEAS").length;
       const canExercise = Boolean(
         estimate &&
         estimate.playerId === playerId &&
@@ -140,9 +138,7 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
         estimate.confidenceBps >= 5_000 &&
         Number.isSafeInteger(estimate.simulatedValueLakhs) &&
         (estimate.simulatedValueLakhs ?? 0) >= price &&
-        holder.remainingPurseLakhs - strategy.purseReserveLakhs >= price &&
-        holder.squadPlayerIds.length < state.ruleset.maximumSquadSize &&
-        (player.nationality !== "OVERSEAS" || overseasCount < state.ruleset.maximumOverseasSquadSize)
+        holder.remainingPurseLakhs - strategy.purseReserveLakhs >= price
       );
       const rtmCommand: AuctionCommand = {
         type: canExercise ? "EXERCISE_RTM" : "DECLINE_RTM",
