@@ -183,7 +183,7 @@ function reservedPurse(state: PreAuctionState, franchiseId: string): number {
 }
 
 function availablePurse(state: PreAuctionState, franchiseId: string): number {
-  const franchise = state.franchises[franchiseId];
+  const franchise = Object.hasOwn(state.franchises, franchiseId) ? state.franchises[franchiseId] : undefined;
   if (!franchise) throw new Error("Unknown franchise");
   return franchise.purseLakhs - acceptedPurse(state, franchiseId) - reservedPurse(state, franchiseId);
 }
@@ -437,7 +437,7 @@ export function resolvePlayerMarket(
   playerId: string,
 ): { readonly state: PreAuctionState; readonly decision: PlayerMarketDecision } {
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
-  const player = state.players[playerId];
+  const player = Object.hasOwn(state.players, playerId) ? state.players[playerId] : undefined;
   if (!player) throw new Error("Unknown player");
   const candidates = Object.values(state.offers)
     .filter((offer) => offer.playerId === playerId && offer.status === "PENDING" && offer.expiresAtRound >= state.round)
@@ -582,7 +582,7 @@ export function acceptPlayerCounter(state: PreAuctionState, offerId: string): Pr
 
 export function withdrawOffer(state: PreAuctionState, offerId: string): PreAuctionState {
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
-  const offer = state.offers[offerId];
+  const offer = Object.hasOwn(state.offers, offerId) ? state.offers[offerId] : undefined;
   if (!offer || !activeOffer(offer)) throw new Error("Offer is not active");
   const updated = { ...offer, status: "WITHDRAWN" as const };
   const next = { ...state, offers: { ...state.offers, [offerId]: updated } };
