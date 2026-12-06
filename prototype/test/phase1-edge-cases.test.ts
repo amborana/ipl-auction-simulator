@@ -6,6 +6,7 @@ import {
   replayAuction,
   type AuctionCommand,
   type AuctionPlayer,
+  type AuctionPrice,
   type AuctionRuleset,
   type AuctionState,
   type CreateAuctionInput,
@@ -872,9 +873,10 @@ describe("agent auction RTM decisions", () => {
 
 describe("season-configured retentions and purse reconciliation", () => {
   const retainedPlayer = players.find((player) => player.id === "retained")!;
-  const retentionPlan = (overrides: Partial<CreateAuctionInput> & { ruleset?: Partial<AuctionRuleset> } = {}) => makeInput({
-    ruleset: { ...ruleset, maximumRetentionsPerFranchise: 1, ...overrides.ruleset },
-    franchises: [
+  const retentionPlan = (overrides: Omit<Partial<CreateAuctionInput>, "ruleset"> & { ruleset?: Partial<AuctionRuleset> } = {}) => makeInput({
+    ...overrides,
+    ruleset: { maximumRetentionsPerFranchise: 1, ...overrides.ruleset },
+    franchises: overrides.franchises ?? [
       {
         ...franchises[0]!,
         remainingPurseLakhs: 700,
@@ -885,7 +887,6 @@ describe("season-configured retentions and purse reconciliation", () => {
       },
       franchises[1]!,
     ],
-    ...overrides,
   });
 
   it("records retention spend and reconciles retained players, other commitments and remaining purse", () => {
