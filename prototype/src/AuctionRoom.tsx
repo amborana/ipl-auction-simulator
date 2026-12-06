@@ -26,6 +26,7 @@ interface AuctionRoomProps {
 }
 
 const demoPlayers: readonly AuctionPlayer[] = [
+  { id: "sandbox-retained-01", displayName: "Fictional Retained Player 01", role: "BATTER", nationality: "INDIAN", registrationStatus: "RETAINED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "sandbox-batter-01", displayName: "Fictional Batter 01", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
   { id: "sandbox-batter-02", displayName: "Fictional Batter 02", role: "BATTER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
   { id: "sandbox-bowler-01", displayName: "Fictional Bowler 01", role: "BOWLER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
@@ -67,9 +68,9 @@ function buildStrategies(franchises: readonly AuctionRoomFranchise[]): Franchise
   }));
 }
 
-function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string): AuctionState {
+function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): AuctionState {
   if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
-  const pursePerFranchiseLakhs = Math.max(...franchises.map((item) => item.purseLakhs));
+  const pursePerFranchiseLakhs = Math.max(1, ...franchises.map((item) => item.purseLakhs));
   return createAuctionState({
     auctionId: "phase-one-sandbox-" + season,
     seed: season * 100 + 36,
@@ -81,12 +82,18 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
       evidence: { status: "SIMULATION", effectiveSeason: season, note: "Fictional sandbox rules for internal UI testing; not an official IPL auction ruleset." },
       allowSimulationAssumptions: true,
       matchingRightsEnabled: true,
+      maximumRetentionsPerFranchise: 1,
     },
     players: demoPlayers,
     franchises: franchises.map((item) => ({
       id: item.id, displayName: item.displayName,
-      remainingPurseLakhs: Math.min(item.purseLakhs, Math.max(1, pursePerFranchiseLakhs)),
-      initialSquadPlayerIds: [],
+      remainingPurseLakhs: Math.min(item.purseLakhs, pursePerFranchiseLakhs) - (item.id === userFranchiseId && retention.enabled ? retention.priceLakhs : 0),
+      initialSquadPlayerIds: item.id === userFranchiseId && retention.enabled ? ["sandbox-retained-01"] : [],
+      retainedPlayerIds: item.id === userFranchiseId && retention.enabled ? ["sandbox-retained-01"] : [],
+      retentionPricesByPlayerId: item.id === userFranchiseId && retention.enabled
+        ? { "sandbox-retained-01": { amountLakhs: retention.priceLakhs, basis: "SIMULATED" } }
+        : {},
+      preAuctionCommitmentsLakhs: pursePerFranchiseLakhs - Math.min(item.purseLakhs, pursePerFranchiseLakhs),
       matchingRightsPlayerIds: item.id === userFranchiseId ? ["sandbox-batter-01"] : [],
     })),
   });
@@ -95,7 +102,10 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
 const money = (amount: number) => amount >= 100 ? "₹" + (amount / 100).toFixed(2) + " Cr" : "₹" + amount + " L";
 
 export default function AuctionRoom({ season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
-  const [auction, setAuction] = useState(() => createInitialState(season, franchises, userFranchiseId));
+  const [auction, setAuction] = useState(() => createInitialState(season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
+  const [auctionStarted, setAuctionStarted] = useState(false);
+  const [retentionEnabled, setRetentionEnabled] = useState(false);
+  const [retentionPriceLakhs, setRetentionPriceLakhs] = useState(200);
   const [selectedPlayerId, setSelectedPlayerId] = useState(demoPlayers[0]!.id);
   const [notice, setNotice] = useState("Nominate a player to open the first lot.");
   const [decisions, setDecisions] = useState<string[]>([]);
@@ -103,12 +113,20 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   const [error, setError] = useState("");
 
   const userFranchise = auction.franchises[userFranchiseId];
+  const userFranchiseInput = franchises.find((item) => item.id === userFranchiseId);
   const availablePlayers = demoPlayers.filter((player) =>
     !auction.lotResults.some((result) => result.playerId === player.id) &&
-    !auction.soldTo[player.id] && !excludedPlayerIds.includes(player.id));
+    !auction.soldTo[player.id] && !excludedPlayerIds.includes(player.id) &&
+    !Object.values(auction.franchises).some((franchise) => franchise.squadPlayerIds.includes(player.id)));
   const requiredBid = getRequiredBidAmount(auction);
   const userIsHighest = auction.currentLot?.currentBidderId === userFranchiseId;
   const auctionFinished = auction.phase === "COMPLETED";
+
+  function startAuction() {
+    if (retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))) return;
+    setAuction(createInitialState(season, franchises, userFranchiseId, { enabled: retentionEnabled, priceLakhs: retentionPriceLakhs }));
+    setAuctionStarted(true);
+  }
 
   function dispatch(command: AuctionCommand): boolean {
     const result = applyAuctionCommand(auction, { ...command, expectedVersion: auction.version } as AuctionCommand);
@@ -194,6 +212,20 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         <h1>Live Auction Room</h1>
         <p className="lede">A deterministic sandbox with fictional players and nine independent rival strategies. This is not the official IPL auction register or a claim about real franchise behaviour.</p>
       </section>
+      {!auctionStarted ? <section className="panel pre-auction-planner">
+        <p className="eyebrow">PRE-AUCTION MANAGEMENT</p>
+        <h2>Retention and purse plan</h2>
+        <p>Configure one fictional retention before the auction. Retention price and other pre-auction commitments are reconciled against the franchise purse.</p>
+        <label className="check-row">
+          <input aria-label="Retain fictional player" type="checkbox" checked={retentionEnabled} onChange={(event) => setRetentionEnabled(event.target.checked)} />
+          Retain Fictional Retained Player 01
+        </label>
+        {retentionEnabled && <label>Retention price (₹ lakh)
+          <input aria-label="Retention price in lakh" type="number" min="1" max={userFranchiseInput?.purseLakhs ?? 0} value={retentionPriceLakhs} onChange={(event) => setRetentionPriceLakhs(Number(event.target.value))} />
+        </label>}
+        <p>Estimated remaining purse after retention: <strong>{money((userFranchiseInput?.purseLakhs ?? 0) - (retentionEnabled ? retentionPriceLakhs : 0))}</strong></p>
+        <button className="primary" onClick={startAuction} disabled={retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))}>Start auction</button>
+      </section> : <>
       <section className="summary-grid" aria-label="Franchise purse dashboard">
         {franchises.map((item) => {
           const state = auction.franchises[item.id]!;
@@ -201,6 +233,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <small>{item.displayName}</small>
             <strong>{money(state.remainingPurseLakhs)}</strong>
             <span>{state.squadPlayerIds.length} players</span>
+            {state.retainedPlayerIds.length > 0 && <span>Retained: {state.retainedPlayerIds.map((id) => auction.players[id]!.displayName).join(", ")} · Spend {money(state.retentionSpendLakhs)}</span>}
             {item.id === userFranchiseId && <b className="tag">YOUR FRANCHISE</b>}
           </div>;
         })}
@@ -244,6 +277,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         {decisions.length > 0 && <ul>{decisions.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         {auction.lotResults.length > 0 && <><h3>Settled lots</h3>{auction.lotResults.map((result) => <p key={result.playerId}>{auction.players[result.playerId]!.displayName}: {result.status}{result.winnerFranchiseId ? " · " + auction.franchises[result.winnerFranchiseId]!.displayName + " · " + money(result.soldPriceLakhs ?? 0) : ""}</p>)}</>}
       </section>
+      </>}
     </main>
   );
 }
