@@ -16,6 +16,7 @@ The kernel is the authority for auction lifecycle and purchase legality. Agents 
 - Official and simulated reserve prices remain distinguishable; official prices require a source URL.
 - Integer-lakh purse accounting, squad maximum and overseas squad maximum.
 - Nomination, bid, lot close (sold/unsold) and auction completion transitions.
+- Duplicate lot re-entry is rejected until accelerated/second-chance auction rules are explicitly implemented.
 - Central bid-increment, purse, squad and overseas checks.
 - Atomic sold-player assignment and purse debit.
 - Ordered event log and accepted-command replay.

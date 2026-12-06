@@ -123,6 +123,7 @@ export type AuctionRejectionCode =
   | "PLAYER_NOT_REGISTERED"
   | "UNKNOWN_NATIONALITY"
   | "PLAYER_ALREADY_SOLD"
+  | "PLAYER_ALREADY_NOMINATED"
   | "PLAYER_ALREADY_OWNED"
   | "NO_ELIGIBLE_BUYER"
   | "UNKNOWN_FRANCHISE"
@@ -304,6 +305,9 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         return reject(state, "UNKNOWN_NATIONALITY", "player nationality must be known before overseas eligibility can be enforced");
       }
       if (state.soldTo[player.id]) return reject(state, "PLAYER_ALREADY_SOLD", "player has already been sold in this auction");
+      if (state.lotResults.some((result) => result.playerId === player.id)) {
+        return reject(state, "PLAYER_ALREADY_NOMINATED", "player has already had a lot in this auction; accelerated re-entry is not enabled");
+      }
       if (Object.values(state.franchises).some((franchise) => franchise.squadPlayerIds.includes(player.id))) {
         return reject(state, "PLAYER_ALREADY_OWNED", "player is already present in a franchise squad");
       }

@@ -151,6 +151,7 @@ describe("headless auction kernel", () => {
     if (!result.accepted) return;
     state = result.state;
     expect(state.lotResults[0]).toMatchObject({ status: "UNSOLD", soldPriceLakhs: null });
+    expect(apply(state, { type: "NOMINATE", playerId: "p-indian" })).toMatchObject({ accepted: false, code: "PLAYER_ALREADY_NOMINATED" });
     expect(apply(state, { type: "COMPLETE_AUCTION" })).toMatchObject({ accepted: false, code: "MINIMUM_SQUAD_NOT_MET" });
   });
 
