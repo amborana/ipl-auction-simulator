@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyAuctionCommand,
   createAuctionState,
+  getRequiredBidAmount,
   replayAuction,
   type AuctionCommand,
   type AuctionPlayer,
@@ -503,5 +504,96 @@ describe("multi-agent auction input and loop branches", () => {
     expect(result.completed).toBe(true);
     expect(result.state.phase).toBe("COMPLETED");
     expect(result.state.lotResults).toHaveLength(1);
+  });
+});
+
+
+describe("auctioneer controls, accelerated lots and progressive increments", () => {
+  const progressiveBands = [
+    { upToLakhs: 200, incrementLakhs: 25 },
+    { upToLakhs: null, incrementLakhs: 50 },
+  ] as const;
+
+  it.each([
+    ["empty bands", []],
+    ["zero increment", [{ upToLakhs: null, incrementLakhs: 0 }]],
+    ["non-positive upper bound", [{ upToLakhs: 0, incrementLakhs: 25 }, { upToLakhs: null, incrementLakhs: 50 }]],
+    ["non-increasing upper bounds", [{ upToLakhs: 200, incrementLakhs: 25 }, { upToLakhs: 150, incrementLakhs: 50 }, { upToLakhs: null, incrementLakhs: 75 }]],
+    ["unbounded band before the end", [{ upToLakhs: null, incrementLakhs: 25 }, { upToLakhs: null, incrementLakhs: 50 }]],
+    ["bounded final band", [{ upToLakhs: 200, incrementLakhs: 25 }]],
+  ] as Array<[string, unknown]>)("rejects %s", (_name, bands) => {
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, bidIncrementBands: bands as AuctionRuleset["bidIncrementBands"] },
+    }))).toThrow(/bid increment band/);
+  });
+
+  it("validates optional auction control flags and exposes no next bid without an open lot", () => {
+    expect(() => createAuctionState(makeInput({ ruleset: { ...ruleset, allowAcceleratedLots: "yes" as unknown as boolean } })))
+      .toThrow(/allowAcceleratedLots/);
+    expect(() => createAuctionState(makeInput({ ruleset: { ...ruleset, allowLotWithdrawals: "yes" as unknown as boolean } })))
+      .toThrow(/allowLotWithdrawals/);
+    expect(getRequiredBidAmount(makeState())).toBeNull();
+  });
+
+  it("uses progressive bid increments at each configured threshold", () => {
+    let state = open(makeState({ ruleset: { ...ruleset, bidIncrementBands: progressiveBands } }));
+    expect(getRequiredBidAmount(state)).toBe(100);
+    for (const [franchiseId, amount, expectedNext] of [
+      ["alpha", 100, 125],
+      ["beta", 125, 150],
+      ["alpha", 150, 175],
+      ["beta", 175, 200],
+      ["alpha", 200, 250],
+      ["beta", 250, 300],
+    ] as const) {
+      const result = apply(state, { type: "BID", franchiseId, amountLakhs: amount });
+      expect(result.accepted).toBe(true);
+      if (!result.accepted) return;
+      state = result.state;
+      expect(getRequiredBidAmount(state)).toBe(expectedNext);
+    }
+  });
+
+  it("withdraws a lot without charging a franchise and permits only configured accelerated re-entry", () => {
+    const disabled = open();
+    expect(apply(disabled, { type: "WITHDRAW_LOT" }))
+      .toMatchObject({ accepted: false, code: "LOT_WITHDRAWAL_DISABLED" });
+    expect(apply(makeState(), { type: "WITHDRAW_LOT" }))
+      .toMatchObject({ accepted: false, code: "INVALID_PHASE" });
+
+    let state = open(makeState({ ruleset: {
+      ...ruleset, allowAcceleratedLots: true, allowLotWithdrawals: true,
+    } }));
+    const withdrawn = apply(state, { type: "WITHDRAW_LOT" });
+    expect(withdrawn).toMatchObject({ accepted: true, state: { phase: "READY", lotResults: [{ status: "WITHDRAWN", attemptNumber: 1 }] } });
+    if (!withdrawn.accepted) return;
+    state = withdrawn.state;
+    expect(state.franchises.alpha!.remainingPurseLakhs).toBe(1000);
+    expect(apply(state, { type: "NOMINATE", playerId: "indian" }))
+      .toMatchObject({ accepted: false, code: "PLAYER_ALREADY_NOMINATED" });
+    const accelerated = applyAuctionCommand(state, {
+      type: "NOMINATE", playerId: "indian", accelerated: true, expectedVersion: state.version,
+    });
+    expect(accelerated).toMatchObject({ accepted: true, state: { currentLot: { attemptNumber: 2 } } });
+  });
+
+  it("allows accelerated re-entry only after unsold lots when explicitly enabled", () => {
+    let state = open(makeState({ ruleset: { ...ruleset, allowAcceleratedLots: true } }));
+    const unsold = apply(state, { type: "CLOSE_LOT" });
+    expect(unsold.accepted).toBe(true);
+    if (!unsold.accepted) return;
+    state = unsold.state;
+    const accelerated = applyAuctionCommand(state, {
+      type: "NOMINATE", playerId: "indian", accelerated: true, expectedVersion: state.version,
+    });
+    expect(accelerated).toMatchObject({ accepted: true, state: { currentLot: { attemptNumber: 2 } } });
+    const notEnabled = open();
+    const firstUnsold = apply(notEnabled, { type: "CLOSE_LOT" });
+    expect(firstUnsold.accepted).toBe(true);
+    if (firstUnsold.accepted) {
+      expect(applyAuctionCommand(firstUnsold.state, {
+        type: "NOMINATE", playerId: "indian", accelerated: true, expectedVersion: firstUnsold.state.version,
+      })).toMatchObject({ accepted: false, code: "PLAYER_ALREADY_NOMINATED" });
+    }
   });
 });
