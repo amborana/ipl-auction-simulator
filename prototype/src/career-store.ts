@@ -33,7 +33,11 @@ export class IndexedDbCareerStore<TState> implements CareerStore<TState> {
   async list(): Promise<readonly Pick<CareerSave<TState>, "id" | "updatedAt">[]> {
     const db = await this.open();
     const records = await this.transaction<CareerSave<TState>[]>(db, "readonly", (store) => store.getAll());
-    return records.map(({ id, updatedAt }) => ({ id, updatedAt })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return records
+      .filter((record): record is CareerSave<TState> =>
+        typeof record?.id === "string" && typeof record.updatedAt === "string")
+      .map(({ id, updatedAt }) => ({ id, updatedAt }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
   async delete(id: string): Promise<void> {
