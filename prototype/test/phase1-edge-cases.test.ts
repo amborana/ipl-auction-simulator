@@ -9,6 +9,14 @@ import {
   type AuctionState,
   type CreateAuctionInput,
 } from "../src/engine/auction/kernel";
+import {
+  decideFranchiseBid,
+  estimateRivalDemand,
+  validateFranchiseBidderStrategy,
+  type FranchiseBidderStrategy,
+} from "../src/agents/franchise-bidder";
+import { runAgentAuction } from "../src/agents/simulate-auction";
+import type { PlayerValuationEstimate } from "../src/valuation";
 
 const ruleset: AuctionRuleset = {
   id: "edge-simulation-v1", season: 2027, format: "MINI",
@@ -304,5 +312,187 @@ describe("auction command rejection and completion paths", () => {
       { type: "NOMINATE", playerId: "indian", expectedVersion: 0 },
       { type: "BID", franchiseId: "alpha", amountLakhs: 125, expectedVersion: 1 },
     ])).toThrow(/replay rejected command BID: BID_INCREMENT/);
+  });
+});
+
+
+const valuation: PlayerValuationEstimate = {
+  playerId: "indian", evaluationSeason: 2027, role: "BATTER",
+  modelVersion: "role-weighted-performance-v1", calibrationVersion: "edge-test-v1",
+  performanceIndexBps: 6000, confidenceBps: 9000, simulatedValueLakhs: 250,
+  seasonsUsed: [2026], weightedMatches: 10, features: [], explanation: ["Test estimate."],
+};
+const baseStrategy: FranchiseBidderStrategy = {
+  version: "edge-agent-v1", franchiseId: "alpha",
+  targetRoleCounts: { BATTER: 2 }, riskToleranceBps: 5000, aggressionBps: 5000,
+  maximumNeedPremiumBps: 2000, maximumRiskPremiumBps: 1000,
+  maximumAggressionPremiumBps: 1000, purseReserveLakhs: 100,
+};
+const strategiesFor = (ids = ["alpha", "beta"]): FranchiseBidderStrategy[] => ids.map((franchiseId) => ({
+  ...baseStrategy, franchiseId,
+}));
+const estimatesFor = (playerId = "indian"): Record<string, PlayerValuationEstimate> => ({
+  [playerId]: { ...valuation, playerId },
+});
+
+describe("franchise bidder validation and decision branches", () => {
+  it("rejects empty identity, malformed basis points, invalid reserves and invalid role targets", () => {
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, version: " " })).toThrow(/version and franchiseId/);
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, franchiseId: " " })).toThrow(/version and franchiseId/);
+    for (const field of ["riskToleranceBps", "aggressionBps", "maximumNeedPremiumBps", "maximumRiskPremiumBps", "maximumAggressionPremiumBps"] as const) {
+      expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, [field]: -1 })).toThrow(/between 0 and 10000/);
+      expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, [field]: 10001 })).toThrow(/between 0 and 10000/);
+    }
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, purseReserveLakhs: -1 })).toThrow(/non-negative safe integer/);
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, targetRoleCounts: { BATTER: -1 } })).toThrow(/target role counts/);
+    expect(() => validateFranchiseBidderStrategy({ ...baseStrategy, targetRoleCounts: { COACH: 1 } as unknown as FranchiseBidderStrategy["targetRoleCounts"] })).toThrow(/unsupported role/);
+  });
+
+  it("returns no public rival demand for unknown players and filters excluded or ineligible franchises", () => {
+    const state = open();
+    expect(estimateRivalDemand(state, "missing")).toEqual([]);
+    expect(estimateRivalDemand(state, "indian", "alpha").map((item) => item.franchiseId)).toEqual(["beta"]);
+    const noPurse = makeState({ franchises: [
+      { ...franchises[0]!, remainingPurseLakhs: 0 }, franchises[1]!,
+    ] });
+    expect(estimateRivalDemand(noPurse, "indian", "beta")).toEqual([]);
+    const full = makeState({
+      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["indian"] },
+        franchises[1]!,
+      ],
+    });
+    expect(estimateRivalDemand(full, "overseas", "beta")).toEqual([]);
+    const overseasFull = makeState({
+      ruleset: { ...ruleset, maximumOverseasSquadSize: 1 },
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["overseas"] },
+        franchises[1]!,
+      ],
+    });
+    const demand = estimateRivalDemand(overseasFull, "overseas", "beta");
+    expect(demand.map((item) => item.franchiseId)).toEqual(["alpha"]);
+  });
+
+  it("passes safely for every missing, mismatched or unsupported decision input", () => {
+    const ready = makeState();
+    expect(decideFranchiseBid(ready, baseStrategy, valuation)).toMatchObject({ action: "PASS", reason: "AUCTION_NOT_OPEN" });
+    const state = open();
+    expect(decideFranchiseBid(state, { ...baseStrategy, franchiseId: "missing" }, valuation))
+      .toMatchObject({ action: "PASS", reason: "UNKNOWN_FRANCHISE" });
+    expect(decideFranchiseBid(state, baseStrategy, undefined)).toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    expect(decideFranchiseBid(state, baseStrategy, { ...valuation, playerId: "other" }))
+      .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    for (const confidenceBps of [-1, 10001, 1.5]) {
+      expect(decideFranchiseBid(state, baseStrategy, { ...valuation, confidenceBps }))
+        .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    }
+    expect(decideFranchiseBid(state, baseStrategy, { ...valuation, simulatedValueLakhs: null }))
+      .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    expect(decideFranchiseBid(state, baseStrategy, { ...valuation, confidenceBps: 0 }))
+      .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    for (const simulatedValueLakhs of [0, -1, 1.5]) {
+      expect(decideFranchiseBid(state, baseStrategy, { ...valuation, simulatedValueLakhs }))
+        .toMatchObject({ action: "PASS", reason: "NO_ESTIMATE" });
+    }
+    const highBid = apply(state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    expect(highBid.accepted).toBe(true);
+    if (highBid.accepted) {
+      expect(decideFranchiseBid(highBid.state, baseStrategy, valuation))
+        .toMatchObject({ action: "PASS", reason: "ALREADY_HIGHEST_BIDDER" });
+    }
+  });
+
+  it("handles missing role targets, fulfilled role targets, budget reserves and value ceilings", () => {
+    const state = open();
+    expect(decideFranchiseBid(state, { ...baseStrategy, targetRoleCounts: {} }, valuation).action).toBe("BID");
+    const withExistingBatter = makeState({
+      players: [...players, { id: "held-batter", displayName: "Held Batter", role: "BATTER", nationality: "INDIAN", registrationStatus: "RETAINED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } }],
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["held-batter"] },
+        franchises[1]!,
+      ],
+    });
+    const openWithNeedMet = open(withExistingBatter);
+    const fulfilled = decideFranchiseBid(openWithNeedMet, { ...baseStrategy, targetRoleCounts: { BATTER: 1 } }, valuation);
+    expect(fulfilled.action).toBe("BID");
+    expect(fulfilled.rationale.some((line) => line.includes("Role target is already met"))).toBe(true);
+    const reserveState = {
+      ...state,
+      franchises: { ...state.franchises, alpha: { ...state.franchises.alpha!, remainingPurseLakhs: 100 } },
+    };
+    expect(decideFranchiseBid(reserveState, baseStrategy, valuation)).toMatchObject({ action: "PASS", reason: "PURSE_RESERVE" });
+    expect(decideFranchiseBid(state, baseStrategy, { ...valuation, simulatedValueLakhs: 20 }))
+      .toMatchObject({ action: "PASS", reason: "VALUE_CEILING" });
+  });
+
+  it("fails closed when a valid proposal is rejected by the authoritative kernel", () => {
+    const held = { id: "held-batter", displayName: "Held Batter", role: "BATTER" as const, nationality: "INDIAN" as const, registrationStatus: "RETAINED" as const, basePrice: { amountLakhs: 50, basis: "SIMULATED" as const } };
+    const state = open(makeState({
+      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      players: [...players, held],
+      franchises: [
+        { ...franchises[0]!, initialSquadPlayerIds: ["held-batter"] },
+        franchises[1]!,
+      ],
+    }));
+    const decision = decideFranchiseBid(state, baseStrategy, valuation);
+    expect(decision).toMatchObject({ action: "PASS", reason: "KERNEL_REJECTED" });
+    expect(decision.rationale.some((line) => line.includes("SQUAD_LIMIT"))).toBe(true);
+  });
+});
+
+describe("multi-agent auction input and loop branches", () => {
+  it("rejects invalid start phase, turn limits, strategy references and nomination orders", () => {
+    const state = makeState();
+    expect(() => runAgentAuction({ initialState: open(state), nominationOrder: [], strategies: strategiesFor(), estimatesByPlayerId: {} }))
+      .toThrow(/READY/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: [], strategies: strategiesFor(), estimatesByPlayerId: {}, maximumTurnsPerLot: 0 }))
+      .toThrow(/maximumTurnsPerLot/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: [], strategies: strategiesFor().slice(1), estimatesByPlayerId: {} }))
+      .toThrow(/exactly one strategy/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: [], strategies: strategiesFor(["missing", "beta"]), estimatesByPlayerId: {} }))
+      .toThrow(/unknown franchise/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: [], strategies: strategiesFor(["alpha", "alpha"]), estimatesByPlayerId: {} }))
+      .toThrow(/duplicate strategy/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: ["indian", "indian"], strategies: strategiesFor(), estimatesByPlayerId: {} }))
+      .toThrow(/duplicate players/);
+    expect(() => runAgentAuction({ initialState: state, nominationOrder: ["missing"], strategies: strategiesFor(), estimatesByPlayerId: {} }))
+      .toThrow(/unknown player/);
+  });
+
+  it("records skipped nominations, passes without estimates and an incomplete minimum-squad result", () => {
+    const skipped = runAgentAuction({
+      initialState: makeState(), nominationOrder: ["unregistered"],
+      strategies: strategiesFor(), estimatesByPlayerId: {},
+    });
+    expect(skipped.completed).toBe(true);
+    expect(skipped.decisions[0]).toMatchObject({ action: "NOMINATION_SKIPPED", accepted: false });
+    const noEstimate = runAgentAuction({
+      initialState: makeState(), nominationOrder: ["indian"],
+      strategies: strategiesFor(), estimatesByPlayerId: {},
+    });
+    expect(noEstimate.state.lotResults[0]).toMatchObject({ status: "UNSOLD" });
+    const short = runAgentAuction({
+      initialState: makeState({ ruleset: { ...ruleset, minimumSquadSize: 1 } }),
+      nominationOrder: [], strategies: strategiesFor(), estimatesByPlayerId: {},
+    });
+    expect(short.completed).toBe(false);
+    expect(short.completionError).toContain("MINIMUM_SQUAD_NOT_MET");
+  });
+
+  it("enforces maximum turns per lot and runs a seeded bidding loop to completion", () => {
+    expect(() => runAgentAuction({
+      initialState: makeState(), nominationOrder: ["indian"],
+      strategies: strategiesFor(), estimatesByPlayerId: estimatesFor(), maximumTurnsPerLot: 1,
+    })).toThrow(/maximumTurnsPerLot exceeded/);
+    const result = runAgentAuction({
+      initialState: makeState(), nominationOrder: ["indian"],
+      strategies: strategiesFor(), estimatesByPlayerId: estimatesFor(),
+    });
+    expect(result.completed).toBe(true);
+    expect(result.state.phase).toBe("COMPLETED");
+    expect(result.state.lotResults).toHaveLength(1);
   });
 });
