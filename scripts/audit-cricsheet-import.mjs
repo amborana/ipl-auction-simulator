@@ -73,7 +73,8 @@ const report = {
   warningCount: warnings.length,
   errors,
   warnings,
-  scorecardValidation: "NOT_PERFORMED — aggregate spot-checks against official IPL scorecards are a separate manual validation gate.",
+  scorecardValidation: process.env.CRICSHEET_SCORECARD_VALIDATION ??
+    "NOT_PERFORMED — run the official scorecard validator before treating aggregates as verified.",
 };
 const output = JSON.stringify(report, null, 2) + "\n";
 console.log(output);
