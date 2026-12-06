@@ -176,6 +176,23 @@ describe("headless auction kernel", () => {
     expect(replayAuction(input, state.commandLog)).toEqual(state);
   });
 
+  it("treats prototype-shaped player and franchise IDs as ordinary own keys", () => {
+    const unusual: CreateAuctionInput = {
+      ...input,
+      players: [{ ...input.players[0]!, id: "__proto__" }, ...input.players.slice(1)],
+      franchises: [
+        { id: "__proto__", displayName: "Prototype Key", remainingPurseLakhs: 1_000, initialSquadPlayerIds: [] },
+        { id: "constructor", displayName: "Constructor Key", remainingPurseLakhs: 1_000, initialSquadPlayerIds: [] },
+      ],
+    };
+    const state = createAuctionState(unusual);
+    expect(Object.hasOwn(state.players, "__proto__")).toBe(true);
+    expect(state.players["__proto__"]?.displayName).toBe("Indian Player");
+    expect(Object.hasOwn(state.franchises, "__proto__")).toBe(true);
+    expect(state.franchises["__proto__"]?.displayName).toBe("Prototype Key");
+    expect(state.franchises.constructor?.displayName).toBe("Constructor Key");
+  });
+
   it("rejects malformed initial franchise squads and invalid rule bounds", () => {
     expect(() => createAuctionState({
       ...input,
