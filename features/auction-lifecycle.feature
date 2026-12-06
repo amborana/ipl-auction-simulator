@@ -89,3 +89,12 @@ Feature: Deterministic auction lifecycle
     Given an auction with one retained player and pre-auction commitments
     Then franchise alpha has 12700 lakh remaining after retentions
     And franchise alpha has retention spend of 200 lakh
+
+  @AC-AUC-010
+  Scenario: Replay the same auction command stream to reproduce the final state
+    Given a seeded auction with one registered player
+    When franchise alpha nominates the player
+    When franchise alpha bids 100 lakh
+    Then the bid is accepted
+    When the lot closes
+    Then replaying the auction reproduces the same state

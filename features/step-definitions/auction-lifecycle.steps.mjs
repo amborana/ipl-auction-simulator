@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
-import { applyAuctionCommand, createAuctionState, getRequiredBidAmount } from "../../prototype/src/engine/auction/kernel.ts";
+import { applyAuctionCommand, createAuctionState, getRequiredBidAmount, replayAuction } from "../../prototype/src/engine/auction/kernel.ts";
 
 const makeInput = (player) => ({
   auctionId: "bdd-auction",
@@ -154,4 +154,16 @@ Then("franchise {word} has {int} lakh remaining after retentions", function (fra
 });
 Then("franchise {word} has retention spend of {int} lakh", function (franchiseId, amount) {
   assert.equal(this.state.franchises[franchiseId].retentionSpendLakhs, amount);
+});
+
+Given("a seeded auction with one registered player", function () {
+  this.input = makeInput({
+    id: "player-1", displayName: "Test Batter", role: "BATTER", nationality: "INDIAN",
+    registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" },
+  });
+  this.state = createAuctionState(this.input);
+});
+Then("replaying the auction reproduces the same state", function () {
+  const replayed = replayAuction(this.input, this.state.events.map((event) => event.command));
+  assert.deepEqual(replayed, this.state);
 });
