@@ -13,6 +13,9 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(getFranchisesForSeason(2008)).toHaveLength(8);
     expect(getFranchisesForSeason(2011)).toHaveLength(10);
     expect(getFranchisesForSeason(2012)).toHaveLength(9);
+    expect(getFranchisesForSeason(2013)).toHaveLength(9);
+    expect(getFranchisesForSeason(2013).some((team) => team.id === "sunrisers-hyderabad")).toBe(true);
+    expect(getFranchisesForSeason(2013).some((team) => team.id === "deccan-chargers")).toBe(false);
     expect(getFranchisesForSeason(2016)).toHaveLength(8);
     expect(getFranchisesForSeason(2022)).toHaveLength(10);
   });
@@ -21,6 +24,8 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(getFranchisesForSeason(2008).find((team) => team.id === "delhi-daredevils")?.name).toBe("Delhi Daredevils");
     expect(getFranchisesForSeason(2019).find((team) => team.id === "delhi-capitals")?.name).toBe("Delhi Capitals");
     expect(getFranchisesForSeason(2021).find((team) => team.id === "punjab-kings")?.name).toBe("Punjab Kings");
+    expect(getFranchisesForSeason(2023).find((team) => team.id === "royal-challengers-bangalore")?.name).toBe("Royal Challengers Bangalore");
+    expect(getFranchisesForSeason(2024).find((team) => team.id === "royal-challengers-bangalore")?.name).toBe("Royal Challengers Bengaluru");
     expect(getFranchisesForSeason(2016).some((team) => team.id === "rising-pune-supergiant")).toBe(true);
     expect(getFranchisesForSeason(2016).some((team) => team.id === "chennai-super-kings")).toBe(false);
   });
