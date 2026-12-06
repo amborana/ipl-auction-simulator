@@ -83,6 +83,12 @@ describe("career save compatibility", () => {
     if (result.kind === "CURRENT") expect(result.save.state.initialPurseLakhs).toBe(13000);
   });
 
+  it("accepts a career whose franchise purse has been fully spent", () => {
+    const raw = save(4);
+    raw.state.market.franchises["chennai-super-kings"].purseLakhs = 0;
+    expect(classifyCareerSave(raw).kind).toBe("CURRENT");
+  });
+
   it("does not load future or unknown save versions", () => {
     expect(classifyCareerSave(save(5)).kind).toBe("UNSUPPORTED");
     expect(classifyCareerSave(save(2)).kind).toBe("UNSUPPORTED");
