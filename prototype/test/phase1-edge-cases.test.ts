@@ -28,6 +28,7 @@ const ruleset: AuctionRuleset = {
 const players: AuctionPlayer[] = [
   { id: "indian", displayName: "Indian", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "overseas", displayName: "Overseas", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
+  { id: "overseas-2", displayName: "Overseas Two", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "unknown", displayName: "Unknown", role: "UNCLASSIFIED", nationality: "UNKNOWN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "unregistered", displayName: "Unregistered", role: "ALL_ROUNDER", nationality: "INDIAN", registrationStatus: "UNREGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "retained", displayName: "Retained", role: "WICKET_KEEPER", nationality: "INDIAN", registrationStatus: "RETAINED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
@@ -36,7 +37,7 @@ const franchises = [
   { id: "alpha", displayName: "Alpha", remainingPurseLakhs: 1000, initialSquadPlayerIds: [] as string[] },
   { id: "beta", displayName: "Beta", remainingPurseLakhs: 1000, initialSquadPlayerIds: [] as string[] },
 ];
-function makeInput(overrides: Partial<CreateAuctionInput> & { ruleset?: Partial<AuctionRuleset> } = {}): CreateAuctionInput {
+function makeInput(overrides: Omit<Partial<CreateAuctionInput>, "ruleset"> & { ruleset?: Partial<AuctionRuleset> } = {}): CreateAuctionInput {
   return {
     auctionId: "edge-auction", seed: 7, ruleset: { ...ruleset, ...overrides.ruleset },
     players: overrides.players ?? players,
@@ -171,12 +172,8 @@ describe("auction kernel validation branch coverage", () => {
     }))).toThrow(/multiple initial squads/);
     expect(() => createAuctionState(makeInput({
       ruleset: { ...ruleset, maximumOverseasSquadSize: 1 },
-      franchises: [{ ...franchises[0]!, initialSquadPlayerIds: ["overseas", "overseas"] }, franchises[1]!],
-    }))).toThrow(/duplicate players/);
-    expect(() => createAuctionState(makeInput({
-      ruleset: { ...ruleset, maximumOverseasSquadSize: 1 },
-      franchises: [{ ...franchises[0]!, initialSquadPlayerIds: ["overseas", "overseas"] }, franchises[1]!],
-    }))).toThrow(/duplicate players/);
+      franchises: [{ ...franchises[0]!, initialSquadPlayerIds: ["overseas", "overseas-2"] }, franchises[1]!],
+    }))).toThrow(/maximumOverseasSquadSize/);
     expect(() => createAuctionState(makeInput({ franchises: [franchises[0]!] }))).toThrow(/at least two franchises/);
   });
 });
