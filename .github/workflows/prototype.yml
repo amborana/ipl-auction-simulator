@@ -63,3 +63,13 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run test:selenium
+
+  windows-setup-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Windows setup, checks and production build without launching the dev server
+        run: cmd /c setup-windows.bat --no-launch
