@@ -15,16 +15,9 @@ import {
 import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket, getDefaultAuctionPurseCr } from "./ipl-seasons";
 import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
+import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 
-interface CareerSnapshot {
-  readonly market: PreAuctionState;
-  readonly userFranchiseId: string;
-  readonly selectedPlayerId: string;
-  readonly seasonYear: number;
-  readonly franchiseMode: "REAL" | "CUSTOM";
-  readonly replacedFranchiseId: string | null;
-  readonly initialPurseLakhs?: number;
-}
+type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
 const DEFAULT_RULES: PreAuctionRules = {
   maxSigningsPerFranchise: 3,
@@ -80,19 +73,29 @@ export default function App() {
       if (!mounted) return;
       if (records.length > 0) {
         const latest = await store.load(records[0]!.id);
-        if (mounted && latest && latest.schemaVersion >= 3) {
-          setCareerId(latest.id);
-          setMarket(latest.state.market);
-          setRules(latest.state.market.rules);
-          setUserFranchiseId(latest.state.userFranchiseId);
-          setSelectedPlayerId(latest.state.selectedPlayerId);
-          setSeasonYear(latest.state.seasonYear);
-          setFranchiseMode(latest.state.franchiseMode);
-          setReplacedFranchiseId(latest.state.replacedFranchiseId);
-          setInitialPurseCr((latest.state.initialPurseLakhs ?? latest.state.market.franchises[latest.state.userFranchiseId]?.purseLakhs ?? 12000) / 100);
-          setMessage("Your saved career has been restored.");
-        } else if (mounted && latest) {
-          setMessage("A previous demo career is saved. Start a new season-aware career to use historical franchises.");
+        if (mounted && latest) {
+          const result = classifyCareerSave(latest);
+          if (result.kind === "CURRENT" || result.kind === "MIGRATED") {
+            const state = result.save.state;
+            setCareerId(result.save.id);
+            setMarket(state.market);
+            setRules(state.market.rules);
+            setUserFranchiseId(state.userFranchiseId);
+            setSelectedPlayerId(state.selectedPlayerId);
+            setSeasonYear(state.seasonYear);
+            setFranchiseMode(state.franchiseMode);
+            setReplacedFranchiseId(state.replacedFranchiseId);
+            setInitialPurseCr(state.initialPurseLakhs! / 100);
+            setMessage(result.kind === "MIGRATED"
+              ? "Your saved career was upgraded to the current save format."
+              : "Your saved career has been restored.");
+          } else if (result.kind === "LEGACY_DEMO") {
+            setMessage("A previous fictional demo career is preserved but cannot be converted safely to a real IPL season. Start a new season-aware career; the old save has not been deleted.");
+          } else if (result.kind === "UNSUPPORTED") {
+            setMessage("This career was saved by a newer or unsupported version. It has been preserved without changes.");
+          } else {
+            setMessage("The saved career data is invalid or incomplete. It has been preserved; start a new career rather than overwriting it.");
+          }
         }
       }
     }).catch(() => {
