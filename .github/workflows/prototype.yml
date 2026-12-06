@@ -12,7 +12,7 @@ on:
       - ".github/workflows/prototype.yml"
 
 jobs:
-  prototype:
+  unit-integration-simulation:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -22,6 +22,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
       - run: npm install
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
+
+  selenium-browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:selenium
