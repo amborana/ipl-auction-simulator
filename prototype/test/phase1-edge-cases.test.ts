@@ -1041,3 +1041,49 @@ describe("season-configured retentions and purse reconciliation", () => {
     }))).toThrow(/retention price simulated prices require/);
   });
 });
+
+
+describe("versioned replay across the extended auction lifecycle", () => {
+  it("replays retention, RTM exercise, withdrawal and accelerated re-entry exactly", () => {
+    const input: CreateAuctionInput = {
+      auctionId: "full-lifecycle-replay", seed: 42,
+      ruleset: {
+        ...ruleset, matchingRightsEnabled: true, allowLotWithdrawals: true,
+        allowAcceleratedLots: true, maximumRetentionsPerFranchise: 1,
+      },
+      players,
+      franchises: [
+        {
+          ...franchises[0]!, remainingPurseLakhs: 700,
+          initialSquadPlayerIds: ["retained"], retainedPlayerIds: ["retained"],
+          retentionPricesByPlayerId: { retained: { amountLakhs: 100, basis: "SIMULATED" } },
+          preAuctionCommitmentsLakhs: 200,
+        },
+        { ...franchises[1]!, matchingRightsPlayerIds: ["indian"] },
+      ],
+    };
+    let state = createAuctionState(input);
+    const commands: AuctionCommand[] = [];
+    const applyAndRecord = (command: Omit<AuctionCommand, "expectedVersion">) => {
+      const versioned = { ...command, expectedVersion: state.version } as AuctionCommand;
+      const result = applyAuctionCommand(state, versioned);
+      expect(result.accepted).toBe(true);
+      if (!result.accepted) throw new Error("fixture command rejected: " + result.code);
+      commands.push(versioned);
+      state = result.state;
+    };
+    applyAndRecord({ type: "NOMINATE", playerId: "indian" });
+    applyAndRecord({ type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    applyAndRecord({ type: "CLOSE_LOT" });
+    applyAndRecord({ type: "EXERCISE_RTM", franchiseId: "beta" });
+    applyAndRecord({ type: "NOMINATE", playerId: "overseas" });
+    applyAndRecord({ type: "WITHDRAW_LOT" });
+    applyAndRecord({ type: "NOMINATE", playerId: "overseas", accelerated: true });
+    applyAndRecord({ type: "CLOSE_LOT" });
+    applyAndRecord({ type: "COMPLETE_AUCTION" });
+    expect(replayAuction(input, commands)).toEqual(state);
+    expect(state.soldTo.indian).toBe("beta");
+    expect(state.lotResults.map((result) => result.status)).toEqual(["SOLD", "WITHDRAWN", "UNSOLD"]);
+    expect(state.lotResults[2]?.attemptNumber).toBe(2);
+  });
+});
