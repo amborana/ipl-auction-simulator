@@ -197,18 +197,18 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
   if (!isSafeIntegerAtLeast(input.seed, 0)) throw new Error("seed must be a non-negative safe integer");
   validateRuleset(input.ruleset);
 
-  const players: Record<string, AuctionPlayer> = {};
+  const players: Record<string, AuctionPlayer> = Object.create(null) as Record<string, AuctionPlayer>;
   for (const player of input.players) {
     validatePlayer(player, input.ruleset.allowSimulationAssumptions);
-    if (players[player.id]) throw new Error("player ids must be unique");
+    if (Object.hasOwn(players, player.id)) throw new Error("player ids must be unique");
     players[player.id] = { ...player, basePrice: { ...player.basePrice } };
   }
   if (Object.keys(players).length === 0) throw new Error("auction player pool must not be empty");
 
-  const franchises: Record<string, AuctionFranchiseState> = {};
+  const franchises: Record<string, AuctionFranchiseState> = Object.create(null) as Record<string, AuctionFranchiseState>;
   const assignedPlayers = new Set<string>();
   for (const franchise of input.franchises) {
-    if (!franchise.id.trim() || !franchise.displayName.trim() || franchises[franchise.id]) {
+    if (!franchise.id.trim() || !franchise.displayName.trim() || Object.hasOwn(franchises, franchise.id)) {
       throw new Error("franchise ids must be unique and names must be non-empty");
     }
     if (!isSafeIntegerAtLeast(franchise.remainingPurseLakhs, 0) ||
@@ -250,7 +250,7 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
     phase: "READY",
     players,
     franchises,
-    soldTo: {},
+    soldTo: Object.create(null) as Record<string, string>,
     currentLot: null,
     lotResults: [],
     events: [],
