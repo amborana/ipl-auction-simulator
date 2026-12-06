@@ -31,6 +31,8 @@ export interface AuctionRuleset {
   readonly bidIncrementBands?: readonly { readonly upToLakhs: number | null; readonly incrementLakhs: number }[];
   readonly allowAcceleratedLots?: boolean;
   readonly allowLotWithdrawals?: boolean;
+  /** Enables the explicitly configured simulation matching-right workflow. */
+  readonly matchingRightsEnabled?: boolean;
   readonly evidence: RuleEvidence;
   /** Must be explicit when any rule or reserve price is simulated/provisional. */
   readonly allowSimulationAssumptions: boolean;
@@ -55,6 +57,8 @@ export interface AuctionFranchiseInput {
   /** Remaining purse after retentions/pre-auction commitments. */
   readonly remainingPurseLakhs: number;
   readonly initialSquadPlayerIds: readonly string[];
+  /** Former players for whom this franchise owns a configured matching right. */
+  readonly matchingRightsPlayerIds?: readonly string[];
 }
 
 export interface CreateAuctionInput {
@@ -70,6 +74,7 @@ export interface AuctionFranchiseState {
   readonly displayName: string;
   readonly remainingPurseLakhs: number;
   readonly squadPlayerIds: readonly string[];
+  readonly matchingRightsPlayerIds: readonly string[];
 }
 
 export interface OpenLot {
@@ -79,6 +84,7 @@ export interface OpenLot {
   readonly currentBidderId: string | null;
   readonly bidCount: number;
   readonly attemptNumber: number;
+  readonly pendingMatchingRightFranchiseId: string | null;
 }
 
 export interface AuctionLotResult {
@@ -89,13 +95,15 @@ export interface AuctionLotResult {
   readonly soldPriceLakhs: number | null;
 }
 
-export type AuctionPhase = "READY" | "LOT_OPEN" | "COMPLETED";
+export type AuctionPhase = "READY" | "LOT_OPEN" | "RTM_PENDING" | "COMPLETED";
 
 export type AuctionCommand =
   | { readonly type: "NOMINATE"; readonly playerId: string; readonly accelerated?: boolean; readonly expectedVersion: number }
   | { readonly type: "BID"; readonly franchiseId: string; readonly amountLakhs: number; readonly expectedVersion: number }
   | { readonly type: "CLOSE_LOT"; readonly expectedVersion: number }
   | { readonly type: "WITHDRAW_LOT"; readonly expectedVersion: number }
+  | { readonly type: "EXERCISE_RTM"; readonly franchiseId: string; readonly expectedVersion: number }
+  | { readonly type: "DECLINE_RTM"; readonly franchiseId: string; readonly expectedVersion: number }
   | { readonly type: "COMPLETE_AUCTION"; readonly expectedVersion: number };
 
 export interface AuctionEvent {
@@ -141,7 +149,8 @@ export type AuctionRejectionCode =
   | "SQUAD_LIMIT"
   | "OVERSEAS_LIMIT"
   | "MINIMUM_SQUAD_NOT_MET"
-  | "LOT_WITHDRAWAL_DISABLED";
+  | "LOT_WITHDRAWAL_DISABLED"
+  | "MATCHING_RIGHT_NOT_AVAILABLE";
 
 export type AuctionCommandResult =
   | { readonly accepted: true; readonly state: AuctionState; readonly event: AuctionEvent }
@@ -175,6 +184,7 @@ function validateRuleset(ruleset: AuctionRuleset): void {
   if (!isSafeIntegerAtLeast(ruleset.bidIncrementLakhs, 1)) throw new Error("bidIncrementLakhs must be positive");
   if (ruleset.allowAcceleratedLots !== undefined && typeof ruleset.allowAcceleratedLots !== "boolean") throw new Error("allowAcceleratedLots must be boolean when configured");
   if (ruleset.allowLotWithdrawals !== undefined && typeof ruleset.allowLotWithdrawals !== "boolean") throw new Error("allowLotWithdrawals must be boolean when configured");
+  if (ruleset.matchingRightsEnabled !== undefined && typeof ruleset.matchingRightsEnabled !== "boolean") throw new Error("matchingRightsEnabled must be boolean when configured");
   if (ruleset.bidIncrementBands !== undefined) {
     if (!Array.isArray(ruleset.bidIncrementBands) || ruleset.bidIncrementBands.length === 0) throw new Error("bidIncrementBands must be a non-empty ordered list");
     let previousUpperBound = 0;
@@ -231,6 +241,7 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
 
   const franchises: Record<string, AuctionFranchiseState> = Object.create(null) as Record<string, AuctionFranchiseState>;
   const assignedPlayers = new Set<string>();
+  const matchingRightOwners = new Map<string, string>();
   for (const franchise of input.franchises) {
     if (!franchise.id.trim() || !franchise.displayName.trim() || Object.hasOwn(franchises, franchise.id)) {
       throw new Error("franchise ids must be unique and names must be non-empty");
@@ -250,6 +261,7 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
       const player = players[playerId];
       if (!player) throw new Error("initial squad references an unknown player: " + playerId);
       if (assignedPlayers.has(playerId)) throw new Error("a player cannot belong to multiple initial squads");
+      if (matchingRightOwners.has(playerId)) throw new Error("a player cannot be retained and have a matching right");
       if (player.nationality === "UNKNOWN") throw new Error("initial squad player nationality must be known");
       if (player.nationality === "OVERSEAS") overseasCount += 1;
       assignedPlayers.add(playerId);
@@ -257,11 +269,23 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
     if (overseasCount > input.ruleset.maximumOverseasSquadSize) {
       throw new Error("initial squad exceeds maximumOverseasSquadSize");
     }
+    const matchingRights = franchise.matchingRightsPlayerIds ?? [];
+    if (matchingRights.length > 0 && input.ruleset.matchingRightsEnabled !== true) throw new Error("matching rights require matchingRightsEnabled=true");
+    if (new Set(matchingRights).size !== matchingRights.length) throw new Error("franchise matching rights contain duplicate players");
+    for (const playerId of matchingRights) {
+      const player = players[playerId];
+      if (!player) throw new Error("matching right references an unknown player: " + playerId);
+      if (player.registrationStatus !== "REGISTERED" || player.nationality === "UNKNOWN") throw new Error("matching right player must be registered with known nationality");
+      if (assignedPlayers.has(playerId)) throw new Error("a player cannot be retained and have a matching right");
+      if (matchingRightOwners.has(playerId)) throw new Error("a player can have only one matching-right owner");
+      matchingRightOwners.set(playerId, franchise.id);
+    }
     franchises[franchise.id] = {
       id: franchise.id,
       displayName: franchise.displayName,
       remainingPurseLakhs: franchise.remainingPurseLakhs,
       squadPlayerIds: [...franchise.initialSquadPlayerIds],
+      matchingRightsPlayerIds: [...matchingRights],
     };
   }
   if (Object.keys(franchises).length < 2) throw new Error("an auction requires at least two franchises");
@@ -331,6 +355,40 @@ export function getRequiredBidAmount(state: AuctionState): number | null {
   return currentBid + (band?.incrementLakhs ?? state.ruleset.bidIncrementLakhs);
 }
 
+function finalizeSoldLot(
+  state: AuctionState,
+  command: AuctionCommand,
+  winnerFranchiseId: string,
+  detail: string,
+): AuctionCommandResult {
+  const lot = state.currentLot!;
+  const player = state.players[lot.playerId]!;
+  const winner = state.franchises[winnerFranchiseId]!;
+  const updatedFranchises: Record<string, AuctionFranchiseState> = Object.create(null) as Record<string, AuctionFranchiseState>;
+  for (const franchise of Object.values(state.franchises)) {
+    updatedFranchises[franchise.id] = {
+      ...franchise,
+      matchingRightsPlayerIds: franchise.matchingRightsPlayerIds.filter((playerId) => playerId !== player.id),
+    };
+  }
+  const cleanWinner = updatedFranchises[winnerFranchiseId]!;
+  updatedFranchises[winnerFranchiseId] = {
+    ...cleanWinner,
+    remainingPurseLakhs: cleanWinner.remainingPurseLakhs - lot.currentBidLakhs!,
+    squadPlayerIds: [...cleanWinner.squadPlayerIds, player.id],
+  };
+  const result: AuctionLotResult = {
+    playerId: player.id, status: "SOLD", winnerFranchiseId, soldPriceLakhs: lot.currentBidLakhs,
+    attemptNumber: lot.attemptNumber,
+  };
+  return accept(state, command, {
+    phase: "READY", currentLot: null,
+    franchises: updatedFranchises,
+    soldTo: { ...state.soldTo, [player.id]: winnerFranchiseId },
+    lotResults: [...state.lotResults, result],
+  }, detail);
+}
+
 export function applyAuctionCommand(state: AuctionState, command: AuctionCommand): AuctionCommandResult {
   if (!isSafeIntegerAtLeast(command.expectedVersion, 0)) {
     return reject(state, "INVALID_COMMAND", "expectedVersion must be a non-negative safe integer");
@@ -374,6 +432,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         currentBidderId: null,
         bidCount: 0,
         attemptNumber: previousLots.length + 1,
+        pendingMatchingRightFranchiseId: null,
       };
       return accept(state, command, { phase: "LOT_OPEN", currentLot }, "Player nominated; bidding opened at reserve price");
     }
@@ -403,6 +462,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
           INSUFFICIENT_PURSE: "franchise purse is insufficient", SQUAD_LIMIT: "squad maximum reached",
           OVERSEAS_LIMIT: "overseas squad maximum reached", MINIMUM_SQUAD_NOT_MET: "minimum squad size not met",
           LOT_WITHDRAWAL_DISABLED: "lot withdrawal is disabled by this ruleset",
+          MATCHING_RIGHT_NOT_AVAILABLE: "matching right is not available",
         };
         return reject(state, constraint, messages[constraint]);
       }
@@ -429,21 +489,16 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
       const player = state.players[lot.playerId]!;
       const constraint = franchiseCanAcquire(state, winner, player, lot.currentBidLakhs);
       if (constraint) return reject(state, constraint, "winning franchise no longer satisfies purchase constraints");
-      const updatedWinner: AuctionFranchiseState = {
-        ...winner,
-        remainingPurseLakhs: winner.remainingPurseLakhs - lot.currentBidLakhs,
-        squadPlayerIds: [...winner.squadPlayerIds, player.id],
-      };
-      const result: AuctionLotResult = {
-        playerId: player.id, status: "SOLD", winnerFranchiseId: winner.id, soldPriceLakhs: lot.currentBidLakhs, attemptNumber: lot.attemptNumber,
-      };
-      return accept(state, command, {
-        phase: "READY",
-        currentLot: null,
-        franchises: { ...state.franchises, [winner.id]: updatedWinner },
-        soldTo: { ...state.soldTo, [player.id]: winner.id },
-        lotResults: [...state.lotResults, result],
-      }, "Lot sold; squad assignment and purse debit committed atomically");
+      const matchingRightHolder = Object.values(state.franchises).find((franchise) =>
+        franchise.id !== winner.id &&
+        franchise.matchingRightsPlayerIds.includes(player.id) &&
+        franchiseCanAcquire(state, franchise, player, lot.currentBidLakhs!) === null);
+      if (matchingRightHolder && state.ruleset.matchingRightsEnabled === true) {
+        const pendingLot: OpenLot = { ...lot, pendingMatchingRightFranchiseId: matchingRightHolder.id };
+        return accept(state, command, { phase: "RTM_PENDING", currentLot: pendingLot },
+          "Lot closed; matching right offered to " + matchingRightHolder.displayName);
+      }
+      return finalizeSoldLot(state, command, winner.id, "Lot sold; squad assignment and purse debit committed atomically");
     }
     case "WITHDRAW_LOT": {
       if (state.phase !== "LOT_OPEN" || !state.currentLot) return reject(state, "INVALID_PHASE", "there is no open lot to withdraw");
@@ -453,6 +508,22 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         soldPriceLakhs: null, attemptNumber: state.currentLot.attemptNumber,
       };
       return accept(state, command, { phase: "READY", currentLot: null, lotResults: [...state.lotResults, result] }, "Auctioneer withdrew the lot; no franchise was charged");
+    }
+    case "EXERCISE_RTM": {
+      if (state.phase !== "RTM_PENDING" || !state.currentLot || !state.currentLot.pendingMatchingRightFranchiseId) return reject(state, "INVALID_PHASE", "there is no pending matching-right decision");
+      if (command.franchiseId !== state.currentLot.pendingMatchingRightFranchiseId) return reject(state, "MATCHING_RIGHT_NOT_AVAILABLE", "this franchise does not hold the pending matching right");
+      const holder = state.franchises[command.franchiseId];
+      const player = state.players[state.currentLot.playerId]!;
+      if (!holder || !holder.matchingRightsPlayerIds.includes(player.id)) return reject(state, "MATCHING_RIGHT_NOT_AVAILABLE", "matching right is no longer available");
+      const constraint = franchiseCanAcquire(state, holder, player, state.currentLot.currentBidLakhs!);
+      if (constraint) return reject(state, constraint, "matching-right holder no longer satisfies purchase constraints");
+      return finalizeSoldLot(state, command, holder.id, "Matching right exercised; player assigned at the standing winning bid");
+    }
+    case "DECLINE_RTM": {
+      if (state.phase !== "RTM_PENDING" || !state.currentLot || !state.currentLot.pendingMatchingRightFranchiseId) return reject(state, "INVALID_PHASE", "there is no pending matching-right decision");
+      if (command.franchiseId !== state.currentLot.pendingMatchingRightFranchiseId) return reject(state, "MATCHING_RIGHT_NOT_AVAILABLE", "this franchise does not hold the pending matching right");
+      if (!state.currentLot.currentBidderId) return reject(state, "INVALID_COMMAND", "a matching right cannot be declined without a standing bidder");
+      return finalizeSoldLot(state, command, state.currentLot.currentBidderId, "Matching right declined; standing high bidder wins the lot");
     }
     case "COMPLETE_AUCTION": {
       if (state.phase !== "READY" || state.currentLot) return reject(state, "INVALID_PHASE", "close the current lot before completing the auction");
