@@ -12,7 +12,7 @@ describe("Cricsheet archive download boundary", () => {
     expect(isValidZipArchive(Buffer.alloc(0))).toBe(false);
   });
 
-  it("uses a broadly compatible Accept header for the Cricsheet download endpoint", async () => {
+  it("sends an archive-preferred Accept header and an identifiable User-Agent", async () => {
     let receivedHeaders;
     await downloadZipWithRetry("https://example.test/archive.zip", {
       maxAttempts: 1,
@@ -22,7 +22,10 @@ describe("Cricsheet archive download boundary", () => {
         return { ok: true, status: 200, arrayBuffer: async () => zipHeader };
       },
     });
-    expect(receivedHeaders).toEqual({ Accept: "*/*" });
+    expect(receivedHeaders).toEqual({
+      Accept: "application/zip, application/octet-stream;q=0.9, */*;q=0.8",
+      "User-Agent": "IPL-Auction-Simulator/1.0 (internal data ingestion)",
+    });
   });
 
   it("retries a truncated or non-ZIP response and returns the first valid archive", async () => {
