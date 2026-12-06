@@ -94,6 +94,11 @@ describe("scoreDelivery", () => {
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: -1 } })).toThrow();
   });
 
+  it("rejects delivery totals that exceed the safe integer range", () => {
+    expect(() => scoreDelivery({ batterRuns: Number.MAX_SAFE_INTEGER, extras: { noBalls: 1 } }))
+      .toThrow(/safe integer range/);
+  });
+
   it("rejects unknown dismissal kinds and malformed player identities at runtime", () => {
     expect(() => scoreDelivery({
       batterRuns: 0,
