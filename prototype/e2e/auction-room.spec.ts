@@ -25,7 +25,7 @@ test("auction room is keyboard-operable, responsive and free of serious WCAG vio
     .analyze();
   expect(violations.violations.filter((item) => item.impact === "critical" || item.impact === "serious")).toEqual([]);
 
-  await page.getByLabel("Available player").selectOption({ label: /Fictional Batter 01/ });
+  await page.getByLabel("Available player").selectOption("sandbox-batter-01");
   await page.getByRole("button", { name: "Nominate selected player" }).click();
   const liveWidth = await page.locator("body").evaluate((element) => element.scrollWidth);
   expect(liveWidth).toBeLessThanOrEqual(390);
