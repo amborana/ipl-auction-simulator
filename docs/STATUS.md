@@ -1,60 +1,58 @@
 # Project Status
 
-**Last updated:** 2026-12-05  
-**Overall status:** M0 — project definition and prototype readiness  
-**Implementation:** First TypeScript offline-engine/persistence spike is in review; browser UI and end-to-end flow not yet implemented
+**Last updated:** 2026-12-06  
+**Overall status:** Gate 0 — stabilising and reviewing the current foundation  
+**Implementation:** Season-aware real IPL participant data, franchise setup, player discovery, pre-auction negotiation and local career persistence are implemented in the prototype branch. PR #28 remains draft and unmerged.
 
-## Confirmed direction
-- Management simulator first; early release is not a manual batting/bowling game.
-- First prototype is a local-first, offline-capable vertical slice.
-- Early match presentation is text-first; advanced match simulation is deferred.
-- Nine rival franchises should become independent organisations with culture, leadership, memory and strategy.
-- Staff, owner, director, coach and captain personalities influence decisions and relationships.
-- Youth scouting, academy, training and player development trade-offs are core later systems.
-- Historical facts are separate from simulated career state.
-- Web/PWA first; Android later.
-- The game must be genuinely free to play; the full core career loop and offline play cannot be paywalled. Any future monetisation is optional and non-pay-to-win.
+## Confirmed product and engineering direction
+- Game-first franchise strategy/management experience, not an unattended auto-simulator.
+- Internal non-commercial development uses real IPL franchise and player identities where reliable season-specific sources support them. Preserve provenance and historical naming; do not invent missing facts.
+- Official crests, player photographs, broadcast graphics and other protected artwork are not assumed to be available. Public/hosted/commercial distribution remains blocked pending documented rights review. See [INTERNAL_USE_AND_RIGHTS.md](INTERNAL_USE_AND_RIGHTS.md).
+- The core career loop remains free and offline-capable; no pay-to-win.
+- Domain logic stays pure TypeScript and independent of React, IndexedDB and network access. UI and persistence are adapters.
+- Integer lakh currency, deterministic injected randomness, explicit validation, and separate real-world evidence versus simulated game state.
+- No PR is merged without explicit user approval.
 
-## Architecture recommendation
-TypeScript owns the first offline game engine and client domain logic. Java/Spring Boot is deferred for optional cloud backup/sync, accounts, content administration and ingestion. Do not duplicate simulation rules in two languages. A browser offline-simulation spike is a gate before broader implementation.
+## Current Gate 0 status
 
-## Current milestone: M0
 | Workstream | Status | Notes |
 |---|---|---|
-| Product requirements and game design | Done | PRD and GDD |
-| Architecture and language plan | Drafted | Offline-engine spike still required |
-| Detailed implementation plan | Done | Phased plan and first 30 work sessions |
-| Assumptions and blockers register | Done | Rights, cricket expertise, validation and scope are key risks |
-| Non-technical production plan | Done | Data, rights, art, audio, QA, research and operations |
-| Ten-perspective idea assessment | Done | Desk assessment; not proof of market demand |
-| Production readiness checklist | Done | Prototype, alpha, beta and release gates |
-| GitHub issues | Done | IPL-001 to IPL-015 created |
-| Application implementation | In progress | Auction and pre-auction domain slices; React career setup and negotiation UI in draft PR #25; CI run #13 passes: strict typecheck, 17 Vitest tests (including 150 generated property cases), production build and 3 Playwright tests |
+| Real IPL identity decision and rights policy | Done | Internal use policy documented; external release rights gate retained |
+| PR #28 season-aware player pool and career setup | Code review fixes pushed; CI green | [PR #28](https://github.com/amborana/ipl-auction-simulator/pull/28), draft and unmerged |
+| Full Cricsheet import and data audit | Done for current archive | 3,354 player-season records across all 19 supported seasons (2008–2026); zero duplicate player-season identities, name-derived IDs, missing team memberships, audit errors or warnings |
+| Split-season normalization | Done | Uses match date so IPL 2020 and IPL 2021 are separate seasons |
+| Official scorecard regression | Focused check passing | IPL 2025 Match 1 KKR v RCB: team totals, four batter lines and two bowler figures; broader multi-season validation remains |
+| Franchise history and player membership | Done for importer/catalogue review | Season-specific names and multi-team membership are covered by tests and full-archive audit |
+| Career save compatibility | Done for known schema boundaries | Schema 3 migrates to 4; legacy fictional schema 1 saves remain preserved without unsafe conversion; unknown/malformed saves are not overwritten |
+| Dependency security | Done | Vite/Vitest upgraded; latest npm audit reports zero vulnerabilities |
+| Latest CI | Passing | Typecheck, unit/integration tests, production build, Playwright Chromium E2E, full Cricsheet archive import/audit and scorecard regression |
+| PR #31 cricket rules foundation | Awaiting Gate 0 review | Stacked on #28 |
+| PR #32 trainable-agent contracts | Awaiting parent integration/review | Stacked on #31 |
+| PR #30 architecture/status documentation | Awaiting retarget/review | Depends on #28 |
 
-## Top blockers / risks
-1. Real IPL/team/player data and likeness rights are not secured; use fictional content for prototype.
-2. No target-user interviews or prototype playtests yet; differentiation is a hypothesis.
-3. Cricket rules and auction format need season-specific expert review.
-4. Offline simulation architecture needs a working proof and device benchmark.
-5. The complete vision is too broad for one first release; enforce staged scope.\n6. Free-to-play sustainability needs a cost model; keep the core local/offline and avoid assuming cloud services can be unlimited and free.
+## Current prototype scope
+- Season selector for supported IPL seasons and season-correct franchise catalogue.
+- Real season participant pool and sourced 2026 roster metadata; Cricsheet-derived season statistics and franchise membership.
+- Player discovery with text, role, franchise and statistics filters plus sorting.
+- Per-career configurable pre-auction rules and purse; real-franchise takeover or one-for-one custom replacement.
+- Pre-auction negotiation domain supports competing offers, counters, expiry, acceptance and signing-window close.
+- Local IndexedDB persistence with explicit career-save validation and migration handling.
+- Market valuation and negotiation behaviour are simulated estimates, not historical auction prices or claims about real player traits.
+- Participant pools do not establish auction registration, retained-player status or free-agent availability. Those require official season-specific auction-register data.
+- This is not yet the complete live auction room, authoritative auction kernel, independent rival-agent system, trainable learning loop or tactical ball-by-ball match engine.
 
-## Idea assessment
-The concept is clear enough to prototype. The broad cricket-manager category is already served. The strongest proposed differentiator is a living franchise world with leadership politics, culture, relationships and rival memory. Commercial viability and retention remain unproven. See [IDEA_VALIDATION_10_PERSPECTIVES.md](IDEA_VALIDATION_10_PERSPECTIVES.md).
+## Current data and validation boundaries
+- Cricsheet archive import covers 2008–2026 in the current source snapshot. The generated dataset is audited in CI and not silently fabricated for missing seasons.
+- The IPL 2025 opening-match scorecard regression is a focused check, not comprehensive validation of all seasons or edge cases.
+- Historical player roles outside the sourced 2026 roster may be statistical estimates and are explicitly labelled.
+- Nationality, capped status, official auction registration, reserve prices and retained-player status must be sourced separately; do not infer them from names or scorecards.
+- Simulated training experience must remain separate from real player evidence.
 
-## Free-to-play direction\nFree-to-play is now a product requirement. The free game must support a complete multi-season career and fair simulation, not merely a demo. Optional cosmetics or voluntary supporter funding may be researched later; no revenue model is approved. See [MONETISATION.md](MONETISATION.md).\n\n## Current implementation slice
-- Career setup allows selection of a fictional franchise and per-career configuration of the pre-auction signing cap, contract duration, offer bounds, offer lifetime, counteroffer limit and custom-player permission.
-- Pre-auction domain engine supports competing offers, player-agent choices, counteroffers, purse reservations, offer expiry and one optional custom player. The signing cap is not hardcoded to five.
-- React/Vite browser UI is being added for franchise setup, player market, offer management, custom player creation and signing-window hand-off.
-- Automated quality gates are being expanded to strict typecheck, Vitest unit/integration tests, fast-check invariants, production build, Playwright browser journeys, IndexedDB reload and axe accessibility checks.
-- All prototype teams and players remain fictional. The rival-interest button is a test fixture action, not finished rival AI.
-
-## Next recommended actions
-1. Complete CI and review the career setup/pre-auction UI vertical slice.
-2. Implement and test a proper local persistence migration/validation layer.
-3. Build the main auction interface using the same pure TypeScript engine.
-4. Expand rival market behaviour from test fixtures into independent franchise agents.
-5. Validate the unique promise with target users (IPL-011) and obtain cricket domain review (IPL-012).
-6. Keep rights research (IPL-014) and fictional playtest preparation (IPL-015) active in parallel.
+## Next work
+1. Finish Gate 0 review of PR #31, then PR #32 in dependency order; retarget/review PR #30 after #28 is integrated.
+2. Expand scorecard validation across additional seasons and edge cases, especially rain-shortened matches, transfers and unusual dismissals.
+3. Complete Gate 0, then begin Milestone 1: audit current domain behaviour and agree canonical contracts/migration boundaries before building the authoritative auction kernel.
+4. Keep the external/public/commercial rights review as a release gate.
 
 ## Status rule
 Only mark work Done after code/docs are committed and acceptance criteria verified. A design statement is not implementation. Update this file at each project review and milestone transition.
