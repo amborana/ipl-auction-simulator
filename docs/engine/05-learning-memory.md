@@ -1,6 +1,6 @@
 # Component 05 — Learning and persistent strategic memory
 
-**Implementation status:** Not started  
+**Implementation status:** Foundation only in PR #32; no training or persistent memory implementation.  
 **Priority:** P2 — depends on event stream, agent policies and outcome evaluation  
 **Primary language:** TypeScript initially; optional offline Python experiments later.
 
@@ -95,3 +95,8 @@ Every update should record prior state reference, observation IDs, algorithm/ver
 ## 8. Exit criteria
 
 Learning demonstrably improves a predeclared metric on held-out scenarios versus frozen baselines, with no increase in rule violations or exploit behaviour; every update is explainable and reversible; memory survives save/reload and version migration.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #32 defines simulated experience/policy contracts, a weighted franchise reward with rule-violation disqualification, and paired candidate-versus-frozen-baseline evaluation over identical held-out scenarios. It does not implement a training algorithm, experience store, automatic policy updates, Bayesian belief updates, contextual bandits or reinforcement learning. The next gate is a validated simulation harness and idempotent experience persistence.
