@@ -71,6 +71,32 @@ describe("pre-auction domain hardening", () => {
       cultureWeightBps: 2_500, prestigeWeightBps: 2_500, acceptanceThresholdBps: 0,
     })).toThrow(/minimum salary/);
   });
+
+  it("safely handles prototype-shaped player, franchise and offer identifiers", () => {
+    const state = createPreAuctionState({
+      seed: 9,
+      rules: { ...rules, maxSigningsPerFranchise: 1 },
+      franchises: [{
+        id: "toString", displayName: "Special-key team", purseLakhs: 1_000,
+        rosterLimit: 4, signedPlayerIds: [], prestigeBps: 5_000, roleOpportunityBps: { BATTER: 5_000 },
+      }],
+      players: [{ ...players[0]!, id: "constructor" }],
+    });
+    const pending = submitOffer(state, {
+      id: "__proto__", playerId: "constructor", franchiseId: "toString",
+      terms: { salaryLakhs: 100, contractYears: 2, promisedRole: "CORE" },
+    });
+    const accepted = resolvePlayerMarket(pending, "constructor");
+    expect(accepted.decision.outcome).toBe("ACCEPTED");
+    expect(getFranchiseSigningSummary(accepted.state, "toString").signedCount).toBe(1);
+  });
+
+  it("rejects seeds outside the unsigned 32-bit deterministic generator range", () => {
+    expect(() => createPreAuctionState({
+      seed: 0x1_0000_0000, rules, franchises: [], players: [],
+    })).toThrow(/unsigned 32-bit/);
+  });
+
   it("does not allow counteroffers to be accepted after their deadline", () => {
     const pending = submitOffer(makeState(), {
       id: "counter", playerId: "p-1", franchiseId: "home",
