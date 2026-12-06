@@ -177,7 +177,7 @@ function acceptedPurse(state: PreAuctionState, franchiseId: string): number {
 }
 
 function isKnownRole(role: string): role is PlayerRole {
-  return role === "BATTER" || role === "BOWLER" || role === "ALL_ROUNDER" || role === "WICKET_KEEPER";
+  return role === "BATTER" || role === "BOWLER" || role === "ALL_ROUNDER" || role === "WICKET_KEEPER" || role === "UNCLASSIFIED";
 }
 
 function playerIsAlreadySigned(state: PreAuctionState, playerId: string): boolean {
