@@ -17,6 +17,15 @@
 - Never use `Math.random()` in domain logic. Inject or derive deterministic named RNG streams.
 - Validate all external and persisted data at boundaries.
 
+## Mandatory test Definition of Done (all feature PRs)
+
+Every feature PR must meet all of these gates; this standard is cumulative and may not be waived to obtain a green build:
+- 100% BDD traceability: every acceptance criterion maps to an executable Given/When/Then scenario, including negative and boundary behaviour.
+- 100% Selenium workflow coverage: every in-scope user-facing workflow and critical interaction is exercised in a real browser. No skipped critical tests.
+- 100% unit coverage for in-scope critical domain modules: statements, branches, functions and lines. Property and integration tests must cover invariants and cross-module contracts.
+- CI fails on missing BDD scenarios, coverage below 100%, skipped Selenium tests, browser failures, type errors, build failures or accessibility regressions.
+- Keep a traceability map from acceptance criterion to BDD scenario, unit/property test and Selenium journey.
+
 ## Required checks before proposing a change as complete
 
 Run from `prototype/`:
