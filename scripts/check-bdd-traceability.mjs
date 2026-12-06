@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("../features/", import.meta.url);
@@ -30,3 +30,22 @@ for (const id of documentedIds) if (!ids.has(id)) missing.push("Acceptance crite
 for (const id of ids) if (!documentedIds.has(id)) missing.push("Gherkin scenario references undocumented acceptance criterion " + id + ".");
 if (missing.length) throw new Error(missing.join("\n"));
 console.log("BDD traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files.");
+
+const tableRows = criteriaText.split(/\r?\n/).filter((line) => /^\|\s*AC-[A-Z0-9-]+\s*\|/.test(line));
+for (const row of tableRows) {
+  const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
+  const id = cells[0];
+  const unitRef = cells[3]?.match(/\x60([^\x60]+)\x60/)?.[1] ?? cells[3];
+  const seleniumRef = cells[4]?.match(/\x60([^\x60]+)\x60/)?.[1] ?? cells[4];
+  if (!unitRef || !existsSync(new URL("../prototype/test/" + unitRef, import.meta.url))) {
+    missing.push(id + " references a missing unit/property test file: " + unitRef);
+  }
+  if (/Domain-only/i.test(seleniumRef ?? "")) continue;
+  if (!seleniumRef || !existsSync(new URL("../prototype/selenium/" + seleniumRef, import.meta.url))) {
+    missing.push(id + " references a missing Selenium journey: " + seleniumRef);
+    continue;
+  }
+  const seleniumSource = readFileSync(new URL("../prototype/selenium/" + seleniumRef, import.meta.url), "utf8");
+  if (!seleniumSource.includes("@" + id)) missing.push(id + " is not tagged in its Selenium coverage manifest.");
+  if (/\b(?:it|test|describe)\.skip\s*\(/.test(seleniumSource)) missing.push("Selenium journey contains skipped tests: " + seleniumRef);
+}
