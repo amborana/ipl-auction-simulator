@@ -88,7 +88,6 @@ for (const file of files) {
         const extras = delivery.extras ?? {};
         const batterRuns = Number(runs.batter ?? 0);
         const totalRuns = Number(runs.total ?? batterRuns);
-        const isWide = Number(extras.wides ?? 0) > 0;
 
         inningsBatters.add(batter);
         inningsBattingRuns.set(batter, (inningsBattingRuns.get(batter) ?? 0) + batterRuns);
