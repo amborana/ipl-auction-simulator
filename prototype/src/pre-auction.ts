@@ -147,8 +147,24 @@ function activeOffer(offer: NegotiationOffer): boolean {
   return offer.status === "PENDING" || offer.status === "COUNTERED";
 }
 
-function signedCount(franchise: FranchiseMarketProfile): number {
-  return franchise.signedPlayerIds.length;
+function acceptedSigningCount(state: PreAuctionState, franchiseId: string): number {
+  return Object.values(state.offers).filter(
+    (offer) => offer.franchiseId === franchiseId && offer.status === "ACCEPTED",
+  ).length;
+}
+
+function acceptedPurse(state: PreAuctionState, franchiseId: string): number {
+  return Object.values(state.offers)
+    .filter((offer) => offer.franchiseId === franchiseId && offer.status === "ACCEPTED")
+    .reduce((sum, offer) => sum + offer.terms.salaryLakhs, 0);
+}
+
+function isKnownRole(role: string): role is PlayerRole {
+  return role === "BATTER" || role === "BOWLER" || role === "ALL_ROUNDER" || role === "WICKET_KEEPER";
+}
+
+function playerIsAlreadySigned(state: PreAuctionState, playerId: string): boolean {
+  return Object.values(state.franchises).some((franchise) => franchise.signedPlayerIds.includes(playerId));
 }
 
 function activeTargetCount(state: PreAuctionState, franchiseId: string): number {
@@ -169,10 +185,7 @@ function reservedPurse(state: PreAuctionState, franchiseId: string): number {
 function availablePurse(state: PreAuctionState, franchiseId: string): number {
   const franchise = state.franchises[franchiseId];
   if (!franchise) throw new Error("Unknown franchise");
-  const committed = Object.values(state.offers)
-    .filter((offer) => offer.franchiseId === franchiseId && offer.status === "ACCEPTED")
-    .reduce((sum, offer) => sum + offer.terms.salaryLakhs, 0);
-  return franchise.purseLakhs - committed - reservedPurse(state, franchiseId);
+  return franchise.purseLakhs - acceptedPurse(state, franchiseId) - reservedPurse(state, franchiseId);
 }
 
 function validateRules(rules: PreAuctionRules): void {
@@ -195,10 +208,10 @@ export function createPreAuctionState(input: {
 }): PreAuctionState {
   assertInteger(input.seed, "seed");
   validateRules(input.rules);
-  const franchises: Record<string, FranchiseMarketProfile> = {};
-  const players: Record<string, PlayerAgentProfile> = {};
+  const franchises = Object.create(null) as Record<string, FranchiseMarketProfile>;
+  const players = Object.create(null) as Record<string, PlayerAgentProfile>;
   for (const franchise of input.franchises) {
-    if (!franchise.id || franchises[franchise.id]) throw new Error("Franchise ids must be unique and non-empty");
+    if (!franchise.id || Object.hasOwn(franchises, franchise.id)) throw new Error("Franchise ids must be unique and non-empty");
     assertInteger(franchise.purseLakhs, "purseLakhs");
     assertInteger(franchise.rosterLimit, "rosterLimit");
     assertBps(franchise.prestigeBps, "prestigeBps");
@@ -212,16 +225,30 @@ export function createPreAuctionState(input: {
       throw new Error("Initial franchise roster contains duplicate players");
     }
     if (franchise.signedPlayerIds.length > franchise.rosterLimit) throw new Error("Initial roster exceeds roster limit");
-    franchises[franchise.id] = { ...franchise, signedPlayerIds: [...franchise.signedPlayerIds] };
+    franchises[franchise.id] = {
+      ...franchise,
+      signedPlayerIds: [...franchise.signedPlayerIds],
+      roleOpportunityBps: { ...franchise.roleOpportunityBps },
+      ...(franchise.cultureFitBpsByPlayerId
+        ? { cultureFitBpsByPlayerId: { ...franchise.cultureFitBpsByPlayerId } }
+        : {}),
+    };
   }
   for (const player of input.players) {
-    if (!player.id || players[player.id]) throw new Error("Player ids must be unique and non-empty");
+    if (!player.id || Object.hasOwn(players, player.id)) throw new Error("Player ids must be unique and non-empty");
+    if (!isKnownRole(player.role)) throw new Error("Player role is invalid");
     assertInteger(player.minimumSalaryLakhs, "minimumSalaryLakhs");
     assertInteger(player.expectedSalaryLakhs, "expectedSalaryLakhs", 1);
     if (player.minimumSalaryLakhs > input.rules.maximumOfferLakhs || player.expectedSalaryLakhs > input.rules.maximumOfferLakhs) {
       throw new Error("Player salary expectations exceed the configured offer ceiling");
     }
     assertInteger(player.preferredContractYears, "preferredContractYears", 1);
+    if (player.preferredContractYears > input.rules.maxContractYears) {
+      throw new Error("Player preferred contract exceeds the ruleset limit");
+    }
+    if (player.minimumSalaryLakhs > player.expectedSalaryLakhs) {
+      throw new Error("Player minimum salary cannot exceed expected salary");
+    }
     assertBps(player.salaryWeightBps, "salaryWeightBps");
     assertBps(player.opportunityWeightBps, "opportunityWeightBps");
     assertBps(player.cultureWeightBps, "cultureWeightBps");
@@ -237,6 +264,8 @@ export function createPreAuctionState(input: {
       assignedPlayerIds.add(playerId);
     }
   }
+  const customPlayers = Object.values(players).filter((player) => player.customCreated);
+  if (customPlayers.length > 1) throw new Error("Career already contains more than one custom-created player");
   const state: PreAuctionState = {
     seed: input.seed,
     round: 0,
@@ -245,7 +274,7 @@ export function createPreAuctionState(input: {
     franchises,
     players,
     offers: {},
-    customPlayerCreated: false,
+    customPlayerCreated: customPlayers.length === 1,
     events: [],
   };
   return {
@@ -261,7 +290,8 @@ export function createCustomPlayer(
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
   if (!state.rules.allowCustomPlayer) throw new Error("Custom player creation is disabled by this ruleset");
   if (state.customPlayerCreated) throw new Error("Only one custom player may be created per career");
-  if (!draft.id || state.players[draft.id]) throw new Error("Player id must be unique and non-empty");
+  if (!draft.id || Object.hasOwn(state.players, draft.id)) throw new Error("Player id must be unique and non-empty");
+  if (!isKnownRole(draft.role)) throw new Error("Custom player role is invalid");
   if (!draft.displayName.trim()) throw new Error("Player name is required");
   assertInteger(draft.age, "age", 16);
   if (draft.age > 45) throw new Error("Player age is outside the supported range");
@@ -279,6 +309,9 @@ export function createCustomPlayer(
   assertInteger(draft.expectedSalaryLakhs, "expectedSalaryLakhs", 1);
   if (draft.minimumSalaryLakhs > state.rules.maximumOfferLakhs || draft.expectedSalaryLakhs > state.rules.maximumOfferLakhs) {
     throw new Error("Custom player salary expectations exceed the configured offer ceiling");
+  }
+  if (draft.minimumSalaryLakhs > draft.expectedSalaryLakhs) {
+    throw new Error("Custom player minimum salary cannot exceed expected salary");
   }
   assertInteger(draft.preferredContractYears, "preferredContractYears", 1);
   if (draft.preferredContractYears > state.rules.maxContractYears) throw new Error("Custom player preferred contract exceeds the ruleset limit");
@@ -323,11 +356,11 @@ function validateTerms(state: PreAuctionState, terms: OfferTerms): void {
 
 export function submitOffer(state: PreAuctionState, input: SubmitOfferInput): PreAuctionState {
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
-  if (!input.id || state.offers[input.id]) throw new Error("Offer id must be unique and non-empty");
-  const player = state.players[input.playerId];
-  const franchise = state.franchises[input.franchiseId];
+  if (!input.id || Object.hasOwn(state.offers, input.id)) throw new Error("Offer id must be unique and non-empty");
+  const player = Object.hasOwn(state.players, input.playerId) ? state.players[input.playerId] : undefined;
+  const franchise = Object.hasOwn(state.franchises, input.franchiseId) ? state.franchises[input.franchiseId] : undefined;
   if (!player || !franchise) throw new Error("Offer must reference an existing player and franchise");
-  if (franchise.signedPlayerIds.includes(player.id)) throw new Error("Player is already signed by this franchise");
+  if (playerIsAlreadySigned(state, player.id)) throw new Error("Player is already signed by a franchise");
   if (Object.values(state.offers).some((offer) => offer.playerId === player.id && offer.franchiseId === franchise.id && activeOffer(offer))) {
     throw new Error("This franchise already has an active offer for this player");
   }
@@ -336,19 +369,17 @@ export function submitOffer(state: PreAuctionState, input: SubmitOfferInput): Pr
     (offer) => offer.franchiseId === franchise.id && offer.playerId === player.id && activeOffer(offer),
   );
   const projectedTargets = activeTargetCount(state, franchise.id) + (hasActiveTarget ? 0 : 1);
-  if (signedCount(franchise) + projectedTargets > state.rules.maxSigningsPerFranchise) {
+  if (acceptedSigningCount(state, franchise.id) + projectedTargets > state.rules.maxSigningsPerFranchise) {
     throw new Error("Franchise has reached its configured pre-auction signing cap");
   }
-  const reserved = reservedPurse(state, franchise.id);
-  const committed = franchise.purseLakhs - availablePurse(state, franchise.id) - reserved;
-  if (committed + reserved + input.terms.salaryLakhs > franchise.purseLakhs) {
+  if (input.terms.salaryLakhs > availablePurse(state, franchise.id)) {
     throw new Error("Offer exceeds available purse after existing commitments and reservations");
   }
   const offer: NegotiationOffer = {
     id: input.id,
     playerId: player.id,
     franchiseId: franchise.id,
-    terms: input.terms,
+    terms: { ...input.terms },
     status: "PENDING",
     createdRound: state.round,
     expiresAtRound: state.round + state.rules.offerLifetimeRounds,
@@ -476,7 +507,7 @@ export function resolvePlayerMarket(
   if (committed + otherReservations + offer.terms.salaryLakhs > franchise.purseLakhs) {
     throw new Error("Accepted offer exceeds available purse");
   }
-  if (franchise.signedPlayerIds.length >= state.rules.maxSigningsPerFranchise) throw new Error("Franchise has reached its configured pre-auction signing cap");
+  if (acceptedSigningCount(state, franchise.id) >= state.rules.maxSigningsPerFranchise) throw new Error("Franchise has reached its configured pre-auction signing cap");
   if (franchise.signedPlayerIds.length >= franchise.rosterLimit) throw new Error("Franchise roster is full");
   const accepted: NegotiationOffer = { ...offer, status: "ACCEPTED" };
   const offers: Record<string, NegotiationOffer> = { ...state.offers, [offer.id]: accepted };
@@ -507,8 +538,10 @@ export function resolvePlayerMarket(
 
 export function acceptPlayerCounter(state: PreAuctionState, offerId: string): PreAuctionState {
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
-  const offer = state.offers[offerId];
+  const offer = Object.hasOwn(state.offers, offerId) ? state.offers[offerId] : undefined;
   if (!offer || offer.status !== "COUNTERED" || !offer.counterTerms) throw new Error("No active player counteroffer exists");
+  if (offer.expiresAtRound <= state.round) throw new Error("Counteroffer has expired");
+  validateTerms(state, offer.counterTerms);
   const franchise = state.franchises[offer.franchiseId]!;
   const counter = offer.counterTerms;
   const committed = Object.values(state.offers)
@@ -518,7 +551,7 @@ export function acceptPlayerCounter(state: PreAuctionState, offerId: string): Pr
   if (committed + otherReservations + counter.salaryLakhs > franchise.purseLakhs) {
     throw new Error("Counteroffer exceeds available purse");
   }
-  if (franchise.signedPlayerIds.length >= state.rules.maxSigningsPerFranchise) throw new Error("Franchise has reached its configured pre-auction signing cap");
+  if (acceptedSigningCount(state, franchise.id) >= state.rules.maxSigningsPerFranchise) throw new Error("Franchise has reached its configured pre-auction signing cap");
   if (franchise.signedPlayerIds.length >= franchise.rosterLimit) throw new Error("Franchise roster is full");
   const accepted: NegotiationOffer = { ...offer, terms: counter, status: "ACCEPTED" };
   const offers: Record<string, NegotiationOffer> = { ...state.offers, [offerId]: accepted };
@@ -548,6 +581,7 @@ export function acceptPlayerCounter(state: PreAuctionState, offerId: string): Pr
 }
 
 export function withdrawOffer(state: PreAuctionState, offerId: string): PreAuctionState {
+  if (state.phase !== "OPEN") throw new Error("Signing window is closed");
   const offer = state.offers[offerId];
   if (!offer || !activeOffer(offer)) throw new Error("Offer is not active");
   const updated = { ...offer, status: "WITHDRAWN" as const };
@@ -567,6 +601,7 @@ export function withdrawOffer(state: PreAuctionState, offerId: string): PreAucti
 export function advanceNegotiationRound(state: PreAuctionState): PreAuctionState {
   if (state.phase !== "OPEN") throw new Error("Signing window is closed");
   const nextRound = state.round + 1;
+  assertInteger(nextRound, "round");
   const offers: Record<string, NegotiationOffer> = { ...state.offers };
   const expired: NegotiationOffer[] = [];
   for (const offer of Object.values(state.offers)) {
@@ -607,15 +642,14 @@ export function closePreAuctionWindow(state: PreAuctionState): PreAuctionState {
 export function getFranchiseSigningSummary(
   state: PreAuctionState,
   franchiseId: string,
-): { readonly signedCount: number; readonly signingLimit: number; readonly committedPurseLakhs: number; readonly reservedPurseLakhs: number; readonly availablePurseLakhs: number } {
+): { readonly signedCount: number; readonly rosterCount: number; readonly signingLimit: number; readonly committedPurseLakhs: number; readonly reservedPurseLakhs: number; readonly availablePurseLakhs: number } {
   const franchise = state.franchises[franchiseId];
   if (!franchise) throw new Error("Unknown franchise");
-  const committedPurseLakhs = Object.values(state.offers)
-    .filter((offer) => offer.franchiseId === franchiseId && offer.status === "ACCEPTED")
-    .reduce((sum, offer) => sum + offer.terms.salaryLakhs, 0);
+  const committedPurseLakhs = acceptedPurse(state, franchiseId);
   const reservedPurseLakhs = reservedPurse(state, franchiseId);
   return {
-    signedCount: franchise.signedPlayerIds.length,
+    signedCount: acceptedSigningCount(state, franchiseId),
+    rosterCount: franchise.signedPlayerIds.length,
     signingLimit: state.rules.maxSigningsPerFranchise,
     committedPurseLakhs,
     reservedPurseLakhs,
