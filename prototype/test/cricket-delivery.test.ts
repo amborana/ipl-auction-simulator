@@ -89,6 +89,7 @@ describe("scoreDelivery", () => {
   it("rejects ambiguous or invalid extras instead of silently scoring them", () => {
     expect(() => scoreDelivery({ batterRuns: -1 })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, noBalls: 1 } })).toThrow();
+    expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, batterRuns: 1 } as never })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: 1, byes: 1 } })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { byes: 1, legByes: 1 } })).toThrow();
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: -1 } })).toThrow();
