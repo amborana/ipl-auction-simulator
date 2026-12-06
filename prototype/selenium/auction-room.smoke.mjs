@@ -61,6 +61,7 @@ try {
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
 
   async function settleCurrentLot({ bidForUser = true, exerciseRtm = false } = {}) {
+    let explicitlyPassed = false;
     for (let turn = 0; turn < 30; turn += 1) {
       if ((await driver.findElements(By.xpath("//button[contains(., 'Nominate selected player')]"))).length > 0) return;
       const rtmLabel = exerciseRtm ? "Exercise matching right" : "Decline matching right";
@@ -68,6 +69,15 @@ try {
       if (rtmButtons.length > 0) {
         await rtmButtons[0].click();
         return;
+      }
+      if (!bidForUser && !explicitlyPassed) {
+        const passButtons = await driver.findElements(By.xpath("//button[contains(., 'Pass and let rivals bid')]"));
+        if (passButtons.length > 0) {
+          await passButtons[0].click();
+          explicitlyPassed = true;
+          await driver.wait(async () => (await driver.findElement(By.css('.auction-room')).getText()).includes('Rival round complete'), 5_000);
+          continue;
+        }
       }
       const bidButtons = await driver.findElements(By.xpath("//button[contains(., 'Place bid')]"));
       if (bidForUser && bidButtons.length > 0 && await bidButtons[0].isEnabled()) await bidButtons[0].click();
@@ -106,6 +116,7 @@ try {
   assert.match(log, /Final squads/);
   assert.match(log, /Fictional Retained Player 01/);
   assert.match(log, /Matching right exercised/);
+  assert.match(log, /You passed this round/);
   assert.match(log, /Deterministic replay verified/);
   await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
