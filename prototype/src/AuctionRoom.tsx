@@ -233,6 +233,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             <small>{item.displayName}</small>
             <strong>{money(state.remainingPurseLakhs)}</strong>
             <span>{state.squadPlayerIds.length} players</span>
+            <span>Pre-auction commitments: {money(state.preAuctionCommitmentsLakhs)}</span>
             {state.retainedPlayerIds.length > 0 && <span>Retained: {state.retainedPlayerIds.map((id) => auction.players[id]!.displayName).join(", ")} · Spend {money(state.retentionSpendLakhs)}</span>}
             {item.id === userFranchiseId && <b className="tag">YOUR FRANCHISE</b>}
           </div>;
