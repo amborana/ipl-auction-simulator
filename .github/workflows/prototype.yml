@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "prototype/**"
+      - "scripts/**"
       - ".github/workflows/prototype.yml"
   push:
     branches: [main]
@@ -23,9 +24,41 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Capture dependency audit
+        run: npm audit --json > npm-audit.json || true
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-dependency-audit
+          path: prototype/npm-audit.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  cricsheet-full-archive-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download and import full Cricsheet IPL archive
+        run: node scripts/download-and-import-cricsheet-ipl.mjs
+      - name: Validate generated player-season dataset
+        env:
+          CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
+        run: node scripts/audit-cricsheet-import.mjs prototype/src/data/ipl-player-seasons.json
+      - name: Upload Cricsheet audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cricsheet-full-archive-audit
+          path: cricsheet-audit-report.json
+          if-no-files-found: ignore
+          retention-days: 30
 
   browser-e2e:
     runs-on: ubuntu-latest
