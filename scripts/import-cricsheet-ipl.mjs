@@ -52,6 +52,7 @@ for (const file of files) {
       name,
       season,
       matches: 0,
+      teams: [],
       batting: { runs: 0, balls: 0, fours: 0, sixes: 0, dismissals: 0, innings: 0, fifties: 0, hundreds: 0 },
       bowling: { balls: 0, runsConceded: 0, wickets: 0, bestFigures: null },
       source: { name: "Cricsheet IPL JSON", url: sourceUrl, licence: "ODbL-1.0", retrievedAt },
@@ -59,8 +60,12 @@ for (const file of files) {
     return players.get(id);
   };
 
-  for (const teamPlayers of Object.values(info.players ?? {})) {
-    for (const playerName of teamPlayers ?? []) appeared.add(playerName);
+  for (const [teamName, teamPlayers] of Object.entries(info.players ?? {})) {
+    for (const playerName of teamPlayers ?? []) {
+      appeared.add(playerName);
+      const player = ensure(playerName);
+      if (player && !player.teams.includes(teamName)) player.teams.push(teamName);
+    }
   }
 
   for (const innings of match.innings ?? []) {
@@ -142,6 +147,7 @@ for (const file of files) {
 
 const records = [...seasons.values()].flatMap((players) => [...players.values()])
   .sort((a, b) => a.season - b.season || a.name.localeCompare(b.name));
+for (const record of records) record.teams.sort((a, b) => a.localeCompare(b));
 const output = {
   datasetVersion: 1,
   generatedAt: retrievedAt,
