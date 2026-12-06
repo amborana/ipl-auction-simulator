@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --check ../scripts/import-cricsheet-ipl.mjs && node --check ../scripts/audit-cricsheet-import.mjs && node --check ../scripts/validate-cricsheet-scorecard.mjs && node --check ../scripts/download-and-import-cricsheet-ipl.mjs && node --check ../scripts/cricsheet-download.mjs && node --check ../scripts/parse-ipl-auction-register.mjs && node --check ../scripts/download-and-import-ipl-2027-auction-register.mjs && node --test ../scripts/cricsheet-aggregates.test.mjs ../scripts/import-cricsheet-ipl.test.mjs ../scripts/ipl-auction-register.test.mjs && vitest run",
+    "test": "node --check ../scripts/import-cricsheet-ipl.mjs && node --check ../scripts/audit-cricsheet-import.mjs && node --check ../scripts/validate-cricsheet-scorecard.mjs && node --check ../scripts/download-and-import-cricsheet-ipl.mjs && node --check ../scripts/cricsheet-download.mjs && node --check ../scripts/parse-ipl-auction-register.mjs && node --check ../scripts/download-and-import-ipl-2027-auction-register.mjs && node --test ../scripts/cricsheet-aggregates.test.mjs ../scripts/import-cricsheet-ipl.test.mjs ../scripts/ipl-auction-register.test.mjs && vitest run && npm run test:bdd",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "vite --host 0.0.0.0",
@@ -13,7 +13,9 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
     "data:import:cricsheet": "node ../scripts/download-and-import-cricsheet-ipl.mjs",
-    "data:import:ipl-auction-2027": "node ../scripts/download-and-import-ipl-2027-auction-register.mjs"
+    "data:import:ipl-auction-2027": "node ../scripts/download-and-import-ipl-2027-auction-register.mjs",
+    "test:bdd": "cucumber-js features --import tsx/esm --import features/step-definitions/**/*.mjs",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
@@ -28,7 +30,10 @@
     "@vitejs/plugin-react": "^4.3.4",
     "@types/node": "^22.10.2",
     "fast-check": "^3.23.2",
-    "@axe-core/playwright": "^4.10.1"
+    "@axe-core/playwright": "^4.10.1",
+    "@cucumber/cucumber": "^12.2.0",
+    "tsx": "^4.20.6",
+    "@vitest/coverage-v8": "^4.1.12"
   },
   "dependencies": {
     "react": "^18.3.1",

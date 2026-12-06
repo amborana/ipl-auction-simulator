@@ -139,7 +139,19 @@ For the future ball-by-ball engine:
 
 Statistical tests should use confidence intervals and stable seed sets to avoid flaky thresholds.
 
-## 10. CI merge gates
+## 10. Mandatory 100% feature Definition of Done
+
+This standard applies to the current Phase 1 auction PR and every subsequent feature PR:
+
+1. **BDD: 100% acceptance-criteria traceability.** Every acceptance criterion has one or more executable Gherkin Given/When/Then scenarios. Include success, rejection, boundary and recovery paths. No orphan criteria or scenarios.
+2. **Selenium: 100% in-scope workflow coverage.** Every user-facing workflow and critical interaction is executed in a real browser. Critical tests may not be skipped or marked pending.
+3. **Unit: 100% code coverage for in-scope critical domain modules.** Enforce statements, branches, functions and lines at 100%. Property-based and integration tests are still required; coverage percentage alone is not correctness.
+4. Maintain a traceability map: acceptance criterion → Gherkin scenario → unit/property/integration tests → Selenium journey.
+5. CI must fail closed on any missing mapping, skipped critical test, coverage shortfall, typecheck/build/a11y failure or dependency-audit threshold breach.
+
+Coverage scope must be explicit and reviewed with each PR. New critical domain modules are added to the enforced coverage include list in the same change. Do not shrink the scope or remove assertions to make CI pass.
+
+## 11. CI merge gates
 
 Required on each pull request:
 - Strict TypeScript typecheck.
@@ -157,9 +169,9 @@ Before beta:
 - Storage migration and recovery suite.
 - Manual accessibility review and cricket-domain rule review.
 
-Do not set an arbitrary coverage percentage before measuring a useful baseline. Prioritise branch coverage of purse, signing, auction and match-state invariants. A high coverage number alone does not establish game correctness.
+The Phase 1 auction kernel and franchise-agent modules now use an enforced 100% statement, branch, function and line coverage gate. Extend that gate to each new critical domain module in the same PR.
 
-## 11. Bug-report template
+## 12. Bug-report template
 
 Every reproducible simulation bug should include:
 - Build/commit SHA and ruleset version.
