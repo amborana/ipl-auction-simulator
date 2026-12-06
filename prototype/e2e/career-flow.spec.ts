@@ -4,9 +4,9 @@ import AxeBuilder from "@axe-core/playwright";
 test("creates a career, customises a player, negotiates and restores after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Maximum pre-auction signings").fill("2");
-  await page.getByRole("button", { name: /Coastal Comets/ }).click();
+  await page.getByLabel("Franchise to take over / replace").selectOption("chennai-super-kings");
   await page.getByRole("button", { name: /Create career/ }).click();
-  await expect(page.getByRole("heading", { name: "Coastal Comets" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chennai Super Kings" })).toBeVisible();
 
   await page.getByLabel("Player name").fill("Test Custom Prospect");
   await page.getByRole("button", { name: /Add custom player to market/ }).click();
@@ -17,7 +17,7 @@ test("creates a career, customises a player, negotiates and restores after reloa
   await expect(page.getByText("● Saved locally")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Coastal Comets" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chennai Super Kings" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Test Custom Prospect/ })).toBeVisible();
   await expect(page.getByText("PENDING")).toBeVisible();
 
@@ -26,6 +26,7 @@ test("creates a career, customises a player, negotiates and restores after reloa
   await expect(page.getByRole("button", { name: /Close signing window/ })).toBeEnabled();
   await page.getByRole("button", { name: /Close signing window/ }).click();
   await expect(page.getByText("SIGNING WINDOW COMPLETE")).toBeVisible();
+  await expect(page.getByText("0 / 2")).toBeVisible();
 });
 
 test("has no serious automated accessibility violations on the career setup screen", async ({ page }) => {
