@@ -323,12 +323,6 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     setNotice(acceptedBid ? "Rival round complete. You may respond to the standing bid." : "Rival round complete; the lot is settled.");
   }
 
-  function excludeSelectedPlayer() {
-    setExcludedPlayerIds((current) => current.includes(selectedPlayerId) ? current : [...current, selectedPlayerId]);
-    setError("");
-    setNotice("Player excluded from this fictional sandbox pool because required eligibility facts are not verified.");
-  }
-
   function completeAuction() {
     if (availablePlayers.length > 0 || auction.phase !== "READY") return;
     dispatch({ type: "COMPLETE_AUCTION", expectedVersion: auction.version });
