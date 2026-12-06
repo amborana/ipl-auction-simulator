@@ -56,6 +56,28 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
       },
       innings: [],
     };
+    const chaseOnWide = {
+      info: {
+        season: "2007/08",
+        dates: ["2008-04-20"],
+        registry,
+        players: {
+          "Team Alpha": ["Alice Batter", "Charlie Runner"],
+          "Team Beta": ["Bob Bowler"],
+        },
+      },
+      innings: [{
+        overs: [{
+          deliveries: [{
+            batter: "Alice Batter",
+            bowler: "Bob Bowler",
+            non_striker: "Charlie Runner",
+            runs: { batter: 0, total: 1 },
+            extras: { wides: 1 },
+          }],
+        }],
+      }],
+    };
     const match2020 = {
       info: { season: "2020/21", dates: ["2020-09-19"], registry, players: { "Team Alpha": ["Alice Batter"] } },
       innings: [],
@@ -68,6 +90,7 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
     await writeFile(join(matches, "002.json"), JSON.stringify(secondMatch));
     await writeFile(join(matches, "003.json"), JSON.stringify(match2020));
     await writeFile(join(matches, "004.json"), JSON.stringify(match2021));
+    await writeFile(join(matches, "005.json"), JSON.stringify(chaseOnWide));
 
     execFileSync(process.execPath, [importer, matches], {
       env: { ...process.env, CRICSHEET_OUTPUT_PATH: output },
@@ -80,12 +103,13 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
     assert.equal(data.playerSeasonRecords.find((record) => record.playerId === "player-alice" && record.season === 2021)?.matches, 1);
     const charlie = data.playerSeasonRecords.find((record) => record.playerId === "player-charlie");
     assert.ok(charlie);
-    assert.equal(charlie.matches, 2);
+    assert.equal(charlie.matches, 3);
     assert.deepEqual(charlie.teams, ["Team Alpha", "Team Beta"]);
-    assert.equal(charlie.batting.innings, 1);
+    assert.equal(charlie.batting.innings, 2, "a non-striker who never faces a ball still records a batting innings");
     assert.equal(charlie.batting.dismissals, 1);
     assert.equal(charlie.batting.balls, 0);
     assert.equal(charlie.batting.average, 0);
+    assert.equal(charlie.batting.strikeRate, null);
 
     const bob = data.playerSeasonRecords.find((record) => record.playerId === "player-bob");
     assert.ok(bob);
