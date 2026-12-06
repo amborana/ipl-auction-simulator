@@ -1,6 +1,6 @@
 # Real IPL player pool and statistics
 
-The career market now uses real season-scoped IPL player records. The repository includes the 2026 player roster (204 player records with sourced role, franchise and appearances metadata). Complete batting and bowling aggregates for 2008–2026 are generated from the official Cricsheet JSON archive.
+The career market now uses real season-scoped IPL player records. The repository includes the 2026 player roster (204 player records with sourced role, franchise and appearances metadata). Batting and bowling aggregates for seasons present in the Cricsheet archive can be generated with the import command below. The checked-in bootstrap file may have empty coverage until the import is run; do not assume every season is available.
 
 ## One-command data import
 
@@ -43,4 +43,4 @@ Super-over deliveries are excluded from the standard IPL season aggregates. Boun
 
 ## Validation
 
-The importer is a deterministic first-pass aggregation pipeline. Before treating the generated file as a production release, compare a sample of player-season totals and best bowling figures against official IPL scorecards, especially seasons with rain-shortened matches, player transfers, impact substitutes and incomplete source coverage. The output `coverage` field is authoritative for which seasons were actually present in the archive.
+The importer is a deterministic first-pass aggregation pipeline. Before treating the generated file as a production release, compare a sample of player-season totals and best bowling figures against official IPL scorecards, especially seasons with rain-shortened matches, player transfers, impact substitutes and incomplete source coverage. The output `coverage` field is authoritative for which seasons were actually present in the archive. The player pool represents season participants, not an official auction-registration or free-agent list; auction eligibility and retained-player status require separate season-specific official data.
