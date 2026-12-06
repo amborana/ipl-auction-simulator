@@ -178,7 +178,14 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Resume saved auction')]")).click();
   await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
   assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /RESUME_FAILED.*No saved auction was found/);
-  console.log("Selenium passed: auction lifecycle, nine rival decisions, keyboard/mobile controls, RTM, accelerated lots and missing-snapshot recovery.");
+  await driver.executeScript(() => Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined }));
+  await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Local autosave failed')]")), 5_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Save auction')]")).click();
+  await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
+  assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /SAVE_FAILED/);
+
+  console.log("Selenium passed: auction lifecycle, nine rival decisions, keyboard/mobile controls, RTM, accelerated lots, missing-snapshot recovery and IndexedDB failure handling.");
 
 } finally {
   if (driver) await driver.quit();

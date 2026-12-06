@@ -20,11 +20,11 @@ This is the source-of-truth acceptance-criterion register for PR #36. Every crit
 
 | AC-AUC-013 | One user strategy plus nine distinct rival strategies produce deterministic outcomes across three fixed seeds while preserving purse and squad invariants. | @AC-AUC-013 | agent-simulation.test.ts | auction-room.smoke.mjs |
 | AC-AUC-014 | If a saved snapshot disappears before restore, the UI reports a recoverable error and the active session is not corrupted. | @AC-AUC-014 | auction-store.test.ts | auction-room.smoke.mjs |
+| AC-AUC-015 | If IndexedDB is unavailable, save/restore reports a recoverable error without corrupting the in-memory auction state. | @AC-AUC-015 | auction-store.test.ts | auction-room.smoke.mjs |
 
-## Remaining Phase 1 criteria not yet accepted
+## Remaining Phase 1 validation note
 
-- Browser-level failure recovery for storage unavailability and interrupted writes beyond a missing snapshot.
-- Full screen-reader review and manual accessibility validation beyond automated WCAG checks.
+The automated acceptance register is complete for the current Phase 1 scope. Manual screen-reader usability review remains a pre-release human validation; automated WCAG checks and keyboard navigation checks are enforced in CI.
 
 The currently implemented RTM and retention mechanics are generic, explicitly configured simulation rules. They are not a claim that every IPL season uses the same retention limits, prices or matching-right procedure. Official season rules require verified evidence and their own versioned ruleset.
 

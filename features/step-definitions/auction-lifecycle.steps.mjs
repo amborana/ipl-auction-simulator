@@ -281,3 +281,21 @@ Then("restore reports a missing snapshot without changing active state", functio
   assert.equal(this.recoveryState.version, 0);
   assert.deepEqual(this.recoveryState, createAuctionState(this.recoveryInput));
 });
+
+Given("IndexedDB is unavailable for auction persistence", function () {
+  this.indexedDbDescriptor = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: undefined });
+  this.unavailableAuctionStore = new IndexedDbAuctionStore();
+});
+When("the auction store attempts to load a snapshot", async function () {
+  try {
+    await this.unavailableAuctionStore.load("unavailable-storage-snapshot");
+    this.storageUnavailableError = null;
+  } catch (error) {
+    this.storageUnavailableError = error instanceof Error ? error.message : String(error);
+  }
+});
+Then("the storage error is explicit and the environment is restored", function () {
+  assert.match(this.storageUnavailableError ?? "", /IndexedDB is unavailable/);
+  if (this.indexedDbDescriptor) Object.defineProperty(globalThis, "indexedDB", this.indexedDbDescriptor);
+});

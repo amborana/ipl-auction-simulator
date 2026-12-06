@@ -128,3 +128,9 @@ Feature: Deterministic auction lifecycle
     Given a saved in-progress auction snapshot
     When the saved snapshot is removed before restore
     Then restore reports a missing snapshot without changing active state
+
+  @AC-AUC-015
+  Scenario: Recover cleanly when browser storage is unavailable
+    Given IndexedDB is unavailable for auction persistence
+    When the auction store attempts to load a snapshot
+    Then the storage error is explicit and the environment is restored
