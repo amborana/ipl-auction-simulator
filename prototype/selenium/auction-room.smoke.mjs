@@ -19,7 +19,7 @@ try {
     catch (error) { lastError = error; await new Promise((resolve) => setTimeout(resolve, 500)); }
   }
   if (!loaded) throw lastError ?? new Error("Vite server did not become available");
-  await driver.wait(until.elementLocated(By.css("main")), 15_000);
+  await driver.wait(until.elementLocated(By.css('input[aria-label="Maximum pre-auction signings"]')), 15_000);
   await driver.findElement(By.css('input[aria-label="Maximum pre-auction signings"]')).clear();
   await driver.findElement(By.css('input[aria-label="Maximum pre-auction signings"]')).sendKeys("0");
   await driver.findElement(By.xpath("//button[contains(., 'Create career')]")).click();
