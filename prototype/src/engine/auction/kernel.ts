@@ -33,9 +33,17 @@ export interface AuctionRuleset {
   readonly allowLotWithdrawals?: boolean;
   /** Enables the explicitly configured simulation matching-right workflow. */
   readonly matchingRightsEnabled?: boolean;
+  /** Season-specific retention cap; omitted when the ruleset has no retention mechanism. */
+  readonly maximumRetentionsPerFranchise?: number;
   readonly evidence: RuleEvidence;
   /** Must be explicit when any rule or reserve price is simulated/provisional. */
   readonly allowSimulationAssumptions: boolean;
+}
+
+export interface AuctionPrice {
+  readonly amountLakhs: number;
+  readonly basis: "OFFICIAL" | "SIMULATED";
+  readonly sourceUrl?: string;
 }
 
 export interface AuctionPlayer {
@@ -44,11 +52,7 @@ export interface AuctionPlayer {
   readonly role: AuctionPlayerRole;
   readonly nationality: PlayerNationality;
   readonly registrationStatus: PlayerRegistrationStatus;
-  readonly basePrice: {
-    readonly amountLakhs: number;
-    readonly basis: "OFFICIAL" | "SIMULATED";
-    readonly sourceUrl?: string;
-  };
+  readonly basePrice: AuctionPrice;
 }
 
 export interface AuctionFranchiseInput {
@@ -59,6 +63,11 @@ export interface AuctionFranchiseInput {
   readonly initialSquadPlayerIds: readonly string[];
   /** Former players for whom this franchise owns a configured matching right. */
   readonly matchingRightsPlayerIds?: readonly string[];
+  /** Retained players must also appear in initialSquadPlayerIds. */
+  readonly retainedPlayerIds?: readonly string[];
+  readonly retentionPricesByPlayerId?: Readonly<Record<string, AuctionPrice>>;
+  /** Non-retention pre-auction spend; required when explicit purse accounting is supplied. */
+  readonly preAuctionCommitmentsLakhs?: number;
 }
 
 export interface CreateAuctionInput {
@@ -75,6 +84,9 @@ export interface AuctionFranchiseState {
   readonly remainingPurseLakhs: number;
   readonly squadPlayerIds: readonly string[];
   readonly matchingRightsPlayerIds: readonly string[];
+  readonly retainedPlayerIds: readonly string[];
+  readonly retentionSpendLakhs: number;
+  readonly preAuctionCommitmentsLakhs: number;
 }
 
 export interface OpenLot {
@@ -185,6 +197,7 @@ function validateRuleset(ruleset: AuctionRuleset): void {
   if (ruleset.allowAcceleratedLots !== undefined && typeof ruleset.allowAcceleratedLots !== "boolean") throw new Error("allowAcceleratedLots must be boolean when configured");
   if (ruleset.allowLotWithdrawals !== undefined && typeof ruleset.allowLotWithdrawals !== "boolean") throw new Error("allowLotWithdrawals must be boolean when configured");
   if (ruleset.matchingRightsEnabled !== undefined && typeof ruleset.matchingRightsEnabled !== "boolean") throw new Error("matchingRightsEnabled must be boolean when configured");
+  if (ruleset.maximumRetentionsPerFranchise !== undefined && !isSafeIntegerAtLeast(ruleset.maximumRetentionsPerFranchise, 0)) throw new Error("maximumRetentionsPerFranchise must be a non-negative safe integer");
   if (ruleset.bidIncrementBands !== undefined) {
     if (!Array.isArray(ruleset.bidIncrementBands) || ruleset.bidIncrementBands.length === 0) throw new Error("bidIncrementBands must be a non-empty ordered list");
     let previousUpperBound = 0;
@@ -211,19 +224,19 @@ function validateRuleset(ruleset: AuctionRuleset): void {
   }
 }
 
+function validateAuctionPrice(price: AuctionPrice, label: string, allowSimulationAssumptions: boolean): void {
+  if (!["OFFICIAL", "SIMULATED"].includes(price.basis)) throw new Error(label + " basis is invalid");
+  if (!isSafeIntegerAtLeast(price.amountLakhs, 1)) throw new Error(label + " amount must be a positive safe integer");
+  if (price.basis === "OFFICIAL" && !isHttpUrl(price.sourceUrl)) throw new Error(label + " official prices require an HTTP(S) source URL");
+  if (price.basis === "SIMULATED" && !allowSimulationAssumptions) throw new Error(label + " simulated prices require allowSimulationAssumptions=true");
+}
+
 function validatePlayer(player: AuctionPlayer, allowSimulationAssumptions: boolean): void {
   if (!player.id.trim() || !player.displayName.trim()) throw new Error("player id and displayName must be non-empty");
   if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(player.role)) throw new Error("player role is invalid");
   if (!["INDIAN", "OVERSEAS", "UNKNOWN"].includes(player.nationality)) throw new Error("player nationality is invalid");
   if (!["REGISTERED", "RETAINED", "UNREGISTERED", "UNKNOWN"].includes(player.registrationStatus)) throw new Error("player registration status is invalid");
-  if (!["OFFICIAL", "SIMULATED"].includes(player.basePrice.basis)) throw new Error("player base-price basis is invalid");
-  if (!isSafeIntegerAtLeast(player.basePrice.amountLakhs, 1)) throw new Error("player base price must be a positive safe integer");
-  if (player.basePrice.basis === "OFFICIAL" && !isHttpUrl(player.basePrice.sourceUrl)) {
-    throw new Error("official player base prices require an HTTP(S) source URL");
-  }
-  if (player.basePrice.basis === "SIMULATED" && !allowSimulationAssumptions) {
-    throw new Error("simulated player base prices require allowSimulationAssumptions=true");
-  }
+  validateAuctionPrice(player.basePrice, "player base price", allowSimulationAssumptions);
 }
 
 export function createAuctionState(input: CreateAuctionInput): AuctionState {
@@ -269,6 +282,34 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
     if (overseasCount > input.ruleset.maximumOverseasSquadSize) {
       throw new Error("initial squad exceeds maximumOverseasSquadSize");
     }
+    const retainedPlayerIds = franchise.retainedPlayerIds ?? [];
+    if (new Set(retainedPlayerIds).size !== retainedPlayerIds.length) throw new Error("retained player list contains duplicates");
+    if (retainedPlayerIds.length > 0 && input.ruleset.maximumRetentionsPerFranchise === undefined) throw new Error("maximumRetentionsPerFranchise must be configured when retentions are present");
+    if (input.ruleset.maximumRetentionsPerFranchise !== undefined && retainedPlayerIds.length > input.ruleset.maximumRetentionsPerFranchise) throw new Error("retained player count exceeds maximumRetentionsPerFranchise");
+    for (const playerId of retainedPlayerIds) {
+      if (!franchise.initialSquadPlayerIds.includes(playerId)) throw new Error("retained player must be included in the initial squad: " + playerId);
+      if (players[playerId]?.registrationStatus !== "RETAINED") throw new Error("retained player must have RETAINED registration status");
+    }
+    const retentionPrices = franchise.retentionPricesByPlayerId ?? {};
+    const retentionPriceIds = Object.keys(retentionPrices);
+    if (retentionPriceIds.length !== retainedPlayerIds.length || retainedPlayerIds.some((playerId) => !Object.hasOwn(retentionPrices, playerId))) {
+      throw new Error("each retained player must have exactly one retention price");
+    }
+    let retentionSpendLakhs = 0;
+    for (const playerId of retainedPlayerIds) {
+      const price = retentionPrices[playerId]!;
+      validateAuctionPrice(price, "retention price", input.ruleset.allowSimulationAssumptions);
+      retentionSpendLakhs += price.amountLakhs;
+      if (!Number.isSafeInteger(retentionSpendLakhs)) throw new Error("retention spend exceeds safe integer range");
+    }
+    const preAuctionCommitmentsLakhs = franchise.preAuctionCommitmentsLakhs ?? 0;
+    if (!isSafeIntegerAtLeast(preAuctionCommitmentsLakhs, 0)) throw new Error("preAuctionCommitmentsLakhs must be a non-negative safe integer");
+    const explicitPurseAccounting = franchise.preAuctionCommitmentsLakhs !== undefined ||
+      franchise.retainedPlayerIds !== undefined || franchise.retentionPricesByPlayerId !== undefined;
+    if (explicitPurseAccounting &&
+        retentionSpendLakhs + preAuctionCommitmentsLakhs + franchise.remainingPurseLakhs !== input.ruleset.pursePerFranchiseLakhs) {
+      throw new Error("retention spend, pre-auction commitments and remaining purse must reconcile to the configured franchise purse");
+    }
     const matchingRights = franchise.matchingRightsPlayerIds ?? [];
     if (matchingRights.length > 0 && input.ruleset.matchingRightsEnabled !== true) throw new Error("matching rights require matchingRightsEnabled=true");
     if (new Set(matchingRights).size !== matchingRights.length) throw new Error("franchise matching rights contain duplicate players");
@@ -286,6 +327,9 @@ export function createAuctionState(input: CreateAuctionInput): AuctionState {
       remainingPurseLakhs: franchise.remainingPurseLakhs,
       squadPlayerIds: [...franchise.initialSquadPlayerIds],
       matchingRightsPlayerIds: [...matchingRights],
+      retainedPlayerIds: [...retainedPlayerIds],
+      retentionSpendLakhs,
+      preAuctionCommitmentsLakhs,
     };
   }
   if (Object.keys(franchises).length < 2) throw new Error("an auction requires at least two franchises");
