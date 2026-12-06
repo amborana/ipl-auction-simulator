@@ -25,8 +25,12 @@ export interface AuctionRuleset {
   readonly minimumSquadSize: number;
   readonly maximumSquadSize: number;
   readonly maximumOverseasSquadSize: number;
-  /** Fixed increment for this explicitly configured ruleset. */
+  /** Fixed fallback increment for this explicitly configured ruleset. */
   readonly bidIncrementLakhs: number;
+  /** Optional progressive bands; upToLakhs is an exclusive upper bound and the final band must be null. */
+  readonly bidIncrementBands?: readonly { readonly upToLakhs: number | null; readonly incrementLakhs: number }[];
+  readonly allowAcceleratedLots?: boolean;
+  readonly allowLotWithdrawals?: boolean;
   readonly evidence: RuleEvidence;
   /** Must be explicit when any rule or reserve price is simulated/provisional. */
   readonly allowSimulationAssumptions: boolean;
@@ -74,11 +78,13 @@ export interface OpenLot {
   readonly currentBidLakhs: number | null;
   readonly currentBidderId: string | null;
   readonly bidCount: number;
+  readonly attemptNumber: number;
 }
 
 export interface AuctionLotResult {
   readonly playerId: string;
-  readonly status: "SOLD" | "UNSOLD";
+  readonly status: "SOLD" | "UNSOLD" | "WITHDRAWN";
+  readonly attemptNumber: number;
   readonly winnerFranchiseId: string | null;
   readonly soldPriceLakhs: number | null;
 }
@@ -86,9 +92,10 @@ export interface AuctionLotResult {
 export type AuctionPhase = "READY" | "LOT_OPEN" | "COMPLETED";
 
 export type AuctionCommand =
-  | { readonly type: "NOMINATE"; readonly playerId: string; readonly expectedVersion: number }
+  | { readonly type: "NOMINATE"; readonly playerId: string; readonly accelerated?: boolean; readonly expectedVersion: number }
   | { readonly type: "BID"; readonly franchiseId: string; readonly amountLakhs: number; readonly expectedVersion: number }
   | { readonly type: "CLOSE_LOT"; readonly expectedVersion: number }
+  | { readonly type: "WITHDRAW_LOT"; readonly expectedVersion: number }
   | { readonly type: "COMPLETE_AUCTION"; readonly expectedVersion: number };
 
 export interface AuctionEvent {
@@ -133,7 +140,8 @@ export type AuctionRejectionCode =
   | "INSUFFICIENT_PURSE"
   | "SQUAD_LIMIT"
   | "OVERSEAS_LIMIT"
-  | "MINIMUM_SQUAD_NOT_MET";
+  | "MINIMUM_SQUAD_NOT_MET"
+  | "LOT_WITHDRAWAL_DISABLED";
 
 export type AuctionCommandResult =
   | { readonly accepted: true; readonly state: AuctionState; readonly event: AuctionEvent }
@@ -165,6 +173,22 @@ function validateRuleset(ruleset: AuctionRuleset): void {
     throw new Error("maximumOverseasSquadSize is invalid");
   }
   if (!isSafeIntegerAtLeast(ruleset.bidIncrementLakhs, 1)) throw new Error("bidIncrementLakhs must be positive");
+  if (ruleset.allowAcceleratedLots !== undefined && typeof ruleset.allowAcceleratedLots !== "boolean") throw new Error("allowAcceleratedLots must be boolean when configured");
+  if (ruleset.allowLotWithdrawals !== undefined && typeof ruleset.allowLotWithdrawals !== "boolean") throw new Error("allowLotWithdrawals must be boolean when configured");
+  if (ruleset.bidIncrementBands !== undefined) {
+    if (!Array.isArray(ruleset.bidIncrementBands) || ruleset.bidIncrementBands.length === 0) throw new Error("bidIncrementBands must be a non-empty ordered list");
+    let previousUpperBound = 0;
+    ruleset.bidIncrementBands.forEach((band, index) => {
+      if (!isSafeIntegerAtLeast(band.incrementLakhs, 1)) throw new Error("bid increment band amount must be positive");
+      if (band.upToLakhs === null) {
+        if (index !== ruleset.bidIncrementBands!.length - 1) throw new Error("unbounded bid increment band must be last");
+      } else {
+        if (!isSafeIntegerAtLeast(band.upToLakhs, 1) || band.upToLakhs <= previousUpperBound) throw new Error("bid increment band bounds must be positive and strictly increasing");
+        previousUpperBound = band.upToLakhs;
+      }
+    });
+    if (ruleset.bidIncrementBands[ruleset.bidIncrementBands.length - 1]!.upToLakhs !== null) throw new Error("final bid increment band must be unbounded");
+  }
   if (!isSafeIntegerAtLeast(ruleset.evidence.effectiveSeason, 2008) || ruleset.evidence.effectiveSeason > ruleset.season || !ruleset.evidence.note.trim()) {
     throw new Error("ruleset evidence requires an effective season and note");
   }
@@ -297,6 +321,16 @@ function franchiseCanAcquire(state: AuctionState, franchise: AuctionFranchiseSta
   return null;
 }
 
+
+/** Returns the only legal next bid for the current lot, or null when no lot is open. */
+export function getRequiredBidAmount(state: AuctionState): number | null {
+  if (state.phase !== "LOT_OPEN" || !state.currentLot) return null;
+  if (state.currentLot.currentBidLakhs === null) return state.currentLot.openingPriceLakhs;
+  const currentBid = state.currentLot.currentBidLakhs;
+  const band = state.ruleset.bidIncrementBands?.find((item) => item.upToLakhs === null || currentBid < item.upToLakhs);
+  return currentBid + (band?.incrementLakhs ?? state.ruleset.bidIncrementLakhs);
+}
+
 export function applyAuctionCommand(state: AuctionState, command: AuctionCommand): AuctionCommandResult {
   if (!isSafeIntegerAtLeast(command.expectedVersion, 0)) {
     return reject(state, "INVALID_COMMAND", "expectedVersion must be a non-negative safe integer");
@@ -318,8 +352,11 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         return reject(state, "UNKNOWN_NATIONALITY", "player nationality must be known before overseas eligibility can be enforced");
       }
       if (state.soldTo[player.id]) return reject(state, "PLAYER_ALREADY_SOLD", "player has already been sold in this auction");
-      if (state.lotResults.some((result) => result.playerId === player.id)) {
-        return reject(state, "PLAYER_ALREADY_NOMINATED", "player has already had a lot in this auction; accelerated re-entry is not enabled");
+      const previousLots = state.lotResults.filter((result) => result.playerId === player.id);
+      if (previousLots.length > 0) {
+        const previous = previousLots[previousLots.length - 1]!;
+        const canReenter = command.accelerated === true && state.ruleset.allowAcceleratedLots === true && (previous.status === "UNSOLD" || previous.status === "WITHDRAWN");
+        if (!canReenter) return reject(state, "PLAYER_ALREADY_NOMINATED", "player has already had a lot; accelerated re-entry is not permitted by this ruleset");
       }
       if (Object.values(state.franchises).some((franchise) => franchise.squadPlayerIds.includes(player.id))) {
         return reject(state, "PLAYER_ALREADY_OWNED", "player is already present in a franchise squad");
@@ -336,6 +373,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         currentBidLakhs: null,
         currentBidderId: null,
         bidCount: 0,
+        attemptNumber: previousLots.length + 1,
       };
       return accept(state, command, { phase: "LOT_OPEN", currentLot }, "Player nominated; bidding opened at reserve price");
     }
@@ -348,9 +386,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         return reject(state, "ALREADY_HIGHEST_BIDDER", "a franchise cannot bid against its own standing bid");
       }
       const player = state.players[state.currentLot.playerId]!;
-      const requiredAmount = state.currentLot.currentBidLakhs === null
-        ? state.currentLot.openingPriceLakhs
-        : state.currentLot.currentBidLakhs + state.ruleset.bidIncrementLakhs;
+      const requiredAmount = getRequiredBidAmount(state)!;
       if (command.amountLakhs !== requiredAmount) {
         return reject(state, "BID_INCREMENT", "bid must equal the configured next increment of " + requiredAmount + " lakh");
       }
@@ -366,6 +402,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
           BID_INCREMENT: "bid increment is invalid", ALREADY_HIGHEST_BIDDER: "already highest bidder",
           INSUFFICIENT_PURSE: "franchise purse is insufficient", SQUAD_LIMIT: "squad maximum reached",
           OVERSEAS_LIMIT: "overseas squad maximum reached", MINIMUM_SQUAD_NOT_MET: "minimum squad size not met",
+          LOT_WITHDRAWAL_DISABLED: "lot withdrawal is disabled by this ruleset",
         };
         return reject(state, constraint, messages[constraint]);
       }
@@ -382,7 +419,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
       const lot = state.currentLot;
       if (lot.currentBidderId === null || lot.currentBidLakhs === null) {
         const result: AuctionLotResult = {
-          playerId: lot.playerId, status: "UNSOLD", winnerFranchiseId: null, soldPriceLakhs: null,
+          playerId: lot.playerId, status: "UNSOLD", winnerFranchiseId: null, soldPriceLakhs: null, attemptNumber: lot.attemptNumber,
         };
         return accept(state, command, {
           phase: "READY", currentLot: null, lotResults: [...state.lotResults, result],
@@ -398,7 +435,7 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         squadPlayerIds: [...winner.squadPlayerIds, player.id],
       };
       const result: AuctionLotResult = {
-        playerId: player.id, status: "SOLD", winnerFranchiseId: winner.id, soldPriceLakhs: lot.currentBidLakhs,
+        playerId: player.id, status: "SOLD", winnerFranchiseId: winner.id, soldPriceLakhs: lot.currentBidLakhs, attemptNumber: lot.attemptNumber,
       };
       return accept(state, command, {
         phase: "READY",
@@ -407,6 +444,15 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         soldTo: { ...state.soldTo, [player.id]: winner.id },
         lotResults: [...state.lotResults, result],
       }, "Lot sold; squad assignment and purse debit committed atomically");
+    }
+    case "WITHDRAW_LOT": {
+      if (state.phase !== "LOT_OPEN" || !state.currentLot) return reject(state, "INVALID_PHASE", "there is no open lot to withdraw");
+      if (state.ruleset.allowLotWithdrawals !== true) return reject(state, "LOT_WITHDRAWAL_DISABLED", "lot withdrawal is disabled by this ruleset");
+      const result: AuctionLotResult = {
+        playerId: state.currentLot.playerId, status: "WITHDRAWN", winnerFranchiseId: null,
+        soldPriceLakhs: null, attemptNumber: state.currentLot.attemptNumber,
+      };
+      return accept(state, command, { phase: "READY", currentLot: null, lotResults: [...state.lotResults, result] }, "Auctioneer withdrew the lot; no franchise was charged");
     }
     case "COMPLETE_AUCTION": {
       if (state.phase !== "READY" || state.currentLot) return reject(state, "INVALID_PHASE", "close the current lot before completing the auction");
