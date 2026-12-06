@@ -12,6 +12,19 @@ describe("Cricsheet archive download boundary", () => {
     expect(isValidZipArchive(Buffer.alloc(0))).toBe(false);
   });
 
+  it("uses a broadly compatible Accept header for the Cricsheet download endpoint", async () => {
+    let receivedHeaders;
+    await downloadZipWithRetry("https://example.test/archive.zip", {
+      maxAttempts: 1,
+      delayMs: 0,
+      fetchImpl: async (_url, options) => {
+        receivedHeaders = options.headers;
+        return { ok: true, status: 200, arrayBuffer: async () => zipHeader };
+      },
+    });
+    expect(receivedHeaders).toEqual({ Accept: "*/*" });
+  });
+
   it("retries a truncated or non-ZIP response and returns the first valid archive", async () => {
     let attempts = 0;
     const bytes = await downloadZipWithRetry("https://example.test/archive.zip", {
