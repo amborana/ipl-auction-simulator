@@ -26,6 +26,7 @@ test("creates a career, customises a player, negotiates and restores after reloa
   await expect(page.getByRole("button", { name: /Close signing window/ })).toBeEnabled();
   await page.getByRole("button", { name: /Close signing window/ }).click();
   await expect(page.getByText("SIGNING WINDOW COMPLETE")).toBeVisible();
+  await expect(page.getByText("0 / 2")).toBeVisible();
 });
 
 test("has no serious automated accessibility violations on the career setup screen", async ({ page }) => {
