@@ -36,13 +36,15 @@ const kochi = franchise("kochi-tuskers-kerala", "Kochi Tuskers Kerala", "Kochi",
 const pune = franchise("pune-warriors-india", "Pune Warriors India", "Pune", 6900);
 
 function withRenamedFranchises(year: number): IplFranchiseRecord[] {
-  const teams = originalEight.map((team) => ({ ...team }));
+  const teams = originalEight.map((team) => team.id === "royal-challengers-bangalore" && year >= 2024
+    ? { ...team, name: "Royal Challengers Bengaluru", city: "Bengaluru" }
+    : { ...team });
   if (year >= 2011 && year <= 2013) {
     teams.push(year === 2011 ? kochi : franchise("kochi-tuskers-kerala", "Kochi Tuskers Kerala", "Kochi", 7000));
     teams.push(pune);
     if (year >= 2012) teams.splice(teams.findIndex((team) => team.id === "kochi-tuskers-kerala"), 1);
   }
-  if (year === 2014 || year === 2015) {
+  if (year >= 2013 && year <= 2015) {
     teams.splice(teams.findIndex((team) => team.id === "deccan-chargers"), 1, sunrisers);
   }
   if (year === 2016 || year === 2017) {
