@@ -25,6 +25,7 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
     const firstMatch = {
       info: {
         season: "2007/08",
+        dates: ["2008-04-18"],
         registry,
         players: {
           "Team Alpha": ["Alice Batter", "Charlie Runner"],
@@ -46,6 +47,7 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
     const secondMatch = {
       info: {
         season: "2007/08",
+        dates: ["2008-04-19"],
         registry,
         players: {
           "Team Alpha": ["Alice Batter"],
@@ -54,8 +56,18 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
       },
       innings: [],
     };
+    const match2020 = {
+      info: { season: "2020/21", dates: ["2020-09-19"], registry, players: { "Team Alpha": ["Alice Batter"] } },
+      innings: [],
+    };
+    const match2021 = {
+      info: { season: "2020/21", dates: ["2021-04-09"], registry, players: { "Team Alpha": ["Alice Batter"] } },
+      innings: [],
+    };
     await writeFile(join(matches, "001.json"), JSON.stringify(firstMatch));
     await writeFile(join(matches, "002.json"), JSON.stringify(secondMatch));
+    await writeFile(join(matches, "003.json"), JSON.stringify(match2020));
+    await writeFile(join(matches, "004.json"), JSON.stringify(match2021));
 
     execFileSync(process.execPath, [importer, matches], {
       env: { ...process.env, CRICSHEET_OUTPUT_PATH: output },
@@ -63,7 +75,9 @@ test("imports season totals, non-striker dismissals and multi-team membership", 
     });
 
     const data = JSON.parse(await readFile(output, "utf8"));
-    assert.deepEqual(data.coverage, [2008]);
+    assert.deepEqual(data.coverage, [2008, 2020, 2021]);
+    assert.equal(data.playerSeasonRecords.find((record) => record.playerId === "player-alice" && record.season === 2020)?.matches, 1);
+    assert.equal(data.playerSeasonRecords.find((record) => record.playerId === "player-alice" && record.season === 2021)?.matches, 1);
     const charlie = data.playerSeasonRecords.find((record) => record.playerId === "player-charlie");
     assert.ok(charlie);
     assert.equal(charlie.matches, 2);
