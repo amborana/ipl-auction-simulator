@@ -1,6 +1,6 @@
 # Component 01 — Auction kernel and rules
 
-**Implementation status:** Not started  
+**Implementation status:** Implemented first slice in PR #33; full official auction procedure remains incomplete.  
 **Priority:** P0 — foundation  
 **Primary language:** TypeScript  
 **Runtime constraint:** Must run in Node tests without React or browser APIs.
@@ -149,3 +149,8 @@ The 2025–27 public regulations and 2026 playing conditions are documented in [
 ## 10. Exit criteria
 
 A headless auction completes without React; all commands pass central validation; money and squad invariants hold under property tests; event replay is deterministic; rule provenance is inspectable; no agent or UI can mutate authoritative state directly.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #33 provides a pure TypeScript kernel with immutable versioned state, fail-closed registration/nationality checks, integer-lakh purse accounting, squad/overseas constraints, nomination/bid/lot-close/completion transitions, event history and deterministic replay. The kernel rejects unknown or unregistered players and keeps official and simulated reserve-price bases distinct. Remaining gaps include season-specific bid-increment ladders, retention/RTM, accelerated lots, auctioneer timing, ties/withdrawals, overseas fee-cap treatment and salary/match-fee rules.
