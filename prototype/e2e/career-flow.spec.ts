@@ -4,9 +4,9 @@ import AxeBuilder from "@axe-core/playwright";
 test("creates a career, customises a player, negotiates and restores after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Maximum pre-auction signings").fill("2");
-  await page.getByRole("button", { name: /Coastal Comets/ }).click();
+  await page.getByLabel("Franchise to take over / replace").selectOption("chennai-super-kings");
   await page.getByRole("button", { name: /Create career/ }).click();
-  await expect(page.getByRole("heading", { name: "Coastal Comets" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chennai Super Kings" })).toBeVisible();
 
   await page.getByLabel("Player name").fill("Test Custom Prospect");
   await page.getByRole("button", { name: /Add custom player to market/ }).click();
