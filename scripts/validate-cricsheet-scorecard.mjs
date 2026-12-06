@@ -81,6 +81,8 @@ assertEqual(rcb.totalRuns, 177, "RCB total");
 assertEqual(rcb.wickets, 3, "RCB wickets");
 
 const expectedBatting = [
+  [kkr, ["Ajinkya Rahane", "AM Rahane"], 56, 31],
+  [kkr, ["Sunil Narine", "SP Narine"], 44, 26],
   [rcb, ["Virat Kohli", "V Kohli"], 59, 36],
   [rcb, ["Phil Salt", "Philip Salt", "P Salt", "PD Salt"], 56, 31],
   [rcb, ["Rajat Patidar", "R Patidar", "RM Patidar"], 34, 16],
