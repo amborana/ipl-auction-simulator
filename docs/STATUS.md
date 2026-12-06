@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06  
 **Overall status:** Gate 0 — stabilising and reviewing the current foundation  
-**Implementation:** Season-aware real IPL participant data, franchise setup, player discovery, pre-auction negotiation and local career persistence are implemented in the prototype branch. PR #28 remains draft and unmerged.
+**Implementation:** Season-aware real IPL participant data, franchise setup, player discovery, pre-auction negotiation and local career persistence are implemented in the prototype branch. PR #28 is ready for review and remains unmerged.
 
 ## Confirmed product and engineering direction
 - Game-first franchise strategy/management experience, not an unattended auto-simulator.
