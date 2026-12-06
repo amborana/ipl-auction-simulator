@@ -3,7 +3,9 @@ import {
   applyAuctionCommand,
   createAuctionState,
   getRequiredBidAmount,
+  replayAuction,
   type AuctionCommand,
+  type CreateAuctionInput,
   type AuctionPlayer,
   type AuctionState,
 } from "./engine/auction/kernel";
@@ -79,10 +81,10 @@ function buildStrategies(franchises: readonly AuctionRoomFranchise[]): Franchise
   }));
 }
 
-function createInitialState(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): AuctionState {
+function createInitialInput(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): CreateAuctionInput {
   if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
   const pursePerFranchiseLakhs = Math.max(1, ...franchises.map((item) => item.purseLakhs));
-  return createAuctionState({
+  return {
     auctionId: "phase-one-sandbox-" + season,
     seed: season * 100 + 36,
     ruleset: {
@@ -109,13 +111,14 @@ function createInitialState(season: number, franchises: readonly AuctionRoomFran
       preAuctionCommitmentsLakhs: pursePerFranchiseLakhs - Math.min(item.purseLakhs, pursePerFranchiseLakhs),
       matchingRightsPlayerIds: item.id === userFranchiseId ? ["sandbox-batter-01"] : [],
     })),
-  });
+  };
 }
 
 const money = (amount: number) => amount >= 100 ? "₹" + (amount / 100).toFixed(2) + " Cr" : "₹" + amount + " L";
 
 export default function AuctionRoom({ season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
-  const [auction, setAuction] = useState(() => createInitialState(season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
+  const [auctionInput, setAuctionInput] = useState(() => createInitialInput(season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
+  const [auction, setAuction] = useState(() => createAuctionState(auctionInput));
   const [auctionStarted, setAuctionStarted] = useState(false);
   const [retentionEnabled, setRetentionEnabled] = useState(false);
   const [retentionPriceLakhs, setRetentionPriceLakhs] = useState(200);
@@ -137,8 +140,29 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
 
   function startAuction() {
     if (retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))) return;
-    setAuction(createInitialState(season, franchises, userFranchiseId, { enabled: retentionEnabled, priceLakhs: retentionPriceLakhs }));
+    const input = createInitialInput(season, franchises, userFranchiseId, { enabled: retentionEnabled, priceLakhs: retentionPriceLakhs });
+    setAuctionInput(input);
+    setAuction(createAuctionState(input));
     setAuctionStarted(true);
+  }
+
+  function verifyDeterministicReplay() {
+    try {
+      const replayed = replayAuction(auctionInput, auction.events.map((event) => event.command));
+      const identical = replayed.version === auction.version &&
+        JSON.stringify(replayed.events) === JSON.stringify(auction.events) &&
+        JSON.stringify(replayed.franchises) === JSON.stringify(auction.franchises) &&
+        JSON.stringify(replayed.soldTo) === JSON.stringify(auction.soldTo) &&
+        JSON.stringify(replayed.lotResults) === JSON.stringify(auction.lotResults);
+      if (identical) {
+        setError("");
+        setNotice("Deterministic replay verified: event history, squads and purse balances match.");
+      } else {
+        setError("REPLAY_MISMATCH: replayed auction state differs from the saved result.");
+      }
+    } catch (error) {
+      setError("REPLAY_FAILED: " + (error instanceof Error ? error.message : "unknown replay error"));
+    }
   }
 
   function dispatch(command: AuctionCommand): boolean {
