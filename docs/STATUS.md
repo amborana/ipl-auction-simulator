@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** Foundation work and official IPL 2027 register ingestion are merged. Phase 1 playable auction delivery is in progress in draft PR #36.  
+**Overall status:** Foundation work and official IPL 2027 register ingestion are merged. Phase 1 playable auction implementation is complete in PR #36; the final exact-head CI run and merge are pending.  
 **Product mode:** Internal, non-commercial development. External distribution remains gated by data, likeness, branding and redistribution rights review.
 
 ## Integrated work
@@ -27,7 +27,7 @@ All implementation merges were performed in dependency order with merge commits.
 
 | PR | Capability | State |
 |---|---|---|
-| #36 | Phase 1 playable auction: lifecycle, rival agents, auction UX and mandatory 100% BDD/Selenium/unit DoD | Draft; not merge-ready |
+| #36 | Phase 1 playable auction: lifecycle, rival agents, live UX, persistence/replay and mandatory 100% BDD/Selenium/unit DoD | Implemented; final exact-head CI and merge pending |
 
 PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #35 are integrated.
 
@@ -38,9 +38,10 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 - Official IPL facts (registration, nationality, capped status, reserve price and rules) remain separate from simulated valuations, bids, career state and agent behaviour.
 - Real IPL identities are used only where season-specific sources support them. Do not infer missing facts or fuzzy-match ambiguous identities.
 - No trained ML is claimed. Deterministic heuristics and learning contracts are not trained models.
-- The auction kernel covers a bounded headless auction foundation. RTM/retentions, accelerated lots, auctioneer timing, tie/withdrawal handling and full official auction procedures remain future work.
+- Phase 1 adds a playable auction lifecycle: progressive increments, explicit pass, unsold/withdrawn lots, accelerated re-entry, retention accounting, matching rights/RTM, deterministic rival agents, live auction room, IndexedDB save/restore and deterministic replay. Auction rules are configurable simulation assumptions, not a claim to implement every official IPL procedure.
+- Official auction clocks, auctioneer timing, tie-breaking and season-specific official retention/RTM procedures remain future work until verified against versioned season rules.
 - IPL Men 2026 is the only executable cricket ruleset currently included. Contextual umpire decisions, full dismissal legality, strike changes, DLS and historical rulesets remain future work.
-- Match simulation, live auction UX, full season simulation, advanced scouting, youth development and franchise-context systems remain future work.
+- Ball-by-ball match simulation, full season simulation, advanced scouting, youth development and franchise-context systems remain future work.
 
 ## IPL 2027 official register
 
@@ -58,10 +59,10 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 - CI runs typecheck, unit/property tests, production build, Playwright browser E2E, Selenium browser checks and dependency audit.
 - The Windows workflow validates the setup scripts on a Windows runner. The winget installation path is not exercised when prerequisites are already installed.
 
-## Phase 1 completion gates
+## Phase 1 acceptance status
 
-1. Complete configurable auction lifecycle, including progressive increments, auctioneer withdrawal, accelerated lots, retentions and RTM/matching rights.
-2. Integrate nine differentiated rival strategies and deterministic explainable multi-agent bidding.
-3. Complete career hand-off, live auction room, save/reload, replay and final squad review.
-4. Meet 100% BDD acceptance-criteria traceability, 100% Selenium in-scope workflow coverage and 100% statement/branch/function/line coverage for critical domain modules.
-5. Keep the 259 unresolved 2027 identities out of automatic historical-stat joins and retain data/branding rights gates.
+- PR #36 contains 15 executable acceptance criteria with BDD, unit/property/integration and Selenium traceability. One domain-only stale-command criterion is intentionally not a browser workflow.
+- The critical auction kernel and rival-agent modules enforce 100% statement, branch, function and line coverage.
+- CI includes Selenium browser journeys, Playwright E2E with axe accessibility checks, responsive and keyboard interaction checks, Windows smoke, typecheck, build and dependency audit.
+- Final merge is gated on all checks passing for the exact PR head SHA.
+- Keep the 259 unresolved 2027 identities out of automatic historical-stat joins and retain data/branding rights gates.
