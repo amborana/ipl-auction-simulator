@@ -78,6 +78,14 @@ describe("deterministic multi-agent auction orchestration", () => {
     expect(runAgentAuction(input)).toEqual(runAgentAuction(input));
   });
 
+  it("does not consume inherited valuation entries from a caller-supplied map", () => {
+    const inherited = Object.create({ p1: estimatePlayerValue("p1", "ALL_ROUNDER", stats, 2026) }) as Record<string, ReturnType<typeof estimatePlayerValue>>;
+    const result = runAgentAuction({
+      initialState: createState(), nominationOrder: ["p1"], strategies, estimatesByPlayerId: inherited,
+    });
+    expect(result.state.lotResults[0]).toMatchObject({ status: "UNSOLD" });
+  });
+
   it("records unsold lots when no valuation is available", () => {
     const result = runAgentAuction({
       initialState: createState(), nominationOrder: ["p1"], strategies, estimatesByPlayerId: {},
