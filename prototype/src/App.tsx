@@ -302,6 +302,7 @@ export default function App() {
 
   if (market.phase === "CLOSED" && showAuctionRoom) return (
     <AuctionRoom
+      careerId={careerId}
       season={seasonYear}
       userFranchiseId={userFranchiseId}
       franchises={Object.values(market.franchises).map((team) => ({

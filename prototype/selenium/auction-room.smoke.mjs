@@ -170,7 +170,9 @@ try {
     request.onsuccess = () => {
       const db = request.result;
       const transaction = db.transaction("auctions", "readwrite");
-      transaction.objectStore("auctions").delete("phase-one-sandbox-2026-chennai-super-kings");
+      const store = transaction.objectStore("auctions");
+      const keysRequest = store.getAllKeys();
+      keysRequest.onsuccess = () => keysRequest.result.forEach((key) => store.delete(key));
       transaction.oncomplete = () => { db.close(); done({ ok: true }); };
       transaction.onerror = () => { db.close(); done({ ok: false, message: transaction.error?.message }); };
     };

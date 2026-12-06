@@ -33,6 +33,7 @@ export interface AuctionRoomFranchise {
   readonly purseLakhs: number;
 }
 interface AuctionRoomProps {
+  readonly careerId: string;
   readonly season: number;
   readonly userFranchiseId: string;
   readonly franchises: readonly AuctionRoomFranchise[];
@@ -93,11 +94,11 @@ function buildStrategies(franchises: readonly AuctionRoomFranchise[]): Franchise
   }));
 }
 
-function createInitialInput(season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): CreateAuctionInput {
+function createInitialInput(careerId: string, season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): CreateAuctionInput {
   if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
   const pursePerFranchiseLakhs = Math.max(1, ...franchises.map((item) => item.purseLakhs));
   return {
-    auctionId: "phase-one-sandbox-" + season + "-" + userFranchiseId,
+    auctionId: "phase-one-sandbox-" + careerId + "-" + season + "-" + userFranchiseId,
     seed: season * 100 + 36,
     ruleset: {
       id: "phase-one-sandbox-v1", season, format: "CUSTOM",
@@ -128,8 +129,8 @@ function createInitialInput(season: number, franchises: readonly AuctionRoomFran
 
 const money = (amount: number) => amount >= 100 ? "₹" + (amount / 100).toFixed(2) + " Cr" : "₹" + amount + " L";
 
-export default function AuctionRoom({ season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
-  const [auctionInput, setAuctionInput] = useState(() => createInitialInput(season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
+export default function AuctionRoom({ careerId, season, userFranchiseId, franchises, onExit }: AuctionRoomProps) {
+  const [auctionInput, setAuctionInput] = useState(() => createInitialInput(careerId, season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
   const [auction, setAuction] = useState(() => createAuctionState(auctionInput));
   const [auctionStarted, setAuctionStarted] = useState(false);
   const [savedAuction, setSavedAuction] = useState<AuctionSnapshot<AuctionSessionPayload> | null>(null);
@@ -228,7 +229,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
 
   function startAuction() {
     if (retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))) return;
-    const input = createInitialInput(season, franchises, userFranchiseId, { enabled: retentionEnabled, priceLakhs: retentionPriceLakhs });
+    const input = createInitialInput(careerId, season, franchises, userFranchiseId, { enabled: retentionEnabled, priceLakhs: retentionPriceLakhs });
     setAuctionInput(input);
     setAuction(createAuctionState(input));
     setAuctionStarted(true);
