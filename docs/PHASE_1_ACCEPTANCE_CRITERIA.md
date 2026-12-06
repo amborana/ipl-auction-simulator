@@ -9,9 +9,9 @@ This is the source-of-truth acceptance-criterion register for PR #36. Every crit
 | AC-AUC-003 | A player with unknown nationality is rejected before nomination; the state remains unchanged. | `@AC-AUC-003` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-004 | A stale command is rejected without mutating the current auction state or event history. | `@AC-AUC-004` | `auction-kernel.test.ts` | Domain-only; no user-facing stale-version control exists. |
 | AC-AUC-005 | Progressive bid increments follow the configured price bands and expose one legal next bid. | `@AC-AUC-005` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
-| AC-AUC-006 | Auctioneer withdrawal is ruleset-gated, does not debit a franchise, and permits accelerated re-entry only when explicitly enabled. | `@AC-AUC-006` | `phase1-edge-cases.test.ts` | Domain path; UI control not yet exposed. |
+| AC-AUC-006 | Auctioneer withdrawal is ruleset-gated, does not debit a franchise, and permits accelerated re-entry only when explicitly enabled. | `@AC-AUC-006` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-007 | A ruleset-enabled matching right can be exercised by its unique eligible holder at the standing bid, with atomic squad and purse updates. | `@AC-AUC-007` | `phase1-edge-cases.test.ts` | Domain path; RTM controls not yet exposed in sandbox UI. |
-| AC-AUC-008 | A matching-right holder can decline, after which the standing high bidder wins and the right expires. | `@AC-AUC-008` | `phase1-edge-cases.test.ts` | Domain path; RTM decline control not yet automated in Selenium. |
+| AC-AUC-008 | A matching-right holder can decline, after which the standing high bidder wins and the right expires. | `@AC-AUC-008` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-009 | Retained players are capped by the configured season rules, priced with provenance, and reconciled with other commitments and remaining purse. | `@AC-AUC-009` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
 
 ## Additional Phase 1 criteria not yet accepted

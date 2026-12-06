@@ -100,7 +100,28 @@ try {
   assert.match(log, /Fictional Retained Player 01/);
   assert.match(log, /Matching right exercised/);
   assert.match(log, /Matching right exercised/);
-  console.log("Selenium passed: career hand-off, auction launch, eligibility rejection, unsold lot, rival bidding, RTM exercise and final squads.");
+  await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
+  await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
+  await choosePlayer("Fictional Bowler 01");
+  await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.findElement(By.xpath("//button[contains(., 'Withdraw lot')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'WITHDRAWN')]")), 5_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Re-enter accelerated lot')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Lot attempt 2')]")), 5_000);
+  await settleCurrentLot({ bidForUser: false, exerciseRtm: false });
+  await choosePlayer("Fictional Batter 01");
+  await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Run rival bidding round')]")), 5_000);
+  await settleCurrentLot({ bidForUser: false, exerciseRtm: false });
+  const declineLog = await driver.findElement(By.css(".auction-room")).getText();
+  assert.match(declineLog, /WITHDRAWN/);
+  assert.match(declineLog, /Lot attempt 2/);
+  assert.match(declineLog, /Matching right declined/);
+  console.log("Selenium passed: retention planner, complete auction, RTM exercise and decline, withdrawal and accelerated re-entry.");
+
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
