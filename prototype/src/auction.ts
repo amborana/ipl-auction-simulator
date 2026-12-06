@@ -52,6 +52,10 @@ function assertNonNegativeInteger(value: number, field: string): void {
 
 export function runAuction(input: AuctionInput): AuctionResult {
   assertNonNegativeInteger(input.seed, "seed");
+  if (input.seed > 0xffff_ffff) throw new Error("seed must fit the unsigned 32-bit generator range");
+  if (!input.userMaxBidsLakhs || typeof input.userMaxBidsLakhs !== "object" || Array.isArray(input.userMaxBidsLakhs)) {
+    throw new Error("userMaxBidsLakhs must be a player-id map");
+  }
   if (!Number.isSafeInteger(input.bidIncrementLakhs) || input.bidIncrementLakhs <= 0) {
     throw new Error("bidIncrementLakhs must be a positive safe integer");
   }
@@ -100,7 +104,7 @@ export function runAuction(input: AuctionInput): AuctionResult {
 
       let maximum: number;
       if (franchise.id === input.userFranchiseId) {
-        const requested = input.userMaxBidsLakhs[player.id] ?? 0;
+        const requested = Object.hasOwn(input.userMaxBidsLakhs, player.id) ? input.userMaxBidsLakhs[player.id]! : 0;
         assertNonNegativeInteger(requested, "user maximum bid");
         maximum = Math.min(requested, available);
       } else {
