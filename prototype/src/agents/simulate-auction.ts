@@ -150,6 +150,7 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
     if (state.phase === "RTM_PENDING" && state.currentLot?.pendingMatchingRightFranchiseId) {
       const holderId = state.currentLot.pendingMatchingRightFranchiseId;
       const strategy = strategyByFranchise.get(holderId)!;
+      const price = state.currentLot.currentBidLakhs!;
       const estimate = Object.hasOwn(input.estimatesByPlayerId, playerId) ? input.estimatesByPlayerId[playerId] : undefined;
       const canExercise = shouldExerciseMatchingRight(state, holderId, strategy, estimate);
       const rtmCommand: AuctionCommand = {
