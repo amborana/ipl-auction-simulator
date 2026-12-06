@@ -42,6 +42,10 @@ Super-over deliveries are excluded from the standard IPL season aggregates. Boun
 - **2026 roster metadata**: [sachin-dul/openIPL](https://github.com/sachin-dul/openIPL), data licensed CC BY 4.0. Attribution: openIPL, with upstream data derived from Cricsheet. See the source repository's `LICENSE` and `DATA_DICTIONARY.md`.
 - The project does not copy CricArcade data, code, images, player ratings or simulation logic.
 
+## CI and local development
+
+The quality-gate workflow imports the Cricsheet archive before typechecking, running the application tests and building the prototype. It then uploads the generated player-season JSON and its audit report as a workflow artifact so reviewers can inspect the exact data used by that build. The generated dataset is not committed automatically: a fresh checkout still has the small empty bootstrap file until `npm run data:import:cricsheet` is run locally. This keeps source data regeneration explicit and avoids silently changing the checked-in database during routine builds.
+
 ## Validation
 
 The importer is a deterministic aggregation pipeline. The one-command import also runs a scorecard regression against IPL 2025 Match 1 (KKR v RCB): both team totals, Virat Kohli/Phil Salt/Rajat Patidar batting runs and balls faced, and Krunal Pandya/Josh Hazlewood bowling figures are checked against the [official IPL match report](https://www.iplt20.com/news/article/tata-ipl-2025-match-01-kkr-v-rcb-match-report). This is a focused regression check, not a substitute for broader multi-season scorecard validation. Before treating the generated file as a production release, compare additional player-season totals and best bowling figures against official scorecards, especially seasons with rain-shortened matches, player transfers, impact substitutes and incomplete source coverage. The output `coverage` field is authoritative for which seasons were actually present in the archive. The player pool represents season participants, not an official auction-registration or free-agent list; auction eligibility and retained-player status require separate season-specific official data.
