@@ -81,10 +81,10 @@ describe("seeded simulation stress", () => {
             expect(error instanceof Error ? error.message : String(error)).toMatch(/signing cap|available purse/);
           }
         }
-        const decision = resolvePlayerMarket(state, player.id);
-        state = decision.state;
-        if (decision.outcome === "COUNTERED" && decision.selectedOfferId) {
-          state = acceptPlayerCounter(state, decision.selectedOfferId);
+        const result = resolvePlayerMarket(state, player.id);
+        state = result.state;
+        if (result.decision.outcome === "COUNTERED" && result.decision.selectedOfferId) {
+          state = acceptPlayerCounter(state, result.decision.selectedOfferId);
         }
       }
       const assigned = Object.values(state.franchises).flatMap(f => f.signedPlayerIds);
