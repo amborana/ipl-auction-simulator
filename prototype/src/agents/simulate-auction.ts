@@ -99,7 +99,7 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
       }
       const franchiseId = franchiseIds[(turns + lotIndex) % franchiseIds.length]!;
       const strategy = strategyByFranchise.get(franchiseId)!;
-      const decision = decideFranchiseBid(state, strategy, input.estimatesByPlayerId[playerId]);
+      const decision = decideFranchiseBid(state, strategy, (Object.hasOwn(input.estimatesByPlayerId, playerId) ? input.estimatesByPlayerId[playerId] : undefined));
       turns += 1;
 
       if (decision.action === "BID" && decision.command) {
