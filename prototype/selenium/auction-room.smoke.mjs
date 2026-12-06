@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { Builder, By, until } from "selenium-webdriver";
+import { Builder, By, Key, until } from "selenium-webdriver";
 import chrome from "selenium-webdriver/chrome.js";
 import { chromium } from "@playwright/test";
 
@@ -29,9 +29,16 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
   await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 15_000);
   const heading = await driver.findElement(By.css("h1")).getText();
+  const liveMobileWidth = await driver.executeScript(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
+  assert.ok(liveMobileWidth.document <= liveMobileWidth.viewport, "live auction room overflows mobile viewport: " + JSON.stringify(liveMobileWidth));
   assert.equal(heading, "LIVE AUCTION ROOM");
   await driver.wait(until.elementLocated(By.css("input[aria-label='Retain fictional player']")), 10_000);
-  await driver.findElement(By.css("input[aria-label='Retain fictional player']")).click();
+  await driver.manage().window().setRect({ width: 390, height: 844 });
+  const mobileWidth = await driver.executeScript(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
+  assert.ok(mobileWidth.document <= mobileWidth.viewport, "auction retention screen overflows mobile viewport: " + JSON.stringify(mobileWidth));
+  const retentionToggle = await driver.findElement(By.css("input[aria-label='Retain fictional player']"));
+  await retentionToggle.sendKeys(Key.SPACE);
+  assert.equal(await retentionToggle.isSelected(), true, "retention toggle must be keyboard operable");
   await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Retained Player 01')]")), 5_000);
   const initialOptions = await driver.findElement(By.css("select[aria-label='Available player']")).getText();
@@ -73,7 +80,7 @@ try {
       if (!bidForUser && !explicitlyPassed) {
         const passButtons = await driver.findElements(By.xpath("//button[contains(., 'Pass and let rivals bid')]"));
         if (passButtons.length > 0) {
-          await passButtons[0].click();
+          await passButtons[0].sendKeys(Key.ENTER);
           explicitlyPassed = true;
           await driver.wait(async () => (await driver.findElement(By.css('.auction-room')).getText()).includes('Rival round complete'), 5_000);
           continue;
