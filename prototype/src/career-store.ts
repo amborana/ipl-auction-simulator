@@ -45,16 +45,30 @@ export class IndexedDbCareerStore<TState> implements CareerStore<TState> {
     if (typeof indexedDB === "undefined") return Promise.reject(new Error("IndexedDB is unavailable in this environment"));
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(DATABASE_NAME, CAREER_SCHEMA_VERSION);
+      let settled = false;
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
       };
       request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
         request.result.onversionchange = () => request.result.close();
+        settled = true;
         resolve(request.result);
       };
-      request.onerror = () => reject(request.error ?? new Error("Could not open career database"));
-      request.onblocked = () => reject(new Error("Career database upgrade is blocked by another open connection"));
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(request.error ?? new Error("Could not open career database"));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Career database upgrade is blocked by another open connection"));
+      };
     });
   }
 
