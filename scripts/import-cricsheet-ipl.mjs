@@ -24,9 +24,12 @@ if (files.length === 0) throw new Error("No JSON match files found in the suppli
 
 const seasons = new Map();
 
-function normalizeSeason(value) {
+function normalizeSeason(value, dates) {
   const text = String(value ?? "");
   if (text.includes("/")) {
+    const firstDate = Array.isArray(dates) ? dates[0] : dates;
+    const dateYear = Number(String(firstDate ?? "").slice(0, 4));
+    if (Number.isInteger(dateYear) && dateYear >= 2008 && dateYear <= 2100) return dateYear;
     const second = text.split("/")[1] ?? "";
     return Number(second.length === 2 ? "20" + second : second);
   }
@@ -36,7 +39,7 @@ function normalizeSeason(value) {
 for (const file of files) {
   const match = JSON.parse(await readFile(join(resolve(inputDir), file), "utf8"));
   const info = match.info ?? {};
-  const season = normalizeSeason(info.season ?? info.dates?.[0]);
+  const season = normalizeSeason(info.season ?? info.dates?.[0], info.dates);
   if (!Number.isInteger(season) || season < 2008 || season > 2100) continue;
 
   const nameToId = new Map(Object.entries(info.registry?.people ?? {}).map(([name, id]) => [name, id]));
