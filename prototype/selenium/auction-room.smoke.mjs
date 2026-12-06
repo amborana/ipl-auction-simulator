@@ -62,7 +62,12 @@ try {
   for (const playerName of remainingPlayers) {
     await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys(playerName);
     await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+    await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Run rival bidding round')]")), 5_000);
     await settleCurrentLot();
+  }
+  const availableSelect = await driver.findElement(By.css("select[aria-label='Available player']")).getText();
+  if (!(await driver.findElements(By.xpath("//button[contains(., 'Complete auction')]"))).length) {
+    throw new Error("Auction did not consume every pool entry. Remaining select options: " + availableSelect + "\\n" + (await driver.findElement(By.css(".auction-room")).getText()));
   }
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Complete auction')]")), 10_000);
   await driver.findElement(By.xpath("//button[contains(., 'Complete auction')]")).click();

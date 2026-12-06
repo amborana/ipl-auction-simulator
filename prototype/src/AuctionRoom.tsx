@@ -126,6 +126,8 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   function nominate() {
     if (!dispatch({ type: "NOMINATE", playerId: selectedPlayerId, expectedVersion: auction.version })) return;
     setDecisions((current) => [...current, "You nominated " + auction.players[selectedPlayerId]!.displayName + "."]);
+    const nextPlayer = availablePlayers.find((player) => player.id !== selectedPlayerId);
+    if (nextPlayer) setSelectedPlayerId(nextPlayer.id);
   }
 
   function placeUserBid() {
