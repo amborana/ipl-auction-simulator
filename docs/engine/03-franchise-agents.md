@@ -1,6 +1,6 @@
 # Component 03 — Franchise agents and bidding intelligence
 
-**Implementation status:** Not started  
+**Implementation status:** Deterministic heuristic baseline implemented in PR #34; learning is not implemented.  
 **Priority:** P1 — depends on kernel, player estimates and franchise context  
 **Primary language:** TypeScript.
 
@@ -103,3 +103,8 @@ Represent beliefs with uncertainty and update them only after public events. The
 ## 10. Exit criteria
 
 At least ten independently configured agents can participate in a complete headless auction; decisions differ for strategic reasons rather than only random noise; each decision is explainable; no agent can bypass the kernel; multi-seed benchmark results are reproducible.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #34 provides independent franchise strategy configurations, role-need/risk/aggression/purse-reserve calculations, public-state rival-demand heuristics and a deterministic ten-franchise auction runner. Agents propose kernel commands and cannot mutate auction state directly. This is a rules/statistics baseline, not trained ML, not a model of private IPL franchise intent and not a learned policy. More realistic opportunity cost, player development and opponent beliefs remain future work.
