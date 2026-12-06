@@ -135,8 +135,14 @@ export function decideFranchiseBid(
   if (state.currentLot.currentBidderId === franchise.id) {
     return pass("ALREADY_HIGHEST_BIDDER", ["The franchise is already the high bidder and will not bid against itself."]);
   }
+  if (!Number.isSafeInteger(estimate.confidenceBps) || estimate.confidenceBps < 0 || estimate.confidenceBps > 10_000) {
+    return pass("NO_ESTIMATE", ["Valuation confidence is outside the supported 0–10,000 basis-point range."]);
+  }
   if (estimate.simulatedValueLakhs === null || estimate.confidenceBps === 0) {
     return pass("NO_ESTIMATE", ["No sufficiently supported simulated value is available; the agent will not invent a price."]);
+  }
+  if (!Number.isSafeInteger(estimate.simulatedValueLakhs) || estimate.simulatedValueLakhs < 1) {
+    return pass("NO_ESTIMATE", ["The supplied simulated value is not a positive safe integer lakh amount."]);
   }
 
   const player = state.players[state.currentLot.playerId]!;
@@ -149,6 +155,9 @@ export function decideFranchiseBid(
   const aggressionPremiumBps = Math.round(strategy.maximumAggressionPremiumBps * strategy.aggressionBps / 10_000);
   const totalPremiumBps = needPremiumBps + riskPremiumBps + aggressionPremiumBps;
   const maximumWillingnessToPayLakhs = Math.round(estimate.simulatedValueLakhs * (10_000 + totalPremiumBps) / 10_000);
+  if (!Number.isSafeInteger(maximumWillingnessToPayLakhs)) {
+    return pass("NO_ESTIMATE", ["The strategy-adjusted valuation exceeds the safe integer lakh range."]);
+  }
   const budgetCeilingLakhs = Math.max(0, franchise.remainingPurseLakhs - strategy.purseReserveLakhs);
   const requiredBidLakhs = state.currentLot.currentBidLakhs === null
     ? state.currentLot.openingPriceLakhs
