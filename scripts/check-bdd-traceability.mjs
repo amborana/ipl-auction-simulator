@@ -8,6 +8,9 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) 
 });
 const files = walk(root.pathname);
 if (files.length === 0) throw new Error("No Gherkin feature files found.");
+const criteriaPath = new URL("../docs/PHASE_1_ACCEPTANCE_CRITERIA.md", import.meta.url);
+const criteriaText = readFileSync(criteriaPath, "utf8");
+const documentedIds = new Set([...criteriaText.matchAll(/\b(AC-[A-Z0-9-]+)\b/g)].map((match) => match[1]));
 const ids = new Set();
 const missing = [];
 for (const file of files) {
@@ -23,5 +26,7 @@ for (const file of files) {
     }
   }
 }
+for (const id of documentedIds) if (!ids.has(id)) missing.push("Acceptance criterion " + id + " has no executable Gherkin scenario.");
+for (const id of ids) if (!documentedIds.has(id)) missing.push("Gherkin scenario references undocumented acceptance criterion " + id + ".");
 if (missing.length) throw new Error(missing.join("\n"));
 console.log("BDD traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files.");

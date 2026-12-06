@@ -31,9 +31,11 @@ const demoPlayers: readonly AuctionPlayer[] = [
   { id: "sandbox-bowler-02", displayName: "Fictional Bowler 02", role: "BOWLER", nationality: "OVERSEAS", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 75, basis: "SIMULATED" } },
   { id: "sandbox-allrounder-01", displayName: "Fictional All-rounder 01", role: "ALL_ROUNDER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } },
   { id: "sandbox-keeper-01", displayName: "Fictional Wicketkeeper 01", role: "WICKET_KEEPER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 50, basis: "SIMULATED" } },
+  { id: "sandbox-unverified-01", displayName: "Fictional Prospect · Unknown Nationality", role: "UNCLASSIFIED", nationality: "UNKNOWN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 20, basis: "SIMULATED" } },
+  { id: "sandbox-unvalued-01", displayName: "Fictional Prospect · No Valuation", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 20, basis: "SIMULATED" } },
 ];
 
-const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.fromEntries(demoPlayers.map((player, index) => [
+const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.fromEntries(demoPlayers.filter((player) => player.id !== "sandbox-unvalued-01").map((player, index) => [
   player.id,
   {
     playerId: player.id, evaluationSeason: 2027, role: player.role,

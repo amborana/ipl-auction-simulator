@@ -30,6 +30,16 @@ try {
   await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 15_000);
   const heading = await driver.findElement(By.css("h1")).getText();
   assert.equal(heading, "Live Auction Room");
+  const playerSelect = await driver.findElement(By.css("select[aria-label='Available player']"));
+  await playerSelect.sendKeys("Fictional Prospect · Unknown Nationality");
+  await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
+  assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /UNKNOWN_NATIONALITY/);
+  await playerSelect.sendKeys("Fictional Prospect · No Valuation");
+  await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
+  await playerSelect.sendKeys("Fictional Batter 01");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Place bid')]")), 10_000);
   const firstBid = await driver.findElement(By.xpath("//button[contains(., 'Place bid')]")).getText();
@@ -40,6 +50,7 @@ try {
   const log = await driver.findElement(By.css(".auction-room")).getText();
   assert.match(log, /Bid and decision log/);
   assert.match(log, /Fictional Batter 01/);
+  assert.match(log, /Unknown nationality/);
   console.log("Selenium passed: career hand-off, auction launch, nomination, user bid and rival-agent round.");
 } finally {
   if (driver) await driver.quit();

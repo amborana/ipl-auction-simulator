@@ -1,0 +1,25 @@
+# Phase 1 acceptance criteria and traceability
+
+This is the source-of-truth acceptance-criterion register for PR #36. Every criterion must have a tagged executable Gherkin scenario and linked automated tests before the PR can leave draft.
+
+| ID | Acceptance criterion | BDD scenario | Unit/property coverage | Selenium journey |
+|---|---|---|---|---|
+| AC-AUC-001 | A registered, nationality-verified player can be nominated, receive legal increment bids, and be sold atomically to the highest bidder. | `@AC-AUC-001` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
+| AC-AUC-002 | A lot with no accepted bids closes as unsold without changing any franchise purse or squad. | `@AC-AUC-002` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
+| AC-AUC-003 | A player with unknown nationality is rejected before nomination; the state remains unchanged. | `@AC-AUC-003` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
+| AC-AUC-004 | A stale command is rejected without mutating the current auction state or event history. | `@AC-AUC-004` | `auction-kernel.test.ts` | Domain-only; no user-facing stale-version control exists. |
+
+## Additional Phase 1 criteria not yet accepted
+
+These remain in PR scope and must be added to this register, with BDD, unit/property/integration and Selenium coverage, before Phase 1 can be declared complete:
+
+- Configurable bid increments and season/format ruleset evidence.
+- Retentions and purse deductions.
+- RTM/matching rights and explicit decline/exercise paths.
+- Auctioneer withdrawals, accelerated lots and unsold re-entry.
+- Nine differentiated rival strategies and deterministic multi-agent turns.
+- User nomination, bidding, pass/continue, lot settlement, completion and final results.
+- Career-to-auction hand-off, save/reload and replay of an in-progress auction.
+- Accessibility, keyboard operation, mobile layout and actionable error recovery.
+
+No item in the additional list is considered implemented merely because a design note or test fixture exists.
