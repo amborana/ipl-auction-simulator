@@ -39,7 +39,7 @@ const franchises = [
 ];
 function makeInput(overrides: Omit<Partial<CreateAuctionInput>, "ruleset"> & { ruleset?: Partial<AuctionRuleset> } = {}): CreateAuctionInput {
   return {
-    auctionId: "edge-auction", seed: 7, ruleset: { ...ruleset, ...overrides.ruleset },
+    auctionId: overrides.auctionId ?? "edge-auction", seed: overrides.seed ?? 7, ruleset: { ...ruleset, ...overrides.ruleset },
     players: overrides.players ?? players,
     franchises: overrides.franchises ?? franchises,
   };
@@ -161,7 +161,7 @@ describe("auction kernel validation branch coverage", () => {
 
   it("rejects initial squads above roster size, duplicated ownership, overseas overflow and fewer than two franchises", () => {
     expect(() => createAuctionState(makeInput({
-      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      ruleset: { ...ruleset, maximumSquadSize: 1, maximumOverseasSquadSize: 1 },
       franchises: [{ ...franchises[0]!, initialSquadPlayerIds: ["indian", "overseas"] }, franchises[1]!],
     }))).toThrow(/maximumSquadSize/);
     expect(() => createAuctionState(makeInput({
@@ -266,7 +266,7 @@ describe("auction command rejection and completion paths", () => {
       .toMatchObject({ accepted: false, code: "INSUFFICIENT_PURSE" });
 
     const squadLimited = open(makeState({
-      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      ruleset: { ...ruleset, maximumSquadSize: 1, maximumOverseasSquadSize: 1 },
       franchises: [
         franchises[0]!,
         { ...franchises[1]!, initialSquadPlayerIds: ["overseas"] },
@@ -354,7 +354,7 @@ describe("franchise bidder validation and decision branches", () => {
     ] });
     expect(estimateRivalDemand(noPurse, "indian", "beta")).toEqual([]);
     const full = makeState({
-      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      ruleset: { ...ruleset, maximumSquadSize: 1, maximumOverseasSquadSize: 1 },
       franchises: [
         { ...franchises[0]!, initialSquadPlayerIds: ["indian"] },
         franchises[1]!,
@@ -428,7 +428,7 @@ describe("franchise bidder validation and decision branches", () => {
   it("fails closed when a valid proposal is rejected by the authoritative kernel", () => {
     const held = { id: "held-batter", displayName: "Held Batter", role: "BATTER" as const, nationality: "INDIAN" as const, registrationStatus: "RETAINED" as const, basePrice: { amountLakhs: 50, basis: "SIMULATED" as const } };
     const state = open(makeState({
-      ruleset: { ...ruleset, maximumSquadSize: 1 },
+      ruleset: { ...ruleset, maximumSquadSize: 1, maximumOverseasSquadSize: 1 },
       players: [...players, held],
       franchises: [
         { ...franchises[0]!, initialSquadPlayerIds: ["held-batter"] },
