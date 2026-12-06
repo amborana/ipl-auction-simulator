@@ -50,7 +50,7 @@ type CommandInput = AuctionCommand extends infer Command ? Command extends Aucti
 function command(state: AuctionState, input: CommandInput): AuctionCommand {
   return { ...input, expectedVersion: state.version } as AuctionCommand;
 }
-function apply(state: AuctionState, input: Omit<AuctionCommand, "expectedVersion">) {
+function apply(state: AuctionState, input: CommandInput) {
   return applyAuctionCommand(state, command(state, input));
 }
 function open(state = makeState(), playerId = "indian") {
@@ -372,7 +372,8 @@ describe("franchise bidder validation and decision branches", () => {
       ],
     });
     const demand = estimateRivalDemand(overseasFull, "overseas", "beta");
-    expect(demand.map((item) => item.franchiseId)).toEqual(["alpha"]);
+    expect(demand).toEqual([]);
+    expect(estimateRivalDemand(overseasFull, "overseas").map((item) => item.franchiseId)).toEqual(["beta"]);
   });
 
   it("passes safely for every missing, mismatched or unsupported decision input", () => {

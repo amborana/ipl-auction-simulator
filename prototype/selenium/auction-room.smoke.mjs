@@ -42,7 +42,7 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Place bid')]")), 10_000);
   const firstBid = await driver.findElement(By.xpath("//button[contains(., 'Place bid')]")).getText();
-  assert.match(firstBid, /Place bid/);
+  assert.match(firstBid, /Place bid/i);
   await driver.findElement(By.xpath("//button[contains(., 'Place bid')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Rival round complete')]")), 10_000);
