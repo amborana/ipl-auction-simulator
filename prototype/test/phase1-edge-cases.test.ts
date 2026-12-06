@@ -723,6 +723,26 @@ describe("ruleset-configured matching rights", () => {
       .toMatchObject({ accepted: false, code: "INSUFFICIENT_PURSE" });
   });
 
+  it("rejects exercise when the holder is missing or its matching right has expired", () => {
+    const pending = pendingRtm();
+    const noRight = {
+      ...pending,
+      franchises: {
+        ...pending.franchises,
+        beta: { ...pending.franchises.beta!, matchingRightsPlayerIds: [] },
+      },
+    } as AuctionState;
+    expect(apply(noRight, { type: "EXERCISE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "MATCHING_RIGHT_NOT_AVAILABLE" });
+    const franchisesWithoutHolder = { ...pending.franchises };
+    delete franchisesWithoutHolder.beta;
+    const noHolder = { ...pending, franchises: franchisesWithoutHolder } as AuctionState;
+    expect(apply(noHolder, { type: "EXERCISE_RTM", franchiseId: "beta" }))
+      .toMatchObject({ accepted: false, code: "MATCHING_RIGHT_NOT_AVAILABLE" });
+    expect(apply(pending, { type: "DECLINE_RTM", franchiseId: "alpha" }))
+      .toMatchObject({ accepted: false, code: "MATCHING_RIGHT_NOT_AVAILABLE" });
+  });
+
   it("rejects RTM commands outside the pending phase and malformed pending decline state", () => {
     const ready = makeState();
     expect(apply(ready, { type: "EXERCISE_RTM", franchiseId: "beta" }))
