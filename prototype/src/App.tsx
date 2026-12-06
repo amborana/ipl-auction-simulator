@@ -124,13 +124,13 @@ export default function App() {
     [market, userFranchiseId],
   );
   const players = market ? Object.values(market.players) : [];
-  const teamOptions = useMemo(() => [...new Set(players.map((player) => player.team).filter((team): team is string => Boolean(team)))].sort(), [players]);
+  const teamOptions = useMemo(() => [...new Set(players.flatMap((player) => player.teams ?? (player.team ? [player.team] : [])))].sort(), [players]);
   const filteredPlayers = useMemo(() => {
     const query = playerSearch.trim().toLocaleLowerCase();
     const filtered = players.filter((player) => {
-      const matchesQuery = !query || `${player.displayName} ${player.team ?? ""} ${player.role}`.toLocaleLowerCase().includes(query);
+      const matchesQuery = !query || `${player.displayName} ${(player.teams ?? (player.team ? [player.team] : [])).join(" ")} ${player.role}`.toLocaleLowerCase().includes(query);
       const matchesRole = roleFilter === "ALL" || player.role === roleFilter;
-      const matchesTeam = teamFilter === "ALL" || (teamFilter === "UNASSIGNED" ? !player.team : player.team === teamFilter);
+      const playerTeams = player.teams ?? (player.team ? [player.team] : []);\n      const matchesTeam = teamFilter === "ALL" || (teamFilter === "UNASSIGNED" ? playerTeams.length === 0 : playerTeams.includes(teamFilter));
       const hasStats = Boolean(player.seasonStats);
       const matchesStats = statsFilter === "ALL" || (statsFilter === "WITH_STATS" ? hasStats : !hasStats);
       return matchesQuery && matchesRole && matchesTeam && matchesStats;
@@ -331,12 +331,12 @@ export default function App() {
           <div className="player-list">
             {filteredPlayers.length === 0 && <p className="empty-results">No players match those filters. Try clearing one or more filters.</p>}
             {filteredPlayers.map((player) => <button key={player.id} type="button" className={selectedPlayerId === player.id ? "player-row selected" : "player-row"} onClick={() => { setSelectedPlayerId(player.id); setSalary(player.expectedSalaryLakhs); }}>
-              <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{roleLabel(player.role)} · {player.seasonMatches ?? 0} matches{player.team ? ` · ${player.team}` : ""} · Game estimate {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
+              <span className="avatar">{player.displayName.split(" ").map((part) => part[0]).join("")}</span><span className="player-info"><strong>{player.displayName}</strong><small>{roleLabel(player.role)} · {player.seasonMatches ?? 0} matches{(player.teams?.length ? player.teams.join(" / ") : player.team) ? ` · ${player.teams?.length ? player.teams.join(" / ") : player.team}` : ""} · Game estimate {money(player.expectedSalaryLakhs)}</small></span><span className="arrow">↗</span>
             </button>)}
           </div>
           <div className="player-detail">
             <p className="eyebrow">PLAYER PROFILE</p><h3>{selectedPlayer?.displayName}</h3>
-            <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{selectedPlayer?.team ? ` · ${selectedPlayer.team}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
+            <p className="muted">{selectedPlayer ? roleLabel(selectedPlayer.role) : ""}{(selectedPlayer?.teams?.length ? selectedPlayer.teams.join(" / ") : selectedPlayer?.team) ? ` · ${selectedPlayer.teams?.length ? selectedPlayer.teams.join(" / ") : selectedPlayer?.team}` : ""} · {selectedPlayer?.seasonMatches ?? 0} IPL {seasonYear} appearances</p>
             {selectedPlayer?.seasonStats ? <div className="real-stat-grid">
               <span><small>Runs</small><b>{selectedPlayer.seasonStats.batting.runs}</b></span>
               <span><small>Batting average</small><b>{statValue(selectedPlayer.seasonStats.batting.average)}</b></span>
