@@ -60,6 +60,7 @@ export interface PlayerAgentProfile {
   readonly customCreated?: boolean;
   readonly seasonStats?: PlayerSeasonStats;
   readonly team?: string;
+  readonly teams?: readonly string[];
   readonly seasonMatches?: number;
   readonly dataOrigin?: "REAL" | "FICTIONAL";
   readonly roleBasis?: "VERIFIED_SOURCE" | "STATISTICAL_ESTIMATE" | "USER_CREATED";
