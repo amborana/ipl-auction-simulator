@@ -104,4 +104,51 @@ for (const [player, wickets, runs] of [
   assertEqual(actual.wickets, wickets, player + " wickets");
   assertEqual(actual.runs, runs, player + " runs conceded");
 }
-console.log("PASS: IPL 2025 Match 1 KKR v RCB totals, three batter innings and two bowling figures match the official scorecard.");
+// Independent second-season check: IPL 2024 Final, KKR v SRH (26 May 2024).
+// Official report: https://www.iplt20.com/news/article/tata-ipl-2024-final-kkr-vs-srh-match-report
+const finalCandidates = [];
+for (const file of files) {
+  const match = JSON.parse(await readFile(join(resolve(directory), file), "utf8"));
+  const info = match.info ?? {};
+  if ((info.dates ?? []).includes("2024-05-26") &&
+      (info.teams ?? []).includes("Kolkata Knight Riders") &&
+      (info.teams ?? []).includes("Sunrisers Hyderabad")) finalCandidates.push(match);
+}
+if (finalCandidates.length !== 1) {
+  throw new Error("Expected exactly one KKR v SRH IPL 2024 Final on 2024-05-26; found " + finalCandidates.length);
+}
+const finalInnings = new Map();
+for (const innings of finalCandidates[0].innings ?? []) {
+  if (innings.super_over) continue;
+  let totalRuns = 0;
+  let wickets = 0;
+  const batters = new Map();
+  for (const over of innings.overs ?? []) {
+    for (const delivery of over.deliveries ?? []) {
+      const batterRuns = Number(delivery.runs?.batter ?? 0);
+      totalRuns += Number(delivery.runs?.total ?? batterRuns);
+      const batter = batters.get(delivery.batter) ?? { runs: 0, balls: 0 };
+      batter.runs += batterRuns;
+      if (countsAsBallFaced(delivery.extras ?? {})) batter.balls += 1;
+      batters.set(delivery.batter, batter);
+      wickets += (delivery.wickets ?? []).length;
+    }
+  }
+  finalInnings.set(innings.team, { totalRuns, wickets, batters });
+}
+const finalKkr = finalInnings.get("Kolkata Knight Riders");
+const finalSrh = finalInnings.get("Sunrisers Hyderabad");
+if (!finalKkr || !finalSrh) throw new Error("Missing KKR or SRH innings in IPL 2024 Final");
+assertEqual(finalSrh.totalRuns, 113, "IPL 2024 Final SRH total");
+assertEqual(finalKkr.totalRuns, 114, "IPL 2024 Final KKR total");
+assertEqual(finalKkr.wickets, 2, "IPL 2024 Final KKR wickets");
+assertEqual(finalSrh.wickets, 10, "IPL 2024 Final SRH wickets");
+const venkatesh = findPlayer(finalKkr.batters, ["Venkatesh Iyer", "V Iyer"]);
+if (!venkatesh) throw new Error("Missing Venkatesh Iyer in IPL 2024 Final scorecard");
+assertEqual(venkatesh.runs, 52, "Venkatesh Iyer IPL 2024 Final runs");
+assertEqual(venkatesh.balls, 26, "Venkatesh Iyer IPL 2024 Final balls faced");
+const gurbaz = findPlayer(finalKkr.batters, ["Rahmanullah Gurbaz", "R Gurbaz"]);
+if (!gurbaz) throw new Error("Missing Rahmanullah Gurbaz in IPL 2024 Final scorecard");
+assertEqual(gurbaz.runs, 39, "Rahmanullah Gurbaz IPL 2024 Final runs");
+
+console.log("PASS: IPL 2025 Match 1 KKR v RCB and IPL 2024 Final KKR v SRH scorecard totals and selected player figures match official IPL reports.");
