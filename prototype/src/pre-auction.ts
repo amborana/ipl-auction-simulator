@@ -411,8 +411,9 @@ function clampBps(value: number): number {
 }
 
 function scoreOffer(state: PreAuctionState, offer: NegotiationOffer): number {
-  const player = state.players[offer.playerId]!;
-  const franchise = state.franchises[offer.franchiseId]!;
+  const player = Object.hasOwn(state.players, offer.playerId) ? state.players[offer.playerId] : undefined;
+  const franchise = Object.hasOwn(state.franchises, offer.franchiseId) ? state.franchises[offer.franchiseId] : undefined;
+  if (!player || !franchise) throw new Error("Offer references an unknown player or franchise");
   const salary = clampBps((offer.terms.salaryLakhs / player.expectedSalaryLakhs) * 10_000);
   const opportunity = franchise.roleOpportunityBps[player.role] ?? 5_000;
   const culture = franchise.cultureFitBpsByPlayerId?.[player.id] ?? 5_000;
@@ -507,7 +508,8 @@ export function resolvePlayerMarket(
     };
   }
 
-  const franchise = state.franchises[offer.franchiseId]!;
+  const franchise = Object.hasOwn(state.franchises, offer.franchiseId) ? state.franchises[offer.franchiseId] : undefined;
+  if (!franchise) throw new Error("Offer references an unknown franchise");
   const committed = Object.values(state.offers)
     .filter((candidate) => candidate.franchiseId === franchise.id && candidate.status === "ACCEPTED")
     .reduce((sum, candidate) => sum + candidate.terms.salaryLakhs, 0);
@@ -651,7 +653,7 @@ export function getFranchiseSigningSummary(
   state: PreAuctionState,
   franchiseId: string,
 ): { readonly signedCount: number; readonly rosterCount: number; readonly signingLimit: number; readonly committedPurseLakhs: number; readonly reservedPurseLakhs: number; readonly availablePurseLakhs: number } {
-  const franchise = state.franchises[franchiseId];
+  const franchise = Object.hasOwn(state.franchises, franchiseId) ? state.franchises[franchiseId] : undefined;
   if (!franchise) throw new Error("Unknown franchise");
   const committedPurseLakhs = acceptedPurse(state, franchiseId);
   const reservedPurseLakhs = reservedPurse(state, franchiseId);
