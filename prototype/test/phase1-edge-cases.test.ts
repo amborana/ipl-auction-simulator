@@ -972,6 +972,31 @@ describe("season-configured retentions and purse reconciliation", () => {
     }))).toThrow(/retention price basis/);
   });
 
+  it("rejects retention totals that exceed the safe integer range", () => {
+    const secondRetained = {
+      id: "retained-2", displayName: "Retained Two", role: "BOWLER" as const,
+      nationality: "INDIAN" as const, registrationStatus: "RETAINED" as const,
+      basePrice: { amountLakhs: 100, basis: "SIMULATED" as const },
+    };
+    expect(() => createAuctionState(makeInput({
+      ruleset: { ...ruleset, maximumRetentionsPerFranchise: 2 },
+      players: [...players, secondRetained],
+      franchises: [
+        {
+          ...franchises[0]!, remainingPurseLakhs: 0,
+          initialSquadPlayerIds: ["retained", "retained-2"],
+          retainedPlayerIds: ["retained", "retained-2"],
+          retentionPricesByPlayerId: {
+            retained: { amountLakhs: Number.MAX_SAFE_INTEGER, basis: "SIMULATED" },
+            "retained-2": { amountLakhs: Number.MAX_SAFE_INTEGER, basis: "SIMULATED" },
+          },
+          preAuctionCommitmentsLakhs: 0,
+        },
+        franchises[1]!,
+      ],
+    }))).toThrow(/retention spend exceeds safe integer range/);
+  });
+
   it("rejects invalid pre-auction commitments and purse reconciliation", () => {
     expect(() => createAuctionState(makeInput({
       franchises: [{ ...franchises[0]!, preAuctionCommitmentsLakhs: -1 }, franchises[1]!],

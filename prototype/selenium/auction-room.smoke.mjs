@@ -30,6 +30,12 @@ try {
   await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 15_000);
   const heading = await driver.findElement(By.css("h1")).getText();
   assert.equal(heading, "LIVE AUCTION ROOM");
+  await driver.wait(until.elementLocated(By.css("input[aria-label='Retain fictional player']")), 10_000);
+  await driver.findElement(By.css("input[aria-label='Retain fictional player']")).click();
+  await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Retained Player 01')]")), 5_000);
+  const initialOptions = await driver.findElement(By.css("select[aria-label='Available player']")).getText();
+  assert.doesNotMatch(initialOptions, /Fictional Retained Player 01/);
   async function choosePlayer(name) {
     await driver.executeScript((playerName) => {
       const select = document.querySelector("select[aria-label='Available player']");
