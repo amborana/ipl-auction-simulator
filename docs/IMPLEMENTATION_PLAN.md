@@ -64,7 +64,7 @@ Platform/store compliance, privacy and terms, customer support, crash reporting 
 9. Build responsive shell and tokens.
 10. Build career creation flow.
 11. Implement local save/load and export.
-12. Create fictional test dataset and validation.
+12. Create isolated test fixtures and validation.
 13. Add season-aware IPL franchise history and custom replacement invariants.
 14. Bundle the sourced 2026 participant roster and connect season-scoped real player profiles to the pre-auction market.
 15. Import Cricsheet player-season batting and bowling aggregates for all available seasons; keep simulated valuations separate from factual statistics.
