@@ -17,16 +17,15 @@ export function formatCricketOvers(legalBalls) {
   return `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
 }
 
-const NON_BOWLER_CREDIT_DISMISSALS = new Set([
-  "run out",
-  "retired hurt",
-  "obstructing the field",
-  "retired out",
-  "handled the ball",
-  "hit the ball twice",
-  "timed out",
+const BOWLER_CREDIT_DISMISSALS = new Set([
+  "bowled",
+  "caught",
+  "caught and bowled",
+  "lbw",
+  "stumped",
+  "hit wicket",
 ]);
 
 export function isBowlerCreditedDismissal(kind) {
-  return !NON_BOWLER_CREDIT_DISMISSALS.has(String(kind ?? "").toLowerCase());
+  return BOWLER_CREDIT_DISMISSALS.has(String(kind ?? "").trim().toLowerCase());
 }
