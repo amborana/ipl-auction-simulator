@@ -89,6 +89,13 @@ describe("role-weighted player valuation", () => {
     expect(higherBaseline.calibrationVersion).toBe("test-high-baseline");
   });
 
+  it("rejects malformed role and non-finite or negative performance inputs", () => {
+    const stats = seasonStats(2026, 12);
+    expect(() => estimatePlayerValue("p1", "UNKNOWN" as never, [stats], 2026)).toThrow(/role is invalid/);
+    expect(() => estimatePlayerValue("p1", "BATTER", [{ ...stats, batting: { ...stats.batting, average: -1 } }], 2026)).toThrow(/batting.average/);
+    expect(() => estimatePlayerValue("p1", "BATTER", [{ ...stats, bowling: { ...stats.bowling, economy: Number.NaN } }], 2026)).toThrow(/bowling.economy/);
+  });
+
   it("rejects duplicate season aggregates rather than double-counting them", () => {
     const stats = seasonStats(2026, 12);
     expect(() => estimatePlayerValue("p1", "BATTER", [stats, stats], 2026)).toThrow(/duplicate/);
