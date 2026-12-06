@@ -1,6 +1,6 @@
 # Component 06 — Auction and season simulation harness
 
-**Implementation status:** Not started  
+**Implementation status:** Auction-level deterministic baseline in PR #34; match/season simulation not started.  
 **Priority:** P1 for auction benchmarking; P2 for multi-season learning  
 **Primary language:** TypeScript initially.
 
@@ -73,3 +73,8 @@ No single metric should dominate. A policy that wins by exploiting an unrealisti
 ## 8. Exit criteria
 
 A multi-franchise auction can run over many seeds with reproducible logs, invariant reports and benchmark comparisons. A season simulator is not considered ready for RL until its assumptions, calibration and held-out evaluation are documented and reviewed.
+
+
+## Current implementation evidence (6 December 2026)
+
+PR #34 runs ten deterministic franchise bidding strategies through the authoritative auction kernel and produces reproducible outcomes. This is an auction simulation harness, not a calibrated cricket match or season simulator. Add multi-seed benchmark reports, decision traces and held-out scenario suites before policy learning; build and calibrate match/season outcomes separately.
