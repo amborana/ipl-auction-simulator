@@ -37,17 +37,28 @@ const demoPlayers: readonly AuctionPlayer[] = [
   { id: "sandbox-unvalued-01", displayName: "Fictional Prospect · No Valuation", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 20, basis: "SIMULATED" } },
 ];
 
-const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.fromEntries(demoPlayers.filter((player) => player.id !== "sandbox-unvalued-01").map((player, index) => [
-  player.id,
-  {
-    playerId: player.id, evaluationSeason: 2027, role: player.role,
-    modelVersion: "role-weighted-performance-v1", calibrationVersion: "sandbox-fixture-v1",
-    performanceIndexBps: 5000 + index * 700, confidenceBps: 8500,
-    simulatedValueLakhs: [150, 135, 145, 155, 190, 125][index]!,
-    seasonsUsed: [], weightedMatches: 0, features: [],
-    explanation: ["Fictional sandbox estimate for UI and interaction testing; not a real player valuation."],
-  },
-]));
+const estimateValues: Readonly<Record<string, number>> = {
+  "sandbox-batter-01": 150,
+  "sandbox-batter-02": 135,
+  "sandbox-bowler-01": 145,
+  "sandbox-bowler-02": 155,
+  "sandbox-allrounder-01": 190,
+  "sandbox-keeper-01": 125,
+  "sandbox-unverified-01": 20,
+};
+const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.fromEntries(demoPlayers
+  .filter((player) => Object.hasOwn(estimateValues, player.id))
+  .map((player, index) => [
+    player.id,
+    {
+      playerId: player.id, evaluationSeason: 2027, role: player.role,
+      modelVersion: "role-weighted-performance-v1", calibrationVersion: "sandbox-fixture-v1",
+      performanceIndexBps: 5000 + index * 700, confidenceBps: 8500,
+      simulatedValueLakhs: estimateValues[player.id]!,
+      seasonsUsed: [], weightedMatches: 0, features: [],
+      explanation: ["Fictional sandbox estimate for UI and interaction testing; not a real player valuation."],
+    },
+  ]));
 
 function buildStrategies(franchises: readonly AuctionRoomFranchise[]): FranchiseBidderStrategy[] {
   return franchises.map((franchise, index) => ({
