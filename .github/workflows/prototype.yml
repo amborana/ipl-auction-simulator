@@ -5,11 +5,15 @@ on:
     paths:
       - "prototype/**"
       - ".github/workflows/prototype.yml"
+      - "*.bat"
+      - "docs/WINDOWS_SETUP.md"
   push:
     branches: [main]
     paths:
       - "prototype/**"
       - ".github/workflows/prototype.yml"
+      - "*.bat"
+      - "docs/WINDOWS_SETUP.md"
 
 jobs:
   unit-integration-build:
