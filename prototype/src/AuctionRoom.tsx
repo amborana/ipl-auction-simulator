@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   applyAuctionCommand,
   createAuctionState,
@@ -14,6 +14,18 @@ import {
   type FranchiseBidderStrategy,
 } from "./agents/franchise-bidder";
 import type { PlayerValuationEstimate } from "./valuation";
+import { AUCTION_SNAPSHOT_SCHEMA_VERSION, IndexedDbAuctionStore, type AuctionSnapshot } from "./career-store";
+
+interface AuctionSessionPayload {
+  readonly input: CreateAuctionInput;
+  readonly state: AuctionState;
+  readonly decisions: readonly string[];
+  readonly retentionEnabled: boolean;
+  readonly retentionPriceLakhs: number;
+}
+
+const auctionStore = new IndexedDbAuctionStore<AuctionSessionPayload>();
+const AUCTION_ENGINE_VERSION = "0.1.0";
 
 export interface AuctionRoomFranchise {
   readonly id: string;
@@ -85,7 +97,7 @@ function createInitialInput(season: number, franchises: readonly AuctionRoomFran
   if (franchises.length < 2) throw new Error("At least two franchises are required to run an auction.");
   const pursePerFranchiseLakhs = Math.max(1, ...franchises.map((item) => item.purseLakhs));
   return {
-    auctionId: "phase-one-sandbox-" + season,
+    auctionId: "phase-one-sandbox-" + season + "-" + userFranchiseId,
     seed: season * 100 + 36,
     ruleset: {
       id: "phase-one-sandbox-v1", season, format: "CUSTOM",
@@ -120,6 +132,8 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   const [auctionInput, setAuctionInput] = useState(() => createInitialInput(season, franchises, userFranchiseId, { enabled: false, priceLakhs: 200 }));
   const [auction, setAuction] = useState(() => createAuctionState(auctionInput));
   const [auctionStarted, setAuctionStarted] = useState(false);
+  const [savedAuction, setSavedAuction] = useState<AuctionSnapshot<AuctionSessionPayload> | null>(null);
+  const [storageStatus, setStorageStatus] = useState("Local auction save is ready.");
   const [retentionEnabled, setRetentionEnabled] = useState(false);
   const [retentionPriceLakhs, setRetentionPriceLakhs] = useState(200);
   const [selectedPlayerId, setSelectedPlayerId] = useState(demoPlayers[0]!.id);
@@ -130,6 +144,33 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
 
   const userFranchise = auction.franchises[userFranchiseId];
   const userFranchiseInput = franchises.find((item) => item.id === userFranchiseId);
+
+  useEffect(() => {
+    let active = true;
+    void auctionStore.load(auctionInput.auctionId).then((snapshot) => {
+      if (active) setSavedAuction(snapshot);
+    }).catch((error) => {
+      if (active) setStorageStatus("Local save unavailable: " + (error instanceof Error ? error.message : "unknown storage error"));
+    });
+    return () => { active = false; };
+  }, [auctionInput.auctionId]);
+
+  useEffect(() => {
+    if (!auctionStarted) return;
+    const snapshot: AuctionSnapshot<AuctionSessionPayload> = {
+      id: auctionInput.auctionId,
+      schemaVersion: AUCTION_SNAPSHOT_SCHEMA_VERSION,
+      engineVersion: AUCTION_ENGINE_VERSION,
+      updatedAt: new Date().toISOString(),
+      state: { input: auctionInput, state: auction, decisions, retentionEnabled, retentionPriceLakhs },
+    };
+    void auctionStore.save(snapshot).then(() => {
+      setSavedAuction(snapshot);
+      setStorageStatus("Auction autosaved locally.");
+    }).catch((error) => {
+      setStorageStatus("Local autosave failed: " + (error instanceof Error ? error.message : "unknown storage error"));
+    });
+  }, [auction, auctionInput, auctionStarted, decisions, retentionEnabled, retentionPriceLakhs]);
   const availablePlayers = demoPlayers.filter((player) =>
     !auction.lotResults.some((result) => result.playerId === player.id) &&
     !auction.soldTo[player.id] && !excludedPlayerIds.includes(player.id) &&
@@ -137,6 +178,53 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   const requiredBid = getRequiredBidAmount(auction);
   const userIsHighest = auction.currentLot?.currentBidderId === userFranchiseId;
   const auctionFinished = auction.phase === "COMPLETED";
+
+  async function saveAuctionNow(): Promise<boolean> {
+    try {
+      const snapshot: AuctionSnapshot<AuctionSessionPayload> = {
+        id: auctionInput.auctionId,
+        schemaVersion: AUCTION_SNAPSHOT_SCHEMA_VERSION,
+        engineVersion: AUCTION_ENGINE_VERSION,
+        updatedAt: new Date().toISOString(),
+        state: { input: auctionInput, state: auction, decisions, retentionEnabled, retentionPriceLakhs },
+      };
+      await auctionStore.save(snapshot);
+      setSavedAuction(snapshot);
+      setStorageStatus("Auction saved locally.");
+      return true;
+    } catch (error) {
+      setStorageStatus("Local save failed: " + (error instanceof Error ? error.message : "unknown storage error"));
+      setError("SAVE_FAILED: the auction could not be saved locally.");
+      return false;
+    }
+  }
+
+  async function resumeSavedAuction() {
+    try {
+      const snapshot = await auctionStore.load(auctionInput.auctionId);
+      if (!snapshot) throw new Error("No saved auction was found.");
+      if (snapshot.schemaVersion !== AUCTION_SNAPSHOT_SCHEMA_VERSION || snapshot.engineVersion !== AUCTION_ENGINE_VERSION) {
+        throw new Error("Saved auction schema or engine version is incompatible.");
+      }
+      setAuctionInput(snapshot.state.input);
+      setAuction(snapshot.state.state);
+      setDecisions([...snapshot.state.decisions]);
+      setRetentionEnabled(snapshot.state.retentionEnabled);
+      setRetentionPriceLakhs(snapshot.state.retentionPriceLakhs);
+      setSavedAuction(snapshot);
+      setAuctionStarted(true);
+      setError("");
+      setNotice("Resumed the saved auction at its last committed event.");
+      setStorageStatus("Saved auction restored from IndexedDB.");
+    } catch (error) {
+      setError("RESUME_FAILED: " + (error instanceof Error ? error.message : "unknown restore error"));
+    }
+  }
+
+  async function exitAuction() {
+    if (auctionStarted && !(await saveAuctionNow())) return;
+    onExit();
+  }
 
   function startAuction() {
     if (retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))) return;
@@ -272,7 +360,10 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
         </label>}
         <p>Estimated remaining purse after retention: <strong>{money((userFranchiseInput?.purseLakhs ?? 0) - (retentionEnabled ? retentionPriceLakhs : 0))}</strong></p>
         <button className="primary" onClick={startAuction} disabled={retentionEnabled && (!Number.isSafeInteger(retentionPriceLakhs) || retentionPriceLakhs < 1 || retentionPriceLakhs > (userFranchiseInput?.purseLakhs ?? 0))}>Start auction</button>
+        {savedAuction && savedAuction.state.state.phase !== "COMPLETED" && <button className="secondary" onClick={resumeSavedAuction}>Resume saved auction</button>}
+        <p role="status">{storageStatus}</p>
       </section> : <>
+      <p className="storage-status" role="status">{storageStatus}</p>
       <section className="summary-grid" aria-label="Franchise purse dashboard">
         {franchises.map((item) => {
           const state = auction.franchises[item.id]!;
@@ -320,6 +411,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
       ) : <section className="panel">
         <p className="eyebrow">AUCTION COMPLETE</p><h2>Final squads</h2>
         <button className="secondary" onClick={verifyDeterministicReplay}>Verify deterministic replay</button>
+        <button className="secondary" onClick={() => void saveAuctionNow()}>Save auction</button>
         {franchises.map((item) => <p key={item.id}><strong>{item.displayName}</strong>: {auction.franchises[item.id]!.squadPlayerIds.map((id) => auction.players[id]!.displayName).join(", ") || "No purchases"}</p>)}
       </section>}
       <section className="panel">
