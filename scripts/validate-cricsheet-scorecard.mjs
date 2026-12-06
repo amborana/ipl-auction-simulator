@@ -82,8 +82,8 @@ assertEqual(rcb.wickets, 3, "RCB wickets");
 
 const expectedBatting = [
   [rcb, ["Virat Kohli", "V Kohli"], 59, 36],
-  [rcb, ["Phil Salt", "Philip Salt", "P Salt"], 56, 31],
-  [rcb, ["Rajat Patidar", "R Patidar"], 34, 16],
+  [rcb, ["Phil Salt", "Philip Salt", "P Salt", "PD Salt"], 56, 31],
+  [rcb, ["Rajat Patidar", "R Patidar", "RM Patidar"], 34, 16],
 ];
 for (const [innings, playerAliases, runs, balls] of expectedBatting) {
   const actual = findPlayer(innings.batters, playerAliases);
@@ -96,7 +96,7 @@ for (const [player, wickets, runs] of [
   ["Krunal Pandya", 3, 29],
   ["Josh Hazlewood", 2, 22],
 ]) {
-  const aliases = player === "Krunal Pandya" ? ["Krunal Pandya", "K Pandya"] : ["Josh Hazlewood", "J Hazlewood"];
+  const aliases = player === "Krunal Pandya" ? ["Krunal Pandya", "K Pandya", "KH Pandya"] : ["Josh Hazlewood", "J Hazlewood", "JR Hazlewood"];
   const actual = findPlayer(kkr.bowlers, aliases);
   if (!actual) throw new Error("Missing bowling entry for " + player + ". Available bowlers: " + [...kkr.bowlers.keys()].join(", "));
   assertEqual(actual.wickets, wickets, player + " wickets");
