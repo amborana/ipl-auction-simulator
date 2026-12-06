@@ -14,12 +14,12 @@ This is the source-of-truth acceptance-criterion register for PR #36. Every crit
 | AC-AUC-008 | A matching-right holder can decline, after which the standing high bidder wins and the right expires. | `@AC-AUC-008` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-009 | Retained players are capped by the configured season rules, priced with provenance, and reconciled with other commitments and remaining purse. | `@AC-AUC-009` | `phase1-edge-cases.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-010 | Replaying the same versioned auction command stream reproduces identical events, sold-player ownership, squads and purse balances. | `@AC-AUC-010` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
+| AC-AUC-011 | In-progress auction snapshots persist and restore the exact current lot, event version, purse and decision state. | `@AC-AUC-011` | `auction-store.test.ts` | `auction-room.smoke.mjs` |
 
 ## Remaining Phase 1 criteria not yet accepted
 
 These are the remaining delivery gates; they must be added to this register with executable BDD, unit/property/integration and Selenium coverage where user-facing.
 
-- Save and restore an in-progress auction, including current lot, purse, event sequence and deterministic continuation.
 - Explicit user pass/continue controls and clearer nomination/settlement transitions.
 - Accessibility and responsive layout validation for the complete auction and retention workflows.
 - Expanded nine-agent diversity acceptance over a fixed seeded scenario matrix, including repeatability and statistical bounds.

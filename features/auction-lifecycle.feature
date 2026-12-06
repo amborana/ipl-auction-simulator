@@ -98,3 +98,10 @@ Feature: Deterministic auction lifecycle
     Then the bid is accepted
     When the lot closes
     Then replaying the auction reproduces the same state
+
+  @AC-AUC-011
+  Scenario: Save and restore an in-progress auction without losing the current lot
+    Given a seeded auction with one registered player
+    When franchise alpha nominates the player
+    When the auction snapshot is saved and restored
+    Then the restored auction matches the current state

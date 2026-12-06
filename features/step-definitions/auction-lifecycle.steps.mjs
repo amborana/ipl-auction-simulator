@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
 import { applyAuctionCommand, createAuctionState, getRequiredBidAmount, replayAuction } from "../../prototype/src/engine/auction/kernel.ts";
+import "fake-indexeddb/auto";
+import { AUCTION_SNAPSHOT_SCHEMA_VERSION, IndexedDbAuctionStore } from "../../prototype/src/career-store.ts";
 
 const makeInput = (player) => ({
   auctionId: "bdd-auction",
@@ -166,4 +168,22 @@ Given("a seeded auction with one registered player", function () {
 Then("replaying the auction reproduces the same state", function () {
   const replayed = replayAuction(this.input, this.state.events.map((event) => event.command));
   assert.deepEqual(replayed, this.state);
+});
+
+When("the auction snapshot is saved and restored", async function () {
+  const store = new IndexedDbAuctionStore();
+  await store.delete("bdd-auction-snapshot");
+  await store.save({
+    id: "bdd-auction-snapshot",
+    schemaVersion: AUCTION_SNAPSHOT_SCHEMA_VERSION,
+    engineVersion: "0.1.0",
+    updatedAt: "2026-12-06T12:00:00.000Z",
+    state: { input: this.input, state: this.state, decisions: [], retentionEnabled: false, retentionPriceLakhs: 200 },
+  });
+  const snapshot = await store.load("bdd-auction-snapshot");
+  assert.ok(snapshot);
+  this.restoredAuctionState = snapshot.state.state;
+});
+Then("the restored auction matches the current state", function () {
+  assert.deepEqual(this.restoredAuctionState, this.state);
 });
