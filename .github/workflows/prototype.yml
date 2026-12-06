@@ -25,39 +25,28 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - name: Capture dependency audit
-        run: npm audit --json > npm-audit.json || true
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - name: Upload dependency audit report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-dependency-audit
-          path: prototype/npm-audit.json
-          if-no-files-found: ignore
-          retention-days: 7
-
-  cricsheet-full-archive-audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Download and import full Cricsheet IPL archive
-        run: node scripts/download-and-import-cricsheet-ipl.mjs
+      - name: Import Cricsheet season data
+        run: node ../scripts/download-and-import-cricsheet-ipl.mjs
       - name: Validate generated player-season dataset
         env:
           CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
-        run: node scripts/audit-cricsheet-import.mjs prototype/src/data/ipl-player-seasons.json
-      - name: Upload Cricsheet audit report
+        run: node ../scripts/audit-cricsheet-import.mjs src/data/ipl-player-seasons.json
+      - name: Capture dependency audit
+        run: npm audit --json > npm-audit.json || true
+      - name: Enforce dependency vulnerability threshold
+        run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Upload data and dependency audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cricsheet-full-archive-audit
-          path: cricsheet-audit-report.json
+          name: prototype-data-and-dependency-audit
+          path: |
+            prototype/npm-audit.json
+            prototype/cricsheet-audit-report.json
+            prototype/src/data/ipl-player-seasons.json
           if-no-files-found: ignore
           retention-days: 30
 
