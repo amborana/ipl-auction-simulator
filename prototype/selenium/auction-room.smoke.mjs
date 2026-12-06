@@ -114,6 +114,14 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
   await choosePlayer("Fictional Bowler 01");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.findElement(By.xpath("//button[contains(., 'Save auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Auction saved locally')]")), 5_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Resume saved auction')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Resume saved auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Bowler 01') and contains(., 'Lot attempt 1')]")), 5_000);
   await driver.findElement(By.xpath("//button[contains(., 'Withdraw lot')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'WITHDRAWN')]")), 5_000);
   await driver.findElement(By.xpath("//button[contains(., 'Re-enter accelerated lot')]")).click();
