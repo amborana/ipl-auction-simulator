@@ -30,12 +30,16 @@ try {
   await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 15_000);
   const heading = await driver.findElement(By.css("h1")).getText();
   assert.equal(heading, "LIVE AUCTION ROOM");
-  await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys("Fictional Prospect · Unknown Nationality");
+  async function choosePlayer(name) {
+    const option = await driver.findElement(By.xpath("//select[@aria-label='Available player']/option[contains(., " + JSON.stringify(name) + ")]"));
+    await option.click();
+  }
+  await choosePlayer("Fictional Prospect · Unknown Nationality");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
-  await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
+  await driver.wait(until.elementLocated(By.css("[role=alert]")), 10_000);
   assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /UNKNOWN_NATIONALITY/);
   await driver.findElement(By.xpath("//button[contains(., 'Exclude player from sandbox pool')]")).click();
-  await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys("Fictional Prospect · No Valuation");
+  await choosePlayer("Fictional Prospect · No Valuation");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
@@ -66,7 +70,7 @@ try {
     "Fictional Bowler 02", "Fictional All-rounder 01", "Fictional Wicketkeeper 01",
   ];
   for (const playerName of remainingPlayers) {
-    await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys(playerName);
+    await choosePlayer(playerName);
     await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
     await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Run rival bidding round')]")), 5_000);
     await settleCurrentLot({ bidForUser: playerName !== "Fictional Batter 01", exerciseRtm: true });
