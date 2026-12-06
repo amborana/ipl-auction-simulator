@@ -98,6 +98,29 @@ describe("independent franchise bidding policy", () => {
     expect(demand.every((item) => item.evidence === "PUBLIC_STATE_HEURISTIC")).toBe(true);
   });
 
+  it("uses the kernel's progressive bid bands instead of a fixed increment", () => {
+    const progressiveInput = {
+      ...input,
+      ruleset: {
+        ...input.ruleset,
+        bidIncrementBands: [
+          { upToLakhs: 100, incrementLakhs: 25 },
+          { upToLakhs: null, incrementLakhs: 50 },
+        ],
+      },
+    };
+    let state = createAuctionState(progressiveInput);
+    const nomination = applyAuctionCommand(state, { type: "NOMINATE", playerId: "p1", expectedVersion: state.version });
+    expect(nomination.accepted).toBe(true);
+    if (!nomination.accepted) return;
+    const openingBid = applyAuctionCommand(nomination.state, { type: "BID", franchiseId: "alpha", amountLakhs: 100, expectedVersion: nomination.state.version });
+    expect(openingBid.accepted).toBe(true);
+    if (!openingBid.accepted) return;
+    const decision = decideFranchiseBid(openingBid.state, strategy({ franchiseId: "beta" }), { ...estimate, simulatedValueLakhs: 1_000 });
+    expect(decision.action).toBe("BID");
+    expect(decision.command?.amountLakhs).toBe(150);
+  });
+
   it("passes instead of bidding against its own standing bid", () => {
     const state = openLot();
     const bid = applyAuctionCommand(state, { type: "BID", franchiseId: "alpha", amountLakhs: 100, expectedVersion: state.version });
