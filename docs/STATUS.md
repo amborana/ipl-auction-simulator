@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** PR #28 foundation ready for review; headless auction kernel implementation in progress.  
+**Overall status:** PR #28 foundation ready for review; headless auction kernel and baseline valuation/bidding intelligence implemented on stacked review branches.  
 **Implementation branch:** `feat/headless-auction-kernel`, stacked directly on the current PR #28 head to avoid inheriting older diverged draft branches.
 
 ## Confirmed product and engineering direction
@@ -24,9 +24,9 @@
 | Dependency security | Latest recorded audit passed | Re-run in CI for this branch |
 | Cricket delivery rules draft PR #31 | Separate draft; stale base | Based on an older PR #28 commit; review/rebase separately before relying on it |
 | Trainable-agent contracts draft PR #32 | Separate draft; stacked on #31 | Also based on the older lineage; not a dependency for this kernel |
-| Headless auction kernel | In progress | This branch adds authoritative state transitions, validation, event log and replay |
-| Player data and valuation | Not started | Requires official auction-register ingestion and role-aware statistical valuation |
-| Independent franchise agents | Not started | Must consume kernel commands; no agent may mutate state directly |
+| Headless auction kernel | Ready for review in PR #33 | Authoritative state transitions, validation, event log and replay; CI green |\n| Player valuation and bidding intelligence | In review in PR #34 | Role-aware historical index, confidence, simulation calibration, franchise strategy and public rival-demand heuristic; CI pending |
+| Official auction-register ingestion | Not started | 2027 final auction list is published; structured import and identity reconciliation remain required |
+| Independent franchise agents | Baseline strategy in PR #34 | Each strategy proposes commands to the kernel; learned policies and probabilistic rival models remain future work |
 | Adaptive learning | Foundation only in separate draft | No policy training or learning updates are claimed |
 
 ## Current kernel scope
@@ -44,7 +44,7 @@
 2. Official auction-register ingestion is still required for nationality, capped status, registration, reserve price and auction-set metadata.
 3. Minimum squad size is enforced at auction completion; playing-XI/on-field limits are intentionally outside the auction kernel.
 4. The current UI still uses the pre-auction workflow and has no live auction-room integration.
-5. Valuation, franchise-specific willingness-to-pay, independent bidding agents, multi-seed simulation and adaptive learning remain later phases.
+5. Official auction-register ingestion, historical auction-price calibration, fielding/context features, multi-seed agent benchmarks and adaptive learning remain later phases.
 6. The external/public/commercial rights review remains a release gate.
 
 ## Validation policy
