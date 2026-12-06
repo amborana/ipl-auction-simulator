@@ -1,6 +1,7 @@
 import type { PlayerRole } from "../auction";
 import {
   applyAuctionCommand,
+  getRequiredBidAmount,
   type AuctionCommand,
   type AuctionState,
 } from "../engine/auction/kernel";

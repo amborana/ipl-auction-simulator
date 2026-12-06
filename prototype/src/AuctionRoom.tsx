@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   applyAuctionCommand,
   createAuctionState,
+  getRequiredBidAmount,
   type AuctionCommand,
   type AuctionPlayer,
   type AuctionState,
@@ -103,11 +104,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   const availablePlayers = demoPlayers.filter((player) =>
     !auction.lotResults.some((result) => result.playerId === player.id) &&
     !auction.soldTo[player.id] && !excludedPlayerIds.includes(player.id));
-  const requiredBid = auction.currentLot
-    ? auction.currentLot.currentBidLakhs === null
-      ? auction.currentLot.openingPriceLakhs
-      : auction.currentLot.currentBidLakhs + auction.ruleset.bidIncrementLakhs
-    : null;
+  const requiredBid = getRequiredBidAmount(auction);
   const userIsHighest = auction.currentLot?.currentBidderId === userFranchiseId;
   const auctionFinished = auction.phase === "COMPLETED";
 
