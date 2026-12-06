@@ -105,4 +105,4 @@ Focused review comments have been left on the implementation and documentation P
 
 ## Next action
 
-Inspect the fresh CI run for rebased PR #35. Then refresh all live PR head/base/mergeability snapshots and present the ordered merge queue for explicit approval.
+The fresh CI run for rebased PR #35 passed both jobs. Refresh all live PR head/base/mergeability snapshots and present the ordered merge queue for explicit approval.
