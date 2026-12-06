@@ -515,6 +515,7 @@ describe("auctioneer controls, accelerated lots and progressive increments", () 
   ] as const;
 
   it.each([
+    ["non-array bands", null],
     ["empty bands", []],
     ["zero increment", [{ upToLakhs: null, incrementLakhs: 0 }]],
     ["non-positive upper bound", [{ upToLakhs: 0, incrementLakhs: 25 }, { upToLakhs: null, incrementLakhs: 50 }]],
@@ -523,7 +524,7 @@ describe("auctioneer controls, accelerated lots and progressive increments", () 
     ["bounded final band", [{ upToLakhs: 200, incrementLakhs: 25 }]],
   ] as Array<[string, unknown]>)("rejects %s", (_name, bands) => {
     expect(() => createAuctionState(makeInput({
-      ruleset: { ...ruleset, bidIncrementBands: bands as AuctionRuleset["bidIncrementBands"] },
+      ruleset: { ...ruleset, bidIncrementBands: bands as NonNullable<AuctionRuleset["bidIncrementBands"]> },
     }))).toThrow(/bid increment band/);
   });
 
