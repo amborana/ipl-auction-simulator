@@ -1,7 +1,9 @@
 # AI-driven IPL auction engine: implementation plan
 
-**Status:** Approved direction; implementation not started  
-**Last reviewed:** 6 December 2026  
+**Status:** Active roadmap; first implementation slices exist  
+**Last reviewed:** 6 December 2026
+
+> Implementation status is tracked in [AI_AUCTION_ENGINE_STATUS.md](./AI_AUCTION_ENGINE_STATUS.md). The plan remains the target architecture; do not read future design sections as implemented functionality. Current working slices are PR #33 (auction kernel), #34 (valuation/agents), #31 (cricket rules foundation) and #32 (learning contracts). All are unmerged.  
 **Scope:** Engine-first foundation for a multi-agent, adaptive IPL franchise simulation  
 **Related baseline:** [Auction rules and valuation research](./AUCTION_RULES_AND_VALUATION.md)
 
