@@ -49,8 +49,12 @@ export class IndexedDbCareerStore<TState> implements CareerStore<TState> {
         const db = request.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        request.result.onversionchange = () => request.result.close();
+        resolve(request.result);
+      };
       request.onerror = () => reject(request.error ?? new Error("Could not open career database"));
+      request.onblocked = () => reject(new Error("Career database upgrade is blocked by another open connection"));
     });
   }
 
@@ -63,20 +67,28 @@ export class IndexedDbCareerStore<TState> implements CareerStore<TState> {
       const transaction = db.transaction(STORE_NAME, mode);
       const request = operation(transaction.objectStore(STORE_NAME));
       let result: TResult | undefined;
-      let requestFailed = false;
+      let settled = false;
+      const fail = (error: DOMException | Error) => {
+        if (settled) return;
+        settled = true;
+        db.close();
+        reject(error);
+      };
 
       request.onsuccess = () => {
         result = request.result;
       };
       request.onerror = () => {
-        requestFailed = true;
-        reject(request.error ?? new Error("Career storage operation failed"));
+        fail(request.error ?? new Error("Career storage operation failed"));
       };
       transaction.oncomplete = () => {
-        if (!requestFailed) resolve(result as TResult);
+        db.close();
+        if (settled) return;
+        settled = true;
+        resolve(result as TResult);
       };
-      transaction.onabort = () => reject(transaction.error ?? new Error("Career storage transaction aborted"));
-      transaction.onerror = () => reject(transaction.error ?? new Error("Career storage transaction failed"));
+      transaction.onabort = () => fail(transaction.error ?? new Error("Career storage transaction aborted"));
+      transaction.onerror = () => fail(transaction.error ?? new Error("Career storage transaction failed"));
     });
   }
 }
