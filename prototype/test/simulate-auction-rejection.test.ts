@@ -38,7 +38,9 @@ describe("multi-agent kernel rejection handling", () => {
       maximumAggressionPremiumBps: 500, purseReserveLakhs: 0,
     }));
     vi.mocked(decideFranchiseBid).mockImplementation((state, strategy) => ({
-      action: "BID", reason: "deliberately invalid bid for rejection-path coverage", rationale: [],
+      action: "BID", reason: "BID_PROPOSED", rationale: [],
+      maximumWillingnessToPayLakhs: 500, budgetCeilingLakhs: 1000, requiredBidLakhs: 100,
+      rivalDemand: [],
       command: { type: "BID", franchiseId: strategy.franchiseId, amountLakhs: 125, expectedVersion: state.version },
     }));
     const result = runAgentAuction({
