@@ -7,7 +7,7 @@
  * Player roles, nationality, age, styles, ratings and auction prices are not inferred.
  */
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { countsAsBallFaced, formatCricketOvers, isBowlerCreditedDismissal, isLegalBowlingDelivery } from "./cricsheet-aggregates.mjs";
 
@@ -106,6 +106,10 @@ for (const file of files) {
         inningsBowlingFigures.set(bowler, bowlingFigure);
 
         for (const wicket of delivery.wickets ?? []) {
+          if (wicket.player_out) {
+            inningsBatters.add(wicket.player_out);
+            if (!inningsBattingRuns.has(wicket.player_out)) inningsBattingRuns.set(wicket.player_out, 0);
+          }
           const out = ensure(wicket.player_out);
           const dismissal = String(wicket.kind ?? "").toLowerCase();
           if (isBowlerCreditedDismissal(dismissal)) {
@@ -174,7 +178,10 @@ const output = {
 };
 
 const outputDir = fileURLToPath(new URL("../prototype/src/data/", import.meta.url));
-await mkdir(outputDir, { recursive: true });
-await writeFile(join(outputDir, "ipl-player-seasons.json"), JSON.stringify(output, null, 2) + "\n");
+const outputPath = process.env.CRICSHEET_OUTPUT_PATH
+  ? resolve(process.env.CRICSHEET_OUTPUT_PATH)
+  : join(outputDir, "ipl-player-seasons.json");
+await mkdir(dirname(outputPath), { recursive: true });
+await writeFile(outputPath, JSON.stringify(output, null, 2) + "\n");
 console.log("Imported " + records.length + " player-season records across " + output.coverage.length + " seasons.");
 console.log("Review source coverage and validate aggregates against official scorecards before release.");
