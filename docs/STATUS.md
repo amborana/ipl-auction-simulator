@@ -22,7 +22,7 @@
 | #28 | Season-aware IPL player pools and setup | Ready for review; synchronized on #25 | Head `e77821ac4be7c40261dec22c08a8876a18c80b7c`; [CI 47645128775](https://github.com/amborana/ipl-auction-simulator/actions/runs/47645128775) passed |
 | #33 | Headless auction kernel | Ready for review; synchronized on #28 | Head `7ec87dee903035ae9f78a248612c813d5828f788`; [CI 47645629317](https://github.com/amborana/ipl-auction-simulator/actions/runs/47645629317) passed |
 | #34 | Player valuation and franchise bidding | Ready for review; synchronized on #33 | Head `315e907dacdf2cdb9db88dbe1652a3e0c9cab995`; [CI 47650479965](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650479965) passed |
-| #35 | Official IPL 2027 auction register | Rebased on current #34; fresh CI pending | Head `10bb0b0bfdcf181ed65aae6355335ff6edcb184b`; prior tree's [CI 47650484098](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650484098) passed |
+| #35 | Official IPL 2027 auction register | Rebased on current #34; fresh CI pending | Code-validated head `7491dc5c5497c0c0955ceb4c99be11d622c3db50`; [CI 47650911631](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650911631) passed both jobs; later commits only refresh documentation |
 
 The primary stack is **#23 → #25 → #28 → #33 → #34 → #35**. Branch ancestry has been synchronized in that order. No merge has occurred.
 
