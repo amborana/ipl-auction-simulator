@@ -79,7 +79,7 @@ const expectedBatting = [
 ];
 for (const [innings, player, runs, balls] of expectedBatting) {
   const actual = innings.batters.get(player);
-  if (!actual) throw new Error("Missing batting entry for " + player);
+  if (!actual) throw new Error("Missing batting entry for " + player + ". Available batters: " + [...innings.batters.keys()].join(", "));
   assertEqual(actual.runs, runs, player + " runs");
   assertEqual(actual.balls, balls, player + " balls faced");
 }
@@ -88,7 +88,7 @@ for (const [player, wickets, runs] of [
   ["Josh Hazlewood", 2, 22],
 ]) {
   const actual = kkr.bowlers.get(player);
-  if (!actual) throw new Error("Missing bowling entry for " + player);
+  if (!actual) throw new Error("Missing bowling entry for " + player + ". Available bowlers: " + [...kkr.bowlers.keys()].join(", "));
   assertEqual(actual.wickets, wickets, player + " wickets");
   assertEqual(actual.runs, runs, player + " runs conceded");
 }
