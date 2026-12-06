@@ -262,6 +262,17 @@ export function createPreAuctionState(input: {
     if (player.salaryWeightBps + player.opportunityWeightBps + player.cultureWeightBps + player.prestigeWeightBps === 0) {
       throw new Error("Player agent must have at least one positive decision weight");
     }
+    if (player.attributes) {
+      const attributes = Object.values(player.attributes);
+      if (attributes.length === 0 || attributes.some(
+        (value) => !Number.isSafeInteger(value) || value < 0 || value > input.rules.maximumPlayerAttribute,
+      )) {
+        throw new Error("Player attributes are outside the allowed range");
+      }
+      if (attributes.reduce((sum, value) => sum + value, 0) > input.rules.customPlayerAttributeBudget) {
+        throw new Error("Player attributes exceed the configured attribute budget");
+      }
+    }
     players[player.id] = {
       ...player,
       ...(player.attributes ? { attributes: { ...player.attributes } } : {}),
