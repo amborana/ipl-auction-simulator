@@ -9,6 +9,7 @@
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { countsAsBallFaced, formatCricketOvers, isBowlerCreditedDismissal, isLegalBowlingDelivery } from "./cricsheet-aggregates.mjs";
 
 const inputDir = process.argv[2];
 if (!inputDir) {
@@ -22,7 +23,6 @@ const files = (await readdir(resolve(inputDir))).filter((name) => name.toLowerCa
 if (files.length === 0) throw new Error("No JSON match files found in the supplied directory.");
 
 const seasons = new Map();
-const nonBowlerDismissals = new Set(["run out", "retired hurt", "obstructing the field", "retired out", "handled the ball"]);
 
 function normalizeSeason(value) {
   const text = String(value ?? "");
@@ -84,16 +84,15 @@ for (const file of files) {
         const batterRuns = Number(runs.batter ?? 0);
         const totalRuns = Number(runs.total ?? batterRuns);
         const isWide = Number(extras.wides ?? 0) > 0;
-        const isNoBall = Number(extras.noballs ?? extras.no_balls ?? 0) > 0;
 
         inningsBatters.add(batter);
         inningsBattingRuns.set(batter, (inningsBattingRuns.get(batter) ?? 0) + batterRuns);
         batterStats.batting.runs += batterRuns;
-        if (!isWide) batterStats.batting.balls += 1;
+        if (countsAsBallFaced(extras)) batterStats.batting.balls += 1;
         if (batterRuns === 4 && !runs.non_boundary) batterStats.batting.fours += 1;
         if (batterRuns === 6 && !runs.non_boundary) batterStats.batting.sixes += 1;
 
-        if (!isWide && !isNoBall) bowlerStats.bowling.balls += 1;
+        if (isLegalBowlingDelivery(extras)) bowlerStats.bowling.balls += 1;
         const bowlerConceded = Math.max(0,
           totalRuns - Number(extras.byes ?? 0) - Number(extras.legbyes ?? 0) - Number(extras.penalty ?? 0));
         bowlerStats.bowling.runsConceded += bowlerConceded;
@@ -104,11 +103,11 @@ for (const file of files) {
         for (const wicket of delivery.wickets ?? []) {
           const out = ensure(wicket.player_out);
           const dismissal = String(wicket.kind ?? "").toLowerCase();
-          if (!nonBowlerDismissals.has(dismissal)) {
+          if (isBowlerCreditedDismissal(dismissal)) {
             bowlerStats.bowling.wickets += 1;
             inningsBowlingFigures.get(bowler).wickets += 1;
           }
-          if (!["retired hurt", "obstructing the field"].includes(dismissal) && out) {
+          if (dismissal !== "retired hurt" && out) {
             out.batting.dismissals += 1;
           }
         }
@@ -161,7 +160,7 @@ const output = {
     },
     bowling: {
       ...record.bowling,
-      overs: Number((record.bowling.balls / 6).toFixed(1)),
+      overs: formatCricketOvers(record.bowling.balls),
       economy: record.bowling.balls ? Number((record.bowling.runsConceded * 6 / record.bowling.balls).toFixed(2)) : null,
       average: record.bowling.wickets ? Number((record.bowling.runsConceded / record.bowling.wickets).toFixed(2)) : null,
     },
