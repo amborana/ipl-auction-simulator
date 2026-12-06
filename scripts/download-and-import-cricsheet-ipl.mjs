@@ -33,6 +33,8 @@ try {
 
   const importer = fileURLToPath(new URL("./import-cricsheet-ipl.mjs", import.meta.url));
   execFileSync(process.execPath, [importer, extractDir], { stdio: "inherit", cwd: resolve(".") });
+  const scorecardValidator = fileURLToPath(new URL("./validate-cricsheet-scorecard.mjs", import.meta.url));
+  execFileSync(process.execPath, [scorecardValidator, extractDir], { stdio: "inherit", cwd: resolve(".") });
   console.log("Real IPL season statistics are ready. Restart the Vite dev server if it was already running.");
 } finally {
   await rm(workDir, { recursive: true, force: true });
