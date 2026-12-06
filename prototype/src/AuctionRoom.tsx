@@ -177,6 +177,14 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     return true;
   }
 
+  function excludeSelectedPlayer() {
+    setExcludedPlayerIds((current) => current.includes(selectedPlayerId) ? current : [...current, selectedPlayerId]);
+    setError("");
+    const nextPlayer = availablePlayers.find((player) => player.id !== selectedPlayerId);
+    if (nextPlayer) setSelectedPlayerId(nextPlayer.id);
+    setNotice("Excluded the player with unresolved nationality from this sandbox auction.");
+  }
+
   function nominate() {
     if (!dispatch({ type: "NOMINATE", playerId: selectedPlayerId, expectedVersion: auction.version })) return;
     setDecisions((current) => [...current, "You nominated " + auction.players[selectedPlayerId]!.displayName + "."]);
@@ -294,6 +302,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
               {availablePlayers.map((player) => <option key={player.id} value={player.id}>{player.displayName} · {player.role.replaceAll("_", " ")} · Reserve {money(player.basePrice.amountLakhs)}</option>)}
             </select></label>
             <button className="primary" onClick={nominate} disabled={availablePlayers.length === 0}>Nominate selected player</button>
+            {error.startsWith("UNKNOWN_NATIONALITY") && <button className="secondary" onClick={excludeSelectedPlayer}>Exclude player from sandbox pool</button>}
             {availablePlayers.length === 0 && <button className="primary" onClick={completeAuction}>Complete auction</button>}
           </> : <>
             <h2>{auction.players[auction.currentLot!.playerId]!.displayName} · Lot attempt {auction.currentLot!.attemptNumber}</h2>
