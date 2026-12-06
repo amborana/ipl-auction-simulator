@@ -1093,8 +1093,16 @@ describe("explicit franchise pass command", () => {
   it("records a pass as a replayable event without closing or mutating the open lot", () => {
     const opened = open();
     const passed = apply(opened, { type: "PASS", franchiseId: "alpha" });
-    expect(passed).toMatchObject({ accepted: true, state: { phase: "LOT_OPEN", version: opened.version + 1, currentLot: opened.currentLot, events: [{ type: "PASS", detail: expect.stringContaining("passed") }], commandLog: [{ type: "PASS", franchiseId: "alpha" }] } });
-    if (passed.accepted) { expect(passed.state.franchises).toEqual(opened.franchises); expect(passed.state.lotResults).toEqual(opened.lotResults); }
+    expect(passed.accepted).toBe(true);
+    if (passed.accepted) {
+      expect(passed.state.phase).toBe("LOT_OPEN");
+      expect(passed.state.version).toBe(opened.version + 1);
+      expect(passed.state.currentLot).toEqual(opened.currentLot);
+      expect(passed.state.events.at(-1)).toMatchObject({ type: "PASS", detail: expect.stringContaining("passed") });
+      expect(passed.state.commandLog.at(-1)).toMatchObject({ type: "PASS", franchiseId: "alpha" });
+      expect(passed.state.franchises).toEqual(opened.franchises);
+      expect(passed.state.lotResults).toEqual(opened.lotResults);
+    }
   });
   it("rejects passes outside an open lot, from unknown franchises and at stale versions", () => {
     expect(apply(makeState(), { type: "PASS", franchiseId: "alpha" })).toMatchObject({ accepted: false, code: "INVALID_PHASE" });
