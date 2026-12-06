@@ -147,6 +147,6 @@ export function scoreDelivery(input: DeliveryInput): DeliveryScore {
     bowlerRunsConceded,
     wicketsLost,
     bowlerWickets,
-    wickets: [...wickets],
+    wickets: wickets.map((wicket) => ({ ...wicket })),
   };
 }
