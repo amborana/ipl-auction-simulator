@@ -198,6 +198,7 @@ function validateRules(rules: PreAuctionRules): void {
   assertInteger(rules.customPlayerAttributeBudget, "customPlayerAttributeBudget");
   assertInteger(rules.maximumPlayerAttribute, "maximumPlayerAttribute", 1);
   if (rules.minimumOfferLakhs > rules.maximumOfferLakhs) throw new Error("Offer range is invalid");
+  if (typeof rules.allowCustomPlayer !== "boolean") throw new Error("allowCustomPlayer must be a boolean");
 }
 
 export function createPreAuctionState(input: {
@@ -211,7 +212,8 @@ export function createPreAuctionState(input: {
   const franchises = Object.create(null) as Record<string, FranchiseMarketProfile>;
   const players = Object.create(null) as Record<string, PlayerAgentProfile>;
   for (const franchise of input.franchises) {
-    if (!franchise.id || Object.hasOwn(franchises, franchise.id)) throw new Error("Franchise ids must be unique and non-empty");
+    if (!franchise.id.trim() || Object.hasOwn(franchises, franchise.id)) throw new Error("Franchise ids must be unique and non-empty");
+    if (!franchise.displayName.trim()) throw new Error("Franchise display name is required");
     assertInteger(franchise.purseLakhs, "purseLakhs");
     assertInteger(franchise.rosterLimit, "rosterLimit");
     assertBps(franchise.prestigeBps, "prestigeBps");
@@ -235,7 +237,8 @@ export function createPreAuctionState(input: {
     };
   }
   for (const player of input.players) {
-    if (!player.id || Object.hasOwn(players, player.id)) throw new Error("Player ids must be unique and non-empty");
+    if (!player.id.trim() || Object.hasOwn(players, player.id)) throw new Error("Player ids must be unique and non-empty");
+    if (!player.displayName.trim()) throw new Error("Player display name is required");
     if (!isKnownRole(player.role)) throw new Error("Player role is invalid");
     assertInteger(player.minimumSalaryLakhs, "minimumSalaryLakhs");
     assertInteger(player.expectedSalaryLakhs, "expectedSalaryLakhs", 1);
@@ -254,6 +257,9 @@ export function createPreAuctionState(input: {
     assertBps(player.cultureWeightBps, "cultureWeightBps");
     assertBps(player.prestigeWeightBps, "prestigeWeightBps");
     assertBps(player.acceptanceThresholdBps, "acceptanceThresholdBps");
+    if (player.salaryWeightBps + player.opportunityWeightBps + player.cultureWeightBps + player.prestigeWeightBps === 0) {
+      throw new Error("Player agent must have at least one positive decision weight");
+    }
     players[player.id] = { ...player };
   }
   const assignedPlayerIds = new Set<string>();
@@ -375,6 +381,8 @@ export function submitOffer(state: PreAuctionState, input: SubmitOfferInput): Pr
   if (input.terms.salaryLakhs > availablePurse(state, franchise.id)) {
     throw new Error("Offer exceeds available purse after existing commitments and reservations");
   }
+  const expiresAtRound = state.round + state.rules.offerLifetimeRounds;
+  assertInteger(expiresAtRound, "expiresAtRound");
   const offer: NegotiationOffer = {
     id: input.id,
     playerId: player.id,
@@ -382,7 +390,7 @@ export function submitOffer(state: PreAuctionState, input: SubmitOfferInput): Pr
     terms: { ...input.terms },
     status: "PENDING",
     createdRound: state.round,
-    expiresAtRound: state.round + state.rules.offerLifetimeRounds,
+    expiresAtRound,
     counterRounds: 0,
   };
   const next = { ...state, offers: { ...state.offers, [offer.id]: offer } };
@@ -440,7 +448,7 @@ export function resolvePlayerMarket(
   const player = Object.hasOwn(state.players, playerId) ? state.players[playerId] : undefined;
   if (!player) throw new Error("Unknown player");
   const candidates = Object.values(state.offers)
-    .filter((offer) => offer.playerId === playerId && offer.status === "PENDING" && offer.expiresAtRound >= state.round)
+    .filter((offer) => offer.playerId === playerId && offer.status === "PENDING" && offer.expiresAtRound > state.round)
     .map((offer) => {
       const random = createRandomSource(deriveSeed(state.seed, "player-choice", playerId, offer.id));
       return { offer, score: scoreOffer(state, offer), tieBreak: random.next() };
