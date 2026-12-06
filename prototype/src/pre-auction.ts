@@ -35,6 +35,14 @@ export interface FranchiseMarketProfile {
   readonly cultureFitBpsByPlayerId?: Readonly<Record<string, number>>;
 }
 
+export interface PlayerSeasonStats {
+  readonly season: number;
+  readonly matches: number;
+  readonly batting: { readonly innings: number; readonly runs: number; readonly balls: number; readonly fours: number; readonly sixes: number; readonly average: number | null; readonly strikeRate: number | null; readonly highestScore?: number; readonly fifties: number; readonly hundreds: number };
+  readonly bowling: { readonly innings?: number; readonly balls: number; readonly overs: string; readonly runsConceded: number; readonly wickets: number; readonly economy: number | null; readonly average: number | null; readonly bestFigures: { readonly wickets: number; readonly runs: number } | null };
+  readonly source: string;
+}
+
 export interface PlayerAgentProfile {
   readonly id: string;
   readonly displayName: string;
@@ -49,6 +57,13 @@ export interface PlayerAgentProfile {
   readonly acceptanceThresholdBps: number;
   readonly customCreated?: boolean;
   readonly attributes?: Readonly<Record<string, number>>;
+  readonly seasonStats?: PlayerSeasonStats;
+  readonly team?: string;
+  readonly teams?: readonly string[];
+  readonly seasonMatches?: number;
+  readonly dataOrigin?: "REAL" | "FICTIONAL";
+  readonly roleBasis?: "VERIFIED_SOURCE" | "STATISTICAL_ESTIMATE" | "USER_CREATED";
+  readonly valuationBasis?: "SIMULATED_ESTIMATE";
 }
 
 export interface CustomPlayerDraft {

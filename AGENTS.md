@@ -4,7 +4,7 @@
 - This is a cricket franchise strategy/management game, not an unattended auto-simulator.
 - Match play is tactical ball by ball. “Proceed with Plan” is an explicit opt-in and must pause at declared checkpoints.
 - Pre-auction signing limits are configurable per career. Never hardcode a universal five-signing limit.
-- Use fictional franchises, players, logos and images until rights are verified.
+- For this internal, non-commercial prototype, use real IPL franchise and player identities where supported by reliable season-specific sources. Preserve historical names and provenance; do not invent missing fields. Do not assume permission to reproduce official logos, photographs, broadcast graphics or other branded artwork. Follow `docs/INTERNAL_USE_AND_RIGHTS.md`; external/public/commercial release is blocked on a documented rights review.
 - The full core career loop must remain free and offline-capable; never add pay-to-win mechanics.
 
 ## Architecture

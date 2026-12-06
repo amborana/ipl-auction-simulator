@@ -1,0 +1,10 @@
+{
+  "datasetVersion": 1,
+  "source": {
+    "name": "Cricsheet",
+    "url": "https://cricsheet.org/",
+    "license": "ODbL-1.0"
+  },
+  "coverage": [],
+  "playerSeasonRecords": []
+}
