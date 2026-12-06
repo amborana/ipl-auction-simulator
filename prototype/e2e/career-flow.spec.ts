@@ -17,7 +17,7 @@ test("creates a career, customises a player, negotiates and restores after reloa
   await expect(page.getByText("● Saved locally")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Coastal Comets" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chennai Super Kings" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Test Custom Prospect/ })).toBeVisible();
   await expect(page.getByText("PENDING")).toBeVisible();
 
