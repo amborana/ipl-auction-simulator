@@ -15,6 +15,7 @@ This is a management game, not a manual cricket game. The long-term goal is a mu
 - [Product requirements](docs/PRD.md)
 - [Game design](docs/GAME_DESIGN.md)
 - [Interactive ball-by-ball match engine](docs/MATCH_ENGINE_DESIGN.md)
+- [Pre-auction signing window](docs/PRE_AUCTION_SIGNING_WINDOW.md)
 - [Coding standards and engineering principles](docs/CODING_STANDARDS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Detailed implementation plan](docs/IMPLEMENTATION_PLAN.md)
