@@ -406,7 +406,6 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
       ) : <section className="panel">
         <p className="eyebrow">AUCTION COMPLETE</p><h2>Final squads</h2>
         <button className="secondary" onClick={verifyDeterministicReplay}>Verify deterministic replay</button>
-        <button className="secondary" onClick={() => void saveAuctionNow()}>Save auction</button>
         {franchises.map((item) => <p key={item.id}><strong>{item.displayName}</strong>: {auction.franchises[item.id]!.squadPlayerIds.map((id) => auction.players[id]!.displayName).join(", ") || "No purchases"}</p>)}
       </section>}
       <section className="panel">
