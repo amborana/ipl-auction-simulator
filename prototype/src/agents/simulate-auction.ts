@@ -18,7 +18,7 @@ export interface AgentAuctionRunInput {
 export interface AgentAuctionDecisionRecord {
   readonly playerId: string;
   readonly franchiseId: string | null;
-  readonly action: "BID" | "PASS" | "NOMINATION_SKIPPED";
+  readonly action: "BID" | "PASS" | "NOMINATION_SKIPPED" | "RTM_EXERCISED" | "RTM_DECLINED";
   readonly reason: string;
   readonly amountLakhs: number | null;
   readonly accepted: boolean;
@@ -125,6 +125,40 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
     }
 
     state = applyAuctionCommandOrThrow(state, { type: "CLOSE_LOT", expectedVersion: state.version });
+    if (state.phase === "RTM_PENDING" && state.currentLot?.pendingMatchingRightFranchiseId) {
+      const holderId = state.currentLot.pendingMatchingRightFranchiseId;
+      const holder = state.franchises[holderId]!;
+      const strategy = strategyByFranchise.get(holderId)!;
+      const player = state.players[state.currentLot.playerId]!;
+      const price = state.currentLot.currentBidLakhs!;
+      const estimate = Object.hasOwn(input.estimatesByPlayerId, playerId) ? input.estimatesByPlayerId[playerId] : undefined;
+      const overseasCount = holder.squadPlayerIds.filter((id) => state.players[id]?.nationality === "OVERSEAS").length;
+      const canExercise = Boolean(
+        estimate &&
+        estimate.playerId === playerId &&
+        Number.isSafeInteger(estimate.confidenceBps) &&
+        estimate.confidenceBps >= 5_000 &&
+        Number.isSafeInteger(estimate.simulatedValueLakhs) &&
+        (estimate.simulatedValueLakhs ?? 0) >= price &&
+        holder.remainingPurseLakhs - strategy.purseReserveLakhs >= price &&
+        holder.squadPlayerIds.length < state.ruleset.maximumSquadSize &&
+        (player.nationality !== "OVERSEAS" || overseasCount < state.ruleset.maximumOverseasSquadSize)
+      );
+      const rtmCommand: AuctionCommand = {
+        type: canExercise ? "EXERCISE_RTM" : "DECLINE_RTM",
+        franchiseId: holderId,
+        expectedVersion: state.version,
+      };
+      state = applyAuctionCommandOrThrow(state, rtmCommand);
+      decisions.push({
+        playerId, franchiseId: holderId,
+        action: canExercise ? "RTM_EXERCISED" : "RTM_DECLINED",
+        reason: canExercise
+          ? "MATCHING_RIGHT_EXERCISED: valuation, confidence, purse reserve and roster constraints support matching the standing bid"
+          : "MATCHING_RIGHT_DECLINED: valuation confidence, value, purse reserve or roster constraints do not support matching",
+        amountLakhs: price, accepted: true,
+      });
+    }
   }
 
   const completion = applyAuctionCommand(state, { type: "COMPLETE_AUCTION", expectedVersion: state.version });
