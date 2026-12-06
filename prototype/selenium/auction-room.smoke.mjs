@@ -107,6 +107,10 @@ try {
     await choosePlayer(playerName);
     await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
     await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Run rival bidding round')]")), 5_000);
+    if (playerName === "Fictional Batter 01") {
+      await driver.findElement(By.xpath("//button[contains(., 'Place bid ₹50 L')]")).click();
+      await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Next legal bid:') and contains(., '₹1.00 Cr')]")), 5_000);
+    }
     await settleCurrentLot({ bidForUser: playerName !== "Fictional Batter 01", exerciseRtm: true });
   }
   const availableSelect = await driver.findElement(By.css("select[aria-label='Available player']")).getText();

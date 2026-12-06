@@ -105,6 +105,10 @@ function createInitialInput(careerId: string, season: number, franchises: readon
       pursePerFranchiseLakhs: Math.max(1, pursePerFranchiseLakhs),
       minimumSquadSize: 0, maximumSquadSize: 25, maximumOverseasSquadSize: 8,
       bidIncrementLakhs: 25,
+      bidIncrementBands: [
+        { upToLakhs: 50, incrementLakhs: 25 },
+        { upToLakhs: null, incrementLakhs: 50 },
+      ],
       evidence: { status: "SIMULATION", effectiveSeason: season, note: "Fictional sandbox rules for internal UI testing; not an official IPL auction ruleset." },
       allowSimulationAssumptions: true,
       matchingRightsEnabled: true,
