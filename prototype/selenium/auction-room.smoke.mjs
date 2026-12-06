@@ -133,7 +133,7 @@ try {
   await settleCurrentLot({ bidForUser: false, exerciseRtm: false });
   const declineLog = await driver.findElement(By.css(".auction-room")).getText();
   assert.match(declineLog, /WITHDRAWN/);
-  assert.match(declineLog, /Lot attempt 2/);
+  assert.match(declineLog, /Attempt 2/);
   assert.match(declineLog, /Matching right declined/);
   console.log("Selenium passed: retention planner, complete auction, RTM exercise and decline, withdrawal and accelerated re-entry.");
 
