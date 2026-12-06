@@ -149,7 +149,7 @@ All active PR branches were compared against their current parent heads. The pri
 | #32 | `8021fd68d048830db8935326f91fd61d2ab22ce7` | #31 head | [47649918342](https://github.com/amborana/ipl-auction-simulator/actions/runs/47649918342) passed |
 | #33 | `7ec87dee903035ae9f78a248612c813d5828f788` | #28 head | [47645629317](https://github.com/amborana/ipl-auction-simulator/actions/runs/47645629317) passed |
 | #34 | `315e907dacdf2cdb9db88dbe1652a3e0c9cab995` | #33 head | [47650479965](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650479965) passed |
-| #35 | `10bb0b0bfdcf181ed65aae6355335ff6edcb184b` | #34 head | [47650911631](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650911631) passed both jobs after the Git-history rebase |
+| #35 | `7491dc5c5497c0c0955ceb4c99be11d622c3db50` (code-validated; later commits are docs-only) | #34 head | [47650911631](https://github.com/amborana/ipl-auction-simulator/actions/runs/47650911631) passed both jobs after the Git-history rebase |
 | #19 | `01a6aba5b7c7e41e5045a70951049c5b66a12e95` | #30 head | Documentation-only; no code workflow required |
 | #21 | `84825c009899ba447341a5f45d28536d8fe7a119` | #19 head | Documentation-only; no code workflow required |
 
