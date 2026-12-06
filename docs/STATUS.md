@@ -19,7 +19,7 @@
 |---|---|---|
 | Real IPL identity decision and rights policy | Done | Internal use policy documented; external release rights gate retained |
 | PR #28 season-aware player pool and career setup | Code review fixes pushed; CI green | [PR #28](https://github.com/amborana/ipl-auction-simulator/pull/28), draft and unmerged |
-| Full Cricsheet import and data audit | Done for current archive | 3,354 player-season records across all 19 supported seasons (2008–2026); zero duplicate player-season identities, name-derived IDs, missing team memberships, audit errors or warnings |
+| Full Cricsheet import and data audit | Done for current archive | 3,354 player-season records across all 19 supported seasons (2008–2026); zero duplicate player-season identities, name-derived IDs, missing team memberships or audit errors; two documented roster-reconciliation warnings remain (two zero-appearance roster entries and one Cricsheet-only player) |
 | Split-season normalization | Done | Uses match date so IPL 2020 and IPL 2021 are separate seasons |
 | Official scorecard regression | Focused check passing | IPL 2025 Match 1 KKR v RCB and IPL 2024 Final KKR v SRH: team totals, wickets and selected batter/bowler figures; broader multi-season validation remains |
 | Franchise history and player membership | Done for importer/catalogue review | Season-specific names and multi-team membership are covered by tests and full-archive audit |
