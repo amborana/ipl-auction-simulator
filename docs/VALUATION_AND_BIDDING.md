@@ -9,7 +9,7 @@
 2. `estimatePlayerValue` creates a role-weighted performance index using only seasons up to the requested evaluation season.
 3. A separately versioned `SIMULATION_TUNING` calibration converts that index to a simulated game-economy value in integer lakh units.
 4. `decideFranchiseBid` combines the global estimate with the franchise's own target role counts, risk tolerance, aggression and purse reserve.
-5. The agent emits a proposed next-increment command. It dry-runs the authoritative kernel validator; only the caller can apply the command to mutate auction state.
+5. The agent emits a proposed next-increment command. It dry-runs the authoritative kernel validator; only the caller can apply the command to mutate auction state. The multi-agent runner rotates first move by lot, lets each strategy propose/pass until a full cycle of passes closes the lot, and records the decision trace.
 
 ## Global valuation model
 
@@ -40,7 +40,7 @@ The agent's maximum willingness-to-pay is separate from the global estimate. Its
 
 A public rival-demand heuristic uses only visible roster composition, purse, slots and overseas capacity. It is explicitly labelled a heuristic and does not claim access to real IPL franchise strategies or private agent state.
 
-## Current limitations
+## Multi-agent orchestration\n\n`runAgentAuction` runs one independently configured strategy per franchise over a nomination order. It is deterministic for the same initial state, strategies and estimates. It records accepted bids and passes, closes unbid lots as unsold, and returns an incomplete result if minimum squad requirements are not met. It does not train agents or claim real franchise strategy.\n\n## Current limitations
 
 - This baseline is deterministic and rule-based, not trainable. Learning requires separate training data, reward definitions, policy versioning and multi-seed evaluation.
 - No historical auction-price calibration/backtest is implemented. Reserve price is never used as an ability label.

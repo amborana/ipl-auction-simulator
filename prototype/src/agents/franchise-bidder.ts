@@ -50,7 +50,7 @@ export interface BidDecision {
   readonly rivalDemand: readonly RivalDemandEstimate[];
 }
 
-function validateStrategy(strategy: FranchiseBidderStrategy): void {
+export function validateFranchiseBidderStrategy(strategy: FranchiseBidderStrategy): void {
   if (!strategy.version.trim() || !strategy.franchiseId.trim()) throw new Error("strategy version and franchiseId are required");
   for (const [field, value] of [
     ["riskToleranceBps", strategy.riskToleranceBps],
@@ -120,14 +120,15 @@ function pass(
 export function decideFranchiseBid(
   state: AuctionState,
   strategy: FranchiseBidderStrategy,
-  estimate: PlayerValuationEstimate,
+  estimate: PlayerValuationEstimate | undefined,
 ): BidDecision {
-  validateStrategy(strategy);
+  validateFranchiseBidderStrategy(strategy);
   if (state.phase !== "LOT_OPEN" || !state.currentLot) {
     return pass("AUCTION_NOT_OPEN", ["No open lot is available to bid on."]);
   }
   const franchise = state.franchises[strategy.franchiseId];
   if (!franchise) return pass("UNKNOWN_FRANCHISE", ["The strategy references a franchise outside this auction."]);
+  if (!estimate) return pass("NO_ESTIMATE", ["No valuation estimate was supplied for this nominated player."]);
   if (state.currentLot.playerId !== estimate.playerId) {
     return pass("NO_ESTIMATE", ["The valuation does not match the currently nominated player."]);
   }
