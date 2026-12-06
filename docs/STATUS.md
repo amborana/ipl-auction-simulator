@@ -21,7 +21,7 @@
 | PR #28 season-aware player pool and career setup | Code review fixes pushed; CI green | [PR #28](https://github.com/amborana/ipl-auction-simulator/pull/28), draft and unmerged |
 | Full Cricsheet import and data audit | Done for current archive | 3,354 player-season records across all 19 supported seasons (2008–2026); zero duplicate player-season identities, name-derived IDs, missing team memberships, audit errors or warnings |
 | Split-season normalization | Done | Uses match date so IPL 2020 and IPL 2021 are separate seasons |
-| Official scorecard regression | Focused check passing | IPL 2025 Match 1 KKR v RCB: team totals, four batter lines and two bowler figures; broader multi-season validation remains |
+| Official scorecard regression | Focused check passing | IPL 2025 Match 1 KKR v RCB and IPL 2024 Final KKR v SRH: team totals, wickets and selected batter/bowler figures; broader multi-season validation remains |
 | Franchise history and player membership | Done for importer/catalogue review | Season-specific names and multi-team membership are covered by tests and full-archive audit |
 | Career save compatibility | Done for known schema boundaries | Schema 3 migrates to 4; legacy fictional schema 1 saves remain preserved without unsafe conversion; unknown/malformed saves are not overwritten |
 | Dependency security | Done | Vite/Vitest upgraded; latest npm audit reports zero vulnerabilities |
