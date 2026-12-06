@@ -1,0 +1,44 @@
+# Engine component status tracker
+
+**Last updated:** 6 December 2026  
+**Programme plan:** [AI auction engine plan](../AI_AUCTION_ENGINE_PLAN.md)  
+**Overall status:** Multiple first implementation slices exist; the complete multi-season engine remains in progress.
+
+## Status definitions
+
+- **Not started:** no implementation exists.
+- **Foundation:** contracts or an initial slice exist; key acceptance criteria remain.
+- **Implemented baseline:** working implementation and automated tests exist; not necessarily production-complete.
+- **Blocked:** an external dependency or authoritative data gap prevents progress.
+- **Done:** component acceptance criteria and relevant tests/evaluation pass.
+
+Documentation being written does not mean the corresponding software component is implemented.
+
+## Component dashboard
+
+| ID | Component | Status | Evidence / next step |
+|---|---|---|---|
+| ENG-01 | Auction kernel and rules | Implemented baseline | PR #33: versioned transitions, fail-closed eligibility, purse/squad constraints and replay. Extend official increment bands, retention/RTM, timing, ties and withdrawals from verified rules |
+| ENG-02 | Player data and valuation | Implemented baseline; identity review incomplete | PR #28/#34/#35: season stats, confidence-aware simulated valuation and official 2027 register importer. Manually reconcile 259 unresolved identities |
+| ENG-03 | Franchise agents and bidding | Implemented deterministic baseline | PR #34: independent strategy profiles and kernel-validated bids. Add more realistic opportunity-cost and rival models only with evidence |
+| ENG-04 | Franchise identity and context | Not started | Define neutral editable strategy/coaching archetypes and source-backed venue context |
+| ENG-05 | Learning and strategic memory | Foundation | PR #32: simulated experience contracts, reward and paired holdout evaluation. Add idempotent persistence and a real update algorithm later |
+| ENG-06 | Auction and season simulation | Implemented auction-level baseline; match/season not started | PR #34: deterministic ten-franchise auction orchestration. Build and calibrate a match/season simulator before RL |
+
+## Quality engineering agents
+
+| ID | Agent | Status | Evidence / next step |
+|---|---|---|---|
+| QLT-01 | Code Review | Profile defined | Validate in compatible agent host; use focused review passes on implementation PRs |
+| QLT-02 | Automated Testing | CI configured | Typecheck, Vitest, Playwright, Selenium, Cricsheet audit and dependency audit are run in GitHub Actions |
+| QLT-03 | Manual QA | Profile defined | Execute manual journeys on supported desktop/mobile browsers and retain evidence |
+
+Agent profile files live in .github/agents/. Profiles are instructions, not proof that autonomous agents ran. Reviews in this project have been focused review passes, not independent autonomous-agent executions.
+
+## Cross-cutting gates
+
+- Preserve the distinction between official facts, sourced historical statistics, simulated valuations and simulated policy rewards.
+- Do not infer auction eligibility from Cricsheet participant records.
+- Keep unresolved official-register identities visible until human review.
+- Keep rights/provenance and asset licensing as release gates.
+- Never merge a stacked PR before its parent; never merge without explicit user approval.
