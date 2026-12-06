@@ -76,10 +76,11 @@ function countRole(state: AuctionState, playerIds: readonly string[], role: Play
   return playerIds.reduce((count, id) => count + (state.players[id]?.role === role ? 1 : 0), 0);
 }
 
-export function estimateRivalDemand(state: AuctionState, playerId: string): RivalDemandEstimate[] {
+export function estimateRivalDemand(state: AuctionState, playerId: string, excludeFranchiseId?: string): RivalDemandEstimate[] {
   const player = state.players[playerId];
   if (!player) return [];
   return Object.values(state.franchises)
+    .filter((franchise) => franchise.id !== excludeFranchiseId)
     .map((franchise): RivalDemandEstimate => {
       const squadSize = franchise.squadPlayerIds.length;
       const overseasCount = franchise.squadPlayerIds.reduce((count, id) =>
@@ -151,7 +152,7 @@ export function decideFranchiseBid(
   const requiredBidLakhs = state.currentLot.currentBidLakhs === null
     ? state.currentLot.openingPriceLakhs
     : state.currentLot.currentBidLakhs + state.ruleset.bidIncrementLakhs;
-  const rivalDemand = estimateRivalDemand(state, player.id);
+  const rivalDemand = estimateRivalDemand(state, player.id, franchise.id);
   const rationale = [
     "Global performance estimate: ₹" + estimate.simulatedValueLakhs + " lakh (simulation calibration " + estimate.calibrationVersion + ", confidence " + estimate.confidenceBps + " bps).",
     "Role need: " + currentRoleCount + " held against target " + targetCount + "; need premium " + needPremiumBps + " bps.",

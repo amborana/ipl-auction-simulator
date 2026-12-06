@@ -85,10 +85,9 @@ describe("independent franchise bidding policy", () => {
 
   it("estimates rival demand only from public squad, purse and eligibility state", () => {
     const state = openLot();
-    const demand = estimateRivalDemand(state, "p1");
-    expect(demand.map((item) => item.franchiseId)).toEqual(["alpha", "beta"]);
+    const demand = estimateRivalDemand(state, "p1", "alpha");
+    expect(demand.map((item) => item.franchiseId)).toEqual(["beta"]);
     expect(demand.every((item) => item.evidence === "PUBLIC_STATE_HEURISTIC")).toBe(true);
-    expect(demand[0]?.demandScoreBps).toBe(demand[1]?.demandScoreBps);
   });
 
   it("passes instead of bidding against its own standing bid", () => {

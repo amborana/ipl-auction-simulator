@@ -26,7 +26,7 @@
 
 The model's output is named `simulatedValueLakhs`. Its baseline values and maximum performance premium are game-balance tuning parameters, not trained coefficients or observed IPL market prices. They are not official reserve prices, actual winning bids, expected salaries or guaranteed player worth.
 
-Official reserve price, registration status, nationality and capped status must come from the official auction register. Those fields remain separate from performance estimates. The official IPL 2027 final list is a versioned source record; do not infer that every historical Cricsheet participant is auction-registered.
+Official reserve price, registration status, nationality and capped status must come from the official auction register. Those fields remain separate from performance estimates. The official IPL 2027 final list is a versioned source record; do not infer that every historical Cricsheet participant is auction-registered. The BCCI/official IPL final list was published on 3 December 2026 and contains 282 players with country, specialism, capped/uncapped/associate status, auction set and reserve price: [official auction-list PDF](https://www.iplt20.com/cms/files/jot2qw8s50z1/1C2rzkzPKzoAooxX6DUxJ2/98f575a1549feb25c4834476e1cfd4cb/TATA_IPL_2027_Auction_List_3rd_December.pdf). This PR does not yet import that register; structured extraction and identity reconciliation remain a separate gate.
 
 ## Franchise-specific bidding
 

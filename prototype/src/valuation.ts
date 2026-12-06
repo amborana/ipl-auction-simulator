@@ -198,7 +198,7 @@ export function estimatePlayerValue(
     ? scored.reduce((sum, entry) => sum + (entry.score!.bowling?.scoreBps ?? 0) * entry.weight, 0) / bowlingWeight
     : null;
   const features: ValuationFeature[] = [
-    { key: "battingIndex", value: Math.round(battingScoreBps), unit: "bps", contributionBps: role === "BATTER" || role === "WICKET_KEEPER" ? 10_000 : role === "ALL_ROUNDER" ? 5_000 : 0 },
+    { key: "battingIndex", value: Math.round(battingScoreBps), unit: "bps", contributionBps: role === "BATTER" || role === "WICKET_KEEPER" ? 10_000 : role === "ALL_ROUNDER" || role === "UNCLASSIFIED" ? 5_000 : 0 },
     ...(bowlingScoreBps !== null ? [{ key: "bowlingIndex", value: Math.round(bowlingScoreBps), unit: "bps", contributionBps: role === "BOWLER" ? 10_000 : role === "ALL_ROUNDER" || role === "UNCLASSIFIED" ? 5_000 : 0 }] : []),
     { key: "weightedMatches", value: Math.round(weightedMatches * 10) / 10, unit: "matches", contributionBps: 0 },
     { key: "seasonsUsed", value: scored.length, unit: "seasons", contributionBps: 0 },
