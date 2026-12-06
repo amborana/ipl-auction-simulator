@@ -872,7 +872,6 @@ describe("agent auction RTM decisions", () => {
 
 
 describe("season-configured retentions and purse reconciliation", () => {
-  const retainedPlayer = players.find((player) => player.id === "retained")!;
   const retentionPlan = (overrides: Omit<Partial<CreateAuctionInput>, "ruleset"> & { ruleset?: Partial<AuctionRuleset> } = {}) => makeInput({
     ...overrides,
     ruleset: { maximumRetentionsPerFranchise: 1, ...overrides.ruleset },
