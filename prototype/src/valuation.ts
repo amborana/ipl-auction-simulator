@@ -141,6 +141,47 @@ function validateCalibration(calibration: ValuationCalibration): void {
   }
 }
 
+function validateSeasonStats(stats: PlayerSeasonStats): void {
+  const countFields: Array<[string, number | undefined]> = [
+    ["matches", stats.matches],
+    ["batting.innings", stats.batting?.innings],
+    ["batting.runs", stats.batting?.runs],
+    ["batting.balls", stats.batting?.balls],
+    ["batting.fours", stats.batting?.fours],
+    ["batting.sixes", stats.batting?.sixes],
+    ["batting.fifties", stats.batting?.fifties],
+    ["batting.hundreds", stats.batting?.hundreds],
+    ["bowling.balls", stats.bowling?.balls],
+    ["bowling.runsConceded", stats.bowling?.runsConceded],
+    ["bowling.wickets", stats.bowling?.wickets],
+  ];
+  if (stats.bowling?.innings !== undefined) countFields.push(["bowling.innings", stats.bowling.innings]);
+  if (stats.batting?.highestScore !== undefined) countFields.push(["batting.highestScore", stats.batting.highestScore]);
+  for (const [field, value] of countFields) {
+    if (!Number.isSafeInteger(value) || (value ?? -1) < 0) throw new Error("season statistics contain invalid " + field);
+  }
+  const rateFields: Array<[string, number | null | undefined]> = [
+    ["batting.average", stats.batting?.average],
+    ["batting.strikeRate", stats.batting?.strikeRate],
+    ["bowling.economy", stats.bowling?.economy],
+    ["bowling.average", stats.bowling?.average],
+  ];
+  for (const [field, value] of rateFields) {
+    if (value !== null && value !== undefined && (!Number.isFinite(value) || value < 0)) {
+      throw new Error("season statistics contain invalid " + field);
+    }
+  }
+  if (typeof stats.source !== "string" || !stats.source.trim()) throw new Error("season statistics source must be non-empty");
+  if (typeof stats.bowling.overs !== "string") throw new Error("season statistics bowling overs must be a string");
+  if (stats.bowling.bestFigures !== null) {
+    if (!stats.bowling.bestFigures || !Number.isSafeInteger(stats.bowling.bestFigures.wickets) ||
+        stats.bowling.bestFigures.wickets < 0 || !Number.isSafeInteger(stats.bowling.bestFigures.runs) ||
+        stats.bowling.bestFigures.runs < 0) {
+      throw new Error("season statistics contain invalid bowling best figures");
+    }
+  }
+}
+
 export function estimatePlayerValue(
   playerId: string,
   role: PlayerRole,
@@ -150,10 +191,14 @@ export function estimatePlayerValue(
 ): PlayerValuationEstimate {
   if (!playerId.trim()) throw new Error("playerId must be non-empty");
   if (!Number.isSafeInteger(evaluationSeason) || evaluationSeason < 2008) throw new Error("evaluationSeason must be a safe IPL season");
+  if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(role)) {
+    throw new Error("player role is invalid");
+  }
   validateCalibration(calibration);
 
   const bySeason = new Map<number, PlayerSeasonStats>();
   for (const stats of seasonStats) {
+    validateSeasonStats(stats);
     if (!Number.isSafeInteger(stats.season) || stats.season < 2008 ||
         !Number.isSafeInteger(stats.matches) || stats.matches < 0) {
       throw new Error("season statistics contain an invalid season or match count");
