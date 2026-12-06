@@ -552,7 +552,8 @@ export function acceptPlayerCounter(state: PreAuctionState, offerId: string): Pr
   if (!offer || offer.status !== "COUNTERED" || !offer.counterTerms) throw new Error("No active player counteroffer exists");
   if (offer.expiresAtRound <= state.round) throw new Error("Counteroffer has expired");
   validateTerms(state, offer.counterTerms);
-  const franchise = state.franchises[offer.franchiseId]!;
+  const franchise = Object.hasOwn(state.franchises, offer.franchiseId) ? state.franchises[offer.franchiseId] : undefined;
+  if (!franchise) throw new Error("Offer references an unknown franchise");
   const counter = offer.counterTerms;
   const committed = Object.values(state.offers)
     .filter((candidate) => candidate.franchiseId === franchise.id && candidate.status === "ACCEPTED")
