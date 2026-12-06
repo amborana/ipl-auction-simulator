@@ -96,12 +96,13 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
   const [selectedPlayerId, setSelectedPlayerId] = useState(demoPlayers[0]!.id);
   const [notice, setNotice] = useState("Nominate a player to open the first lot.");
   const [decisions, setDecisions] = useState<string[]>([]);
+  const [excludedPlayerIds, setExcludedPlayerIds] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   const userFranchise = auction.franchises[userFranchiseId];
   const availablePlayers = demoPlayers.filter((player) =>
     !auction.lotResults.some((result) => result.playerId === player.id) &&
-    !auction.soldTo[player.id]);
+    !auction.soldTo[player.id] && !excludedPlayerIds.includes(player.id));
   const requiredBid = auction.currentLot
     ? auction.currentLot.currentBidLakhs === null
       ? auction.currentLot.openingPriceLakhs
@@ -170,6 +171,12 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     setNotice(acceptedBid ? "Rival round complete. You may respond to the standing bid." : "Rival round complete; the lot is settled.");
   }
 
+  function excludeSelectedPlayer() {
+    setExcludedPlayerIds((current) => current.includes(selectedPlayerId) ? current : [...current, selectedPlayerId]);
+    setError("");
+    setNotice("Player excluded from this fictional sandbox pool because required eligibility facts are not verified.");
+  }
+
   function completeAuction() {
     if (availablePlayers.length > 0 || auction.phase !== "READY") return;
     dispatch({ type: "COMPLETE_AUCTION", expectedVersion: auction.version });
@@ -220,6 +227,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
           </>}
           <p role="status" aria-live="polite">{notice}</p>
           {error && <p role="alert" className="alert error">{error}</p>}
+          {error.startsWith("UNKNOWN_NATIONALITY") && <button className="secondary" onClick={excludeSelectedPlayer}>Exclude player from sandbox pool</button>}
         </section>
       ) : <section className="panel">
         <p className="eyebrow">AUCTION COMPLETE</p><h2>Final squads</h2>

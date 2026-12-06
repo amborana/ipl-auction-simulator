@@ -34,21 +34,43 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.wait(until.elementLocated(By.css("[role=alert]")), 5_000);
   assert.match(await driver.findElement(By.css("[role=alert]")).getText(), /UNKNOWN_NATIONALITY/);
+  await driver.findElement(By.xpath("//button[contains(., 'Exclude player from sandbox pool')]")).click();
   await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys("Fictional Prospect · No Valuation");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
-  await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys("Fictional Batter 01");
-  await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
-  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Place bid')]")), 10_000);
-  const firstBid = await driver.findElement(By.xpath("//button[contains(., 'Place bid')]")).getText();
-  assert.match(firstBid, /Place bid/i);
-  await driver.findElement(By.xpath("//button[contains(., 'Place bid')]")).click();
-  await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
-  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Rival round complete')]")), 10_000);
+
+  async function settleCurrentLot() {
+    for (let turn = 0; turn < 30; turn += 1) {
+      if ((await driver.findElements(By.xpath("//button[contains(., 'Nominate selected player')]"))).length > 0) return;
+      const bidButtons = await driver.findElements(By.xpath("//button[contains(., 'Place bid')]"));
+      if (bidButtons.length > 0 && await bidButtons[0].isEnabled()) await bidButtons[0].click();
+      const rivalButton = await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]"));
+      await rivalButton.click();
+      await driver.wait(async () => {
+        const text = await driver.findElement(By.css(".auction-room")).getText();
+        return text.includes("Rival round complete") || text.includes("Nominate selected player");
+      }, 5_000);
+    }
+    throw new Error("Lot did not settle within 30 deterministic bidding rounds");
+  }
+
+  const remainingPlayers = [
+    "Fictional Batter 01", "Fictional Batter 02", "Fictional Bowler 01",
+    "Fictional Bowler 02", "Fictional All-rounder 01", "Fictional Wicketkeeper 01",
+  ];
+  for (const playerName of remainingPlayers) {
+    await driver.findElement(By.css("select[aria-label='Available player']")).sendKeys(playerName);
+    await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+    await settleCurrentLot();
+  }
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Complete auction')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Complete auction')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'AUCTION COMPLETE')]")), 10_000);
   const log = await driver.findElement(By.css(".auction-room")).getText();
   assert.match(log, /Bid and decision log/);
   assert.match(log, /Fictional Batter 01/);
+  assert.match(log, /Final squads/);
   console.log("Selenium passed: career hand-off, auction launch, nomination, user bid and rival-agent round.");
 } finally {
   if (driver) await driver.quit();
