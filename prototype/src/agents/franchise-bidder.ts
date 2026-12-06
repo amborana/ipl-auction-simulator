@@ -1,6 +1,7 @@
 import type { PlayerRole } from "../auction";
 import {
   applyAuctionCommand,
+  getRequiredBidAmount,
   type AuctionCommand,
   type AuctionState,
 } from "../engine/auction/kernel";
@@ -65,7 +66,7 @@ export function validateFranchiseBidderStrategy(strategy: FranchiseBidderStrateg
     throw new Error("purseReserveLakhs must be a non-negative safe integer");
   }
   for (const [role, target] of Object.entries(strategy.targetRoleCounts)) {
-    if (!Number.isSafeInteger(target) || (target ?? -1) < 0) throw new Error("target role counts must be non-negative safe integers");
+    if (!Number.isSafeInteger(target) || target < 0) throw new Error("target role counts must be non-negative safe integers");
     if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(role)) {
       throw new Error("target role count contains an unsupported role");
     }
@@ -159,9 +160,7 @@ export function decideFranchiseBid(
     return pass("NO_ESTIMATE", ["The strategy-adjusted valuation exceeds the safe integer lakh range."]);
   }
   const budgetCeilingLakhs = Math.max(0, franchise.remainingPurseLakhs - strategy.purseReserveLakhs);
-  const requiredBidLakhs = state.currentLot.currentBidLakhs === null
-    ? state.currentLot.openingPriceLakhs
-    : state.currentLot.currentBidLakhs + state.ruleset.bidIncrementLakhs;
+  const requiredBidLakhs = getRequiredBidAmount(state)!;
   const rivalDemand = estimateRivalDemand(state, player.id, franchise.id);
   const rationale = [
     "Global performance estimate: ₹" + estimate.simulatedValueLakhs + " lakh (simulation calibration " + estimate.calibrationVersion + ", confidence " + estimate.confidenceBps + " bps).",

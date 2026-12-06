@@ -72,7 +72,7 @@ describe("headless auction kernel", () => {
     expect(() => createAuctionState({
       ...input,
       ruleset: { ...input.ruleset, allowSimulationAssumptions: false, evidence: { status: "VERIFIED", effectiveSeason: 2027, sourceUrl: "https://example.test/rules", note: "Verified test rules" } },
-    })).toThrow(/simulated player base prices/);
+    })).toThrow(/player base price simulated prices/);
   });
 
   it("rejects nominations with unknown nationality or unverified registration", () => {

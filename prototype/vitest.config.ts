@@ -2,7 +2,17 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    exclude: ["e2e/**", "node_modules/**", "dist/**"],
+    exclude: ["e2e/**", "features/**", "node_modules/**", "dist/**"],
     testTimeout: 10_000,
+    coverage: {
+      provider: "v8",
+      include: [
+        "src/engine/auction/kernel.ts",
+        "src/agents/franchise-bidder.ts",
+        "src/agents/simulate-auction.ts",
+      ],
+      reporter: ["text", "json", "json-summary", "lcov"],
+      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
+    },
   },
 });

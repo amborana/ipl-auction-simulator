@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** Core offline career, season-data, auction, valuation, cricket-rules and learning foundations are integrated into `main`. Official IPL 2027 register ingestion is the remaining open implementation PR.  
+**Overall status:** Foundation work and official IPL 2027 register ingestion are merged. Phase 1 playable auction implementation is complete in PR #36; the final exact-head CI run and merge are pending.  
 **Product mode:** Internal, non-commercial development. External distribution remains gated by data, likeness, branding and redistribution rights review.
 
 ## Integrated work
@@ -17,17 +17,19 @@
 | #32 | Agent learning contracts, reward and evaluation foundation | Merged; no trained model or automatic learning loop |
 | #33 | Headless auction kernel | Merged |
 | #34 | Explainable valuation and deterministic franchise bidding | Merged; heuristic/simulation baseline, not trained ML |
+| #35 | Official IPL 2027 auction register importer and conservative identity reconciliation | Merged; 282 entries, 23 exact matches, 259 manual-review candidates |
 | #19 | Ball-by-ball tactical match design and coding standards | Merged as design documentation |
 | #21 | Franchise selection and pre-auction signing design | Merged as design documentation |
 
 All implementation merges were performed in dependency order with merge commits. Relevant CI was green and GitHub reported a clean merge state before each merge.
 
-## Remaining pull requests
+## Active implementation
 
 | PR | Capability | State |
 |---|---|---|
-| #35 | Official IPL 2027 auction register importer and identity reconciliation | Open; integration conflict being resolved |
-| #17 | Initial offline/free-core spike | Superseded by #23; do not merge separately |
+| #36 | Phase 1 playable auction: lifecycle, rival agents, live UX, persistence/replay and mandatory 100% BDD/Selenium/unit DoD | Implemented; final exact-head CI and merge pending |
+
+PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #35 are integrated.
 
 ## Engineering boundaries
 
@@ -36,9 +38,10 @@ All implementation merges were performed in dependency order with merge commits.
 - Official IPL facts (registration, nationality, capped status, reserve price and rules) remain separate from simulated valuations, bids, career state and agent behaviour.
 - Real IPL identities are used only where season-specific sources support them. Do not infer missing facts or fuzzy-match ambiguous identities.
 - No trained ML is claimed. Deterministic heuristics and learning contracts are not trained models.
-- The auction kernel covers a bounded headless auction foundation. RTM/retentions, accelerated lots, auctioneer timing, tie/withdrawal handling and full official auction procedures remain future work.
+- Phase 1 adds a playable auction lifecycle: progressive increments, explicit pass, unsold/withdrawn lots, accelerated re-entry, retention accounting, matching rights/RTM, deterministic rival agents, live auction room, IndexedDB save/restore and deterministic replay. Auction rules are configurable simulation assumptions, not a claim to implement every official IPL procedure.
+- Official auction clocks, auctioneer timing, tie-breaking and season-specific official retention/RTM procedures remain future work until verified against versioned season rules.
 - IPL Men 2026 is the only executable cricket ruleset currently included. Contextual umpire decisions, full dismissal legality, strike changes, DLS and historical rulesets remain future work.
-- Match simulation, live auction UX, full season simulation, advanced scouting, youth development and franchise-context systems remain future work.
+- Ball-by-ball match simulation, full season simulation, advanced scouting, youth development and franchise-context systems remain future work.
 
 ## IPL 2027 official register
 
@@ -56,9 +59,10 @@ All implementation merges were performed in dependency order with merge commits.
 - CI runs typecheck, unit/property tests, production build, Playwright browser E2E, Selenium browser checks and dependency audit.
 - The Windows workflow validates the setup scripts on a Windows runner. The winget installation path is not exercised when prerequisites are already installed.
 
-## Next integration gates
+## Phase 1 acceptance status
 
-1. Resolve #35's merge conflict against current `main`, preserving the existing Windows and Cricsheet workflow gates.
-2. Run the complete workflow on the resulting head, including official-register parsing, unit/property tests, Playwright, Selenium, typecheck, build and audit.
-3. Merge #35 only after GitHub reports a clean merge state and all required checks pass.
-4. Keep the 259 unresolved identities out of automatic historical-stat joins.
+- PR #36 contains 15 executable acceptance criteria with BDD, unit/property/integration and Selenium traceability. One domain-only stale-command criterion is intentionally not a browser workflow.
+- The critical auction kernel and rival-agent modules enforce 100% statement, branch, function and line coverage.
+- CI includes Selenium browser journeys, Playwright E2E with axe accessibility checks, responsive and keyboard interaction checks, Windows smoke, typecheck, build and dependency audit.
+- Final merge is gated on all checks passing for the exact PR head SHA.
+- Keep the 259 unresolved 2027 identities out of automatic historical-stat joins and retain data/branding rights gates.

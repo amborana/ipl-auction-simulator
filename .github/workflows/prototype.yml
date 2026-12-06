@@ -46,6 +46,7 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
       - name: Upload data and dependency audit reports
         if: always()
@@ -57,6 +58,7 @@ jobs:
             prototype/cricsheet-audit-report.json
             prototype/src/data/ipl-player-seasons.json
             prototype/src/data/ipl-2027-auction-register.json
+            prototype/coverage/
           if-no-files-found: ignore
           retention-days: 30
 

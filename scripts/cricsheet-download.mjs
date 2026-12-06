@@ -1,4 +1,4 @@
-const DEFAULT_ATTEMPTS = 3;
+const DEFAULT_ATTEMPTS = 5;
 
 export function isValidZipArchive(bytes) {
   const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
@@ -10,7 +10,7 @@ export function isValidZipArchive(bytes) {
 export async function downloadZipWithRetry(url, {
   fetchImpl = fetch,
   maxAttempts = DEFAULT_ATTEMPTS,
-  delayMs = 750,
+  delayMs = 1_000,
   timeoutMs = 60_000,
 } = {}) {
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 10) {
@@ -20,7 +20,10 @@ export async function downloadZipWithRetry(url, {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       const response = await fetchImpl(url, {
-        headers: { Accept: "*/*" },
+        headers: {
+          Accept: "application/zip, application/octet-stream;q=0.9, */*;q=0.8",
+          "User-Agent": "IPL-Auction-Simulator/1.0 (internal data ingestion)",
+        },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) throw new Error("Cricsheet download failed: HTTP " + response.status);
@@ -31,7 +34,7 @@ export async function downloadZipWithRetry(url, {
       return bytes;
     } catch (error) {
       lastError = error;
-      if (attempt < maxAttempts) await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+      if (attempt < maxAttempts) await new Promise((resolve) => setTimeout(resolve, delayMs * (2 ** (attempt - 1))));
     }
   }
   throw new Error("Cricsheet ZIP download failed after " + maxAttempts + " attempts", { cause: lastError });
