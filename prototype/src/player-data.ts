@@ -9,7 +9,7 @@ interface ImportedBatting {
   highestScore?: number; fifties: number; hundreds: number;
 }
 interface ImportedBowling {
-  innings?: number; balls: number; overs: number; runsConceded: number; wickets: number;
+  innings?: number; balls: number; overs: string; runsConceded: number; wickets: number;
   economy: number | null; average: number | null; bestFigures: { wickets: number; runs: number } | null;
 }
 interface ImportedSeasonRecord {
