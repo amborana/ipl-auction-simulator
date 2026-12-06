@@ -208,6 +208,7 @@ export function createPreAuctionState(input: {
   readonly players: readonly PlayerAgentProfile[];
 }): PreAuctionState {
   assertInteger(input.seed, "seed");
+  if (input.seed > 0xffff_ffff) throw new Error("seed must fit the unsigned 32-bit generator range");
   validateRules(input.rules);
   const franchises = Object.create(null) as Record<string, FranchiseMarketProfile>;
   const players = Object.create(null) as Record<string, PlayerAgentProfile>;
