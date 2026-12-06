@@ -1,52 +1,67 @@
 # Project Status
 
 **Last updated:** 2026-12-06  
-**Overall status:** PR #28 implementation synchronized; headless auction kernel implementation in progress.  
-**Implementation branch:** `feat/headless-auction-kernel`, now reconciled with the updated PR #28 head.
+**Current milestone:** Season-aware IPL data, career setup, authoritative auction kernel and deterministic valuation baseline  
+**Implementation branch:** `feat/player-valuation-engine`, synchronized through PR #33's updated head; no PR is merged.
 
-## Confirmed product and engineering direction
-- Game-first franchise strategy/management experience, not an unattended auto-simulator.
-- Internal non-commercial development uses real IPL franchise and player identities where reliable season-specific sources support them. Preserve historical names and provenance; do not invent missing facts.
-- Official crests, player photographs, broadcast graphics and other protected artwork are not assumed to be available. Public/hosted/commercial distribution remains blocked pending documented rights review. See [INTERNAL_USE_AND_RIGHTS.md](INTERNAL_USE_AND_RIGHTS.md).
-- The core career loop remains free and offline-capable; no pay-to-win.
-- Domain logic stays pure TypeScript and independent of React, IndexedDB and network access. UI and persistence are adapters.
-- Integer lakh currency, deterministic injected randomness, explicit validation, and separate real-world evidence versus simulated game state.
+## Product and engineering direction
+- Internal, non-commercial IPL franchise-management simulator.
+- Use real franchise/player identities only where season-specific sources support them; preserve provenance and historical naming.
+- No official crests, player photographs or broadcast assets are assumed licensed. Public/commercial distribution remains blocked pending documented rights review.
+- Keep domain logic pure TypeScript; UI and persistence are adapters.
+- Integer-lakh currency, deterministic seeds, immutable/versioned state transitions and replayable event history.
+- Keep official facts separate from simulated valuation, bids and agent decisions.
+- No trained ML is claimed until an actual training/evaluation pipeline exists.
 - No PR is merged without explicit user approval.
 
 ## Current workstreams
 
 | Workstream | Status | Notes |
 |---|---|---|
-| PR #28 season-aware player pool and career setup | Synchronized; fresh CI pending | Current parent of this kernel branch; previous CI is historical after rebase |
-| Full Cricsheet import and audit | Imported dataset has known reconciliation warnings | Current status records two zero-appearance roster entries and one Cricsheet-only player; do not describe this audit as warning-free |
-| Franchise history and season mapping | Implemented with tests | Season-specific identities and multi-team membership are covered |
-| Career save compatibility | Implemented for known schema boundaries | Schema 3 migrates to 4; legacy schema 1 is preserved without unsafe conversion |
-| Dependency security | Previous audit passed | Re-run in CI for the synchronized stack |
-| Cricket delivery rules draft PR #31 | Separate draft; stale base | Based on an older PR #28 commit; rebase/review separately |
-| Trainable-agent contracts draft PR #32 | Separate draft; stacked on #31 | Not a dependency for this kernel |
-| Headless auction kernel | Implemented; fresh CI pending | This branch adds authoritative state transitions, validation, event log and replay |
-| Player data and valuation | In downstream PR #34 | Requires official auction-register ingestion and role-aware statistical valuation |
-| Official auction register | In downstream PR #35 | Identity reconciliation still requires human review |
-| Independent franchise agents | Not started | Must consume kernel commands; no agent may mutate state directly |
-| Adaptive learning | Foundation only in separate draft | No policy training or learning updates are claimed |
+| PR #23 foundation | Ready for review | Current main foundation; CI run 47641020924 green |
+| PR #25 career setup UI | Synchronized; fresh CI pending | Reconciled with #23 current head; run 47642492289 in progress |
+| PR #28 season-aware player pool | Synchronized; fresh CI pending | Reconciled with updated #25; prior run is historical |
+| PR #33 headless auction kernel | Synchronized; fresh CI pending | Reconciled with updated #28; prior run is historical |
+| PR #34 valuation and franchise bidding | Synchronized; fresh CI pending | This branch adds role-aware valuation, confidence, simulation calibration and deterministic bidder strategies |
+| PR #35 official auction register | Downstream; rebase required | Depends on #34; 282 official entries, 23 exact identity matches, 259 remain REVIEW_REQUIRED |
+| PR #31 cricket rules | Separate draft | Stale base and browser E2E selector failure; not a dependency for auction release |
+| PR #32 trainable-agent contracts | Separate draft | Stacked on #31; browser E2E selector failure; no actual policy training |
+| PR #30 architecture/status docs | Separate draft | Older #28 snapshot; recover unique documentation only |
+| PR #17 offline/free-core spike | Superseded | Already an ancestor of #23; do not merge independently |
+| PR #19 / #21 | Separate legacy documentation/design | Reconcile unique content; #21 likely superseded by #23/#25 |
 
-## Current kernel scope
-- Pure TypeScript auction state with monotonically increasing version.
-- Ruleset evidence status and explicit simulation assumption opt-in.
-- Registration/nationality fail-closed nomination checks.
-- Distinction between official and simulated reserve prices.
-- Nomination, bid, close-lot and complete-auction commands.
-- Purse, maximum squad and overseas squad enforcement.
-- Ordered events, accepted command log and deterministic replay.
-- Legacy `runAuction` remains for compatibility and is not the authoritative path.
+## Current implementation boundaries
 
-## Known limitations and next gates
-1. Exact season/format bid increments, auctioneer close rules, retention/RTM and overseas fee-cap treatment require source-backed rulesets before production enforcement.
-2. Official auction-register ingestion is required for nationality, capped status, registration, reserve price and auction-set metadata.
-3. Minimum squad size is enforced at auction completion; playing-XI/on-field limits are intentionally outside the auction kernel.
-4. The current UI still uses the pre-auction workflow and has no live auction-room integration.
-5. Valuation, franchise-specific willingness-to-pay, independent bidding agents, multi-seed simulation and adaptive learning remain later phases.
-6. The external/public/commercial rights review remains a release gate.
+### Season-aware player pool (#28)
+- Season-specific franchise catalogue and sourced participant pool.
+- Cricsheet-derived season aggregates and provenance.
+- Known audit warnings remain: two zero-appearance roster entries and one Cricsheet-only player.
+- Participant history does not establish auction registration, retained status or free-agent eligibility.
 
-## Validation policy
-Run typecheck, the full unit/integration suite, production build, Playwright E2E, Selenium IndexedDB smoke, Cricsheet import/audit and dependency audit in CI. Do not mark the kernel complete until the synchronized branch's CI is green and review findings are resolved.
+### Headless auction kernel (#33)
+- Pure, versioned state transitions with integer-lakh purse accounting.
+- Registration/nationality fail-closed checks and official-vs-simulated reserve-price distinction.
+- Nomination, bidding, lot close, completion, event history and deterministic replay.
+- Retention/RTM, accelerated lots, auctioneer timing, ties/withdrawals, overseas fee-cap treatment and full official bid-increment rules remain out of scope.
+
+### Valuation and franchise bidding (#34)
+- Deterministic role-aware performance index with recency weighting and confidence.
+- No valuation when evidence is insufficient.
+- Simulated value remains distinct from official reserve price and historical sale price.
+- Franchise-specific deterministic strategies and multi-agent orchestration propose kernel commands; they do not mutate kernel state.
+- This is a baseline heuristic, not trained ML, a calibrated auction-price predictor or a model of private franchise intent.
+
+### Official auction register (#35)
+- Official 2027 register contains 282 rows.
+- Current identity reconciliation has 23 unique exact matches and 259 unresolved rows requiring manual review.
+- Do not fuzzy-match or guess identities; preserve unresolved status until human curation.
+
+## Validation and next gates
+- #23 run 47641020924 passed its domain, simulation, typecheck, audit and Selenium IndexedDB jobs.
+- #25 run 47642492289 is running after synchronization; its result is required before readiness.
+- #28, #33 and #34 must each rerun full CI after their parent updates.
+- #35 must be rebased after #34 is synchronized and its full import/audit/browser suite rerun.
+- For each substantial PR, review correctness/security, domain/data integrity, tests/integration and architecture/maintainability.
+- The later auction stack uses Playwright Chromium journeys plus Selenium WebDriver smoke coverage; #23 Selenium IndexedDB tests are a separate scope.
+- No branch is merge-ready solely because GitHub reports mergeable. Require current green CI, dependency alignment and resolved blocking review findings.
+- No PR is merged without explicit user approval.

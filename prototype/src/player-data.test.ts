@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAvailablePlayerPoolSeasons, getRealPlayersForSeason } from "./player-data";
+import { getAvailablePlayerPoolSeasons, getPlayerSeasonHistory, getRealPlayersForSeason } from "./player-data";
 
 describe("real IPL player pool", () => {
   it("loads the sourced 2026 participant roster rather than demo identities", () => {
@@ -32,5 +32,17 @@ describe("real IPL player pool", () => {
   it("reports only seasons that have an imported player pool", () => {
     expect(getAvailablePlayerPoolSeasons()).toContain(2026);
     expect(getAvailablePlayerPoolSeasons().every((year) => year >= 2008 && year <= 2026)).toBe(true);
+  });
+});
+
+
+describe("player season history", () => {
+  it("returns ordered history without future-season leakage", () => {
+    const player = getRealPlayersForSeason(2025)[0];
+    expect(player).toBeDefined();
+    if (!player) return;
+    const history = getPlayerSeasonHistory(player.id, 2025);
+    expect(history.every((record) => record.season <= 2025)).toBe(true);
+    expect(history.map((record) => record.season)).toEqual([...history.map((record) => record.season)].sort((a, b) => a - b));
   });
 });
