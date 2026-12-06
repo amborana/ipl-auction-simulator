@@ -98,13 +98,15 @@ try {
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Complete auction')]")), 10_000);
   await driver.findElement(By.xpath("//button[contains(., 'Complete auction')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'AUCTION COMPLETE')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Verify deterministic replay')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Deterministic replay verified')]")), 5_000);
   const log = await driver.findElement(By.css(".auction-room")).getText();
   assert.match(log, /Bid and decision log/);
   assert.match(log, /Fictional Batter 01/);
   assert.match(log, /Final squads/);
   assert.match(log, /Fictional Retained Player 01/);
   assert.match(log, /Matching right exercised/);
-  assert.match(log, /Matching right exercised/);
+  assert.match(log, /Deterministic replay verified/);
   await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Launch auction sandbox')]")), 10_000);
   await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
