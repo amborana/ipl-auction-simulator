@@ -98,12 +98,15 @@ export function resolveCareerFranchises(year: number, choice: CareerFranchiseCho
   readonly replacedFranchiseId: string | null;
 } {
   const historical = getFranchisesForSeason(year);
-  if (choice.mode === "REAL") return { franchises: historical, replacedFranchiseId: null };
   const replaced = historical.find((team) => team.id === choice.selectedFranchiseId);
-  if (!replaced) throw new Error("Choose a franchise that competed in the selected season to replace");
+  if (!replaced) throw new Error("Choose a franchise that competed in the selected season");
+  if (choice.mode === "REAL") return { franchises: historical, replacedFranchiseId: null };
   const name = choice.customName?.trim();
   const city = choice.customCity?.trim();
   if (!name || !city) throw new Error("Enter a name and home city for your custom franchise");
+  if (historical.some((team) => team.id !== replaced.id && team.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    throw new Error("Choose a custom franchise name that is different from the other IPL teams");
+  }
   const custom: IplFranchiseRecord = {
     ...replaced,
     id: `custom-replacement-${replaced.id}`,
