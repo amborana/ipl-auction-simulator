@@ -93,6 +93,10 @@ for (const file of files) {
         const totalRuns = Number(runs.total ?? batterRuns);
 
         inningsBatters.add(batter);
+        // Both players are at the crease for this delivery. A non-striker can
+        // finish an innings without facing a ball (for example, a chase ends
+        // on an extra), and that still counts as a batting innings.
+        if (nonStriker) inningsBatters.add(nonStriker);
         inningsBattingRuns.set(batter, (inningsBattingRuns.get(batter) ?? 0) + batterRuns);
         batterStats.batting.runs += batterRuns;
         if (countsAsBallFaced(extras)) batterStats.batting.balls += 1;
