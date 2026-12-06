@@ -285,12 +285,12 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     dispatch({ type: "BID", franchiseId: userFranchiseId, amountLakhs: requiredBid, expectedVersion: auction.version });
   }
 
-  function runRivalRound() {
-    if (!auction.currentLot) return;
-    let next = auction;
+  function runRivalRound(startingState: AuctionState = auction) {
+    if (!startingState.currentLot) return;
+    let next = startingState;
     const rivals = franchises.filter((item) => item.id !== userFranchiseId);
     if (rivals.length === 0) return;
-    const offset = auction.lotResults.length % rivals.length;
+    const offset = startingState.lotResults.length % rivals.length;
     const ordered = [...rivals.slice(offset), ...rivals.slice(0, offset)];
     const roundDecisions: string[] = [];
     let acceptedBid = false;
@@ -321,6 +321,16 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
     setDecisions((current) => [...current, ...roundDecisions]);
     setError("");
     setNotice(acceptedBid ? "Rival round complete. You may respond to the standing bid." : "Rival round complete; the lot is settled.");
+  }
+
+  function passAndRunRivalRound() {
+    const result = applyAuctionCommand(auction, { type: "PASS", franchiseId: userFranchiseId, expectedVersion: auction.version });
+    if (!result.accepted) {
+      setError(result.code + ": " + result.message);
+      return;
+    }
+    setDecisions((current) => [...current, "You passed this round."]);
+    runRivalRound(result.state);
   }
 
   function completeAuction() {
@@ -399,6 +409,7 @@ export default function AuctionRoom({ season, userFranchiseId, franchises, onExi
             </div>
             <p>Next legal bid: <strong>{requiredBid === null ? "—" : money(requiredBid)}</strong></p>
             <button className="primary" onClick={placeUserBid} disabled={userIsHighest || requiredBid === null || (userFranchise?.remainingPurseLakhs ?? 0) < requiredBid}>Place bid {requiredBid === null ? "" : money(requiredBid)}</button>
+            <button className="secondary" onClick={passAndRunRivalRound}>Pass and let rivals bid</button>
             <button className="secondary" onClick={runRivalRound}>Run rival bidding round</button>
             {auction.ruleset.allowLotWithdrawals && <button className="secondary" onClick={() => dispatch({ type: "WITHDRAW_LOT", expectedVersion: auction.version })}>Withdraw lot</button>}
           </>}
