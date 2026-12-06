@@ -43,6 +43,28 @@ export function applyAuctionCommandOrThrow(state: AuctionState, command: Auction
  * Strategy order rotates by lot to avoid always giving the same franchise first move.
  * Agents only propose; the kernel is the sole authority that accepts state transitions.
  */
+export function shouldExerciseMatchingRight(
+  state: AuctionState,
+  holderId: string,
+  strategy: FranchiseBidderStrategy,
+  estimate: PlayerValuationEstimate | undefined,
+): boolean {
+  if (state.phase !== "RTM_PENDING" || !state.currentLot || state.currentLot.pendingMatchingRightFranchiseId !== holderId) return false;
+  const holder = state.franchises[holderId];
+  const price = state.currentLot.currentBidLakhs;
+  if (!holder || price === null) return false;
+  return Boolean(
+    estimate &&
+    estimate.playerId === state.currentLot.playerId &&
+    Number.isSafeInteger(estimate.confidenceBps) &&
+    estimate.confidenceBps >= 5_000 &&
+    estimate.simulatedValueLakhs !== null &&
+    Number.isSafeInteger(estimate.simulatedValueLakhs) &&
+    estimate.simulatedValueLakhs >= price &&
+    holder.remainingPurseLakhs - strategy.purseReserveLakhs >= price
+  );
+}
+
 export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunResult {
   const { initialState } = input;
   if (initialState.phase !== "READY") throw new Error("agent auction must start from a READY auction state");
@@ -127,19 +149,9 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
     state = applyAuctionCommandOrThrow(state, { type: "CLOSE_LOT", expectedVersion: state.version });
     if (state.phase === "RTM_PENDING" && state.currentLot?.pendingMatchingRightFranchiseId) {
       const holderId = state.currentLot.pendingMatchingRightFranchiseId;
-      const holder = state.franchises[holderId]!;
       const strategy = strategyByFranchise.get(holderId)!;
-      const price = state.currentLot.currentBidLakhs!;
       const estimate = Object.hasOwn(input.estimatesByPlayerId, playerId) ? input.estimatesByPlayerId[playerId] : undefined;
-      const canExercise = Boolean(
-        estimate &&
-        estimate.playerId === playerId &&
-        Number.isSafeInteger(estimate.confidenceBps) &&
-        estimate.confidenceBps >= 5_000 &&
-        Number.isSafeInteger(estimate.simulatedValueLakhs) &&
-        (estimate.simulatedValueLakhs ?? 0) >= price &&
-        holder.remainingPurseLakhs - strategy.purseReserveLakhs >= price
-      );
+      const canExercise = shouldExerciseMatchingRight(state, holderId, strategy, estimate);
       const rtmCommand: AuctionCommand = {
         type: canExercise ? "EXERCISE_RTM" : "DECLINE_RTM",
         franchiseId: holderId,
