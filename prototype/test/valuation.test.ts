@@ -89,6 +89,14 @@ describe("role-weighted player valuation", () => {
     expect(higherBaseline.calibrationVersion).toBe("test-high-baseline");
   });
 
+  it("rejects calibration values that overflow integer-lakh valuation", () => {
+    expect(() => estimatePlayerValue("p1", "BATTER", [seasonStats(2026, 16)], 2026, {
+      ...DEFAULT_VALUATION_CALIBRATION,
+      roleBaselineLakhs: { ...DEFAULT_VALUATION_CALIBRATION.roleBaselineLakhs, BATTER: Number.MAX_SAFE_INTEGER },
+      maximumPerformancePremiumBps: 30_000,
+    })).toThrow(/safe integer range/);
+  });
+
   it("rejects malformed role and non-finite or negative performance inputs", () => {
     const stats = seasonStats(2026, 12);
     expect(() => estimatePlayerValue("p1", "UNKNOWN" as never, [stats], 2026)).toThrow(/role is invalid/);
