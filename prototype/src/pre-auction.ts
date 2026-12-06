@@ -48,6 +48,7 @@ export interface PlayerAgentProfile {
   readonly prestigeWeightBps: number;
   readonly acceptanceThresholdBps: number;
   readonly customCreated?: boolean;
+  readonly age?: number;
   readonly attributes?: Readonly<Record<string, number>>;
 }
 
@@ -354,6 +355,7 @@ export function createCustomPlayer(
     cultureWeightBps: draft.cultureWeightBps,
     prestigeWeightBps: draft.prestigeWeightBps,
     acceptanceThresholdBps: draft.acceptanceThresholdBps,
+    age: draft.age,
     customCreated: true,
     attributes: { ...draft.attributes },
   };

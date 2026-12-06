@@ -33,7 +33,7 @@ TypeScript owns the first offline game engine and client domain logic. Java/Spri
 | Production readiness checklist | Done | Prototype, alpha, beta and release gates |
 | GitHub issues | Done | IPL-001 to IPL-015 created |
 | Offline auction and persistence foundation | Implemented in PR #23 | Seeded auction baseline, IndexedDB store and configurable pre-auction negotiation domain |
-| Browser career UI | Not started | Tracked separately in issue #24 |
+| Browser career UI | In progress in PR #25 | React/Vite setup, negotiation and IndexedDB restore flow; must be revalidated against the current #23 foundation |
 
 ## PR #23 validation snapshot
 
@@ -66,11 +66,10 @@ Free-to-play is a product requirement. The free game must support a complete mul
 ## Next recommended actions
 
 1. Complete the review and merge-readiness gate for PR #23; do not merge without explicit approval.
-2. Rebase PR #25 onto the updated PR #23 head, then revalidate the career-setup UI.
-3. Rebase PR #28 and downstream auction PRs after their parent branches are updated.
-4. Implement the career-opening and negotiation UI tracked in issue #24, then add browser journey tests for the actual UI.
-5. Use fictional player/franchise data while rights research runs in parallel (IPL-014).
-6. Obtain cricket domain review of the prototype ruleset (IPL-012).
+2. Revalidate PR #25 on the current #23 head: typecheck, unit/integration/property tests, production build, Playwright journey, axe and mobile viewport.
+3. Rebase PR #28 and downstream auction PRs after #25 is stable.
+4. Use fictional player/franchise data where rights are not verified; retain provenance for sourced facts.
+5. Obtain cricket domain review of the prototype ruleset (IPL-012).
 
 ## Status rule
 

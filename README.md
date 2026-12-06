@@ -2,12 +2,12 @@
 
 **Working title:** IPL: Beyond the Boundary  
 **Repository:** https://github.com/amborana/ipl-auction-simulator  
-**Status:** M0 — project definition and prototype readiness
+**Status:** Prototype implementation in progress — career setup and pre-auction UI under review
 
 A long-term IPL franchise-management simulator focused on recruitment, auctions, squad construction, team culture, player development and tactical match management.
 
 ## Product direction
-This is a management game, not a manual cricket game. The first playable slice proves career setup, an offline save, a strategy-led auction and independent rival decisions. The longer-term vision adds leadership politics, organisational culture, youth development, seasons and a text-first tactical match engine.
+This is a management game, not a manual cricket game. The first playable slice proves career setup, configurable pre-auction signings, an offline save, a strategy-led auction and independent rival decisions. The longer-term vision adds leadership politics, organisational culture, youth development, seasons and a text-first tactical match engine.
 
 ## Project documents
 - [Product requirements](docs/PRD.md)
@@ -26,6 +26,7 @@ This is a management game, not a manual cricket game. The first playable slice p
 - [Workflow and update policy](docs/WORKFLOW.md)
 - [GitHub Project setup](docs/GITHUB_PROJECT_SETUP.md)
 - [Detailed backlog tickets](docs/backlog/README.md)
+- [Automated testing strategy](docs/TESTING_STRATEGY.md)
 
 ## Proposed stack
 React + TypeScript + Vite; TypeScript offline simulation core; IndexedDB/PWA local saves; Java 21+ / Spring Boot modular cloud API only when needed; PostgreSQL; Capacitor for a later Android wrapper. See the architecture and language decision documents.

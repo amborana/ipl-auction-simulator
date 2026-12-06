@@ -13,10 +13,10 @@ Build one thin, end-to-end playable vertical slice at a time. Do not build every
 A clickable management shell, a small fictional player pool, one custom franchise, a basic auction, simple rival bidding and a short season outcome summary. No real IPL logos, real-player likenesses, cloud accounts or 3D. Purpose: validate the loop and test with players.
 
 ### Alpha 0.1 — Foundation and career start
-Career creation, role selection, franchise selection, ruleset, local save/load, player registry with provenance, first usable navigation and responsive UI.
+Career creation, role selection, franchise selection, configurable signing rules, local save/load, player registry with provenance, first usable navigation and responsive UI.
 
 ### Alpha 0.2 — Auction vertical slice
-Pre-auction planning, shortlist, budget allocation, auction rules, three pre-auction signings, seeded mock auctions, career auction, nine rival agents and event review.
+Pre-auction planning, shortlist, budget allocation, auction rules, ruleset-configured pre-auction signings, seeded mock auctions, career auction, nine rival agents and event review.
 
 ### Alpha 0.3 — Living organisations
 Leadership personalities, owner/director/coach/captain authority, franchise culture, staff recruitment, relationships, rival memory and rival intelligence reports.
