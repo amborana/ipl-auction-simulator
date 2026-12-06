@@ -143,8 +143,14 @@ function isSafeIntegerAtLeast(value: number, minimum: number): boolean {
   return Number.isSafeInteger(value) && value >= minimum;
 }
 
+function isHttpUrl(value: string | undefined): boolean {
+  return typeof value === "string" && /^https?:\\/\\//i.test(value.trim());
+}
+
 function validateRuleset(ruleset: AuctionRuleset): void {
   if (!ruleset.id.trim()) throw new Error("ruleset id must be non-empty");
+  if (!["MEGA", "MINI", "CUSTOM"].includes(ruleset.format)) throw new Error("auction format is unsupported");
+  if (!["VERIFIED", "PROVISIONAL", "SIMULATION"].includes(ruleset.evidence.status)) throw new Error("ruleset evidence status is invalid");
   if (!isSafeIntegerAtLeast(ruleset.season, 2008)) throw new Error("ruleset season must be a safe integer >= 2008");
   if (!isSafeIntegerAtLeast(ruleset.pursePerFranchiseLakhs, 1)) throw new Error("pursePerFranchiseLakhs must be positive");
   if (!isSafeIntegerAtLeast(ruleset.minimumSquadSize, 0) ||
@@ -157,12 +163,13 @@ function validateRuleset(ruleset: AuctionRuleset): void {
     throw new Error("maximumOverseasSquadSize is invalid");
   }
   if (!isSafeIntegerAtLeast(ruleset.bidIncrementLakhs, 1)) throw new Error("bidIncrementLakhs must be positive");
-  if (!isSafeIntegerAtLeast(ruleset.evidence.effectiveSeason, 2008) || !ruleset.evidence.note.trim()) {
+  if (!isSafeIntegerAtLeast(ruleset.evidence.effectiveSeason, 2008) || ruleset.evidence.effectiveSeason > ruleset.season || !ruleset.evidence.note.trim()) {
     throw new Error("ruleset evidence requires an effective season and note");
   }
-  if (ruleset.evidence.status === "VERIFIED" && !ruleset.evidence.sourceUrl?.trim()) {
-    throw new Error("verified rulesets require a source URL");
+  if (ruleset.evidence.status === "VERIFIED" && !isHttpUrl(ruleset.evidence.sourceUrl)) {
+    throw new Error("verified rulesets require an HTTP(S) source URL");
   }
+  if (typeof ruleset.allowSimulationAssumptions !== "boolean") throw new Error("allowSimulationAssumptions must be explicit");
   if (ruleset.evidence.status !== "VERIFIED" && !ruleset.allowSimulationAssumptions) {
     throw new Error("provisional or simulated rules require allowSimulationAssumptions=true");
   }
@@ -170,9 +177,13 @@ function validateRuleset(ruleset: AuctionRuleset): void {
 
 function validatePlayer(player: AuctionPlayer, allowSimulationAssumptions: boolean): void {
   if (!player.id.trim() || !player.displayName.trim()) throw new Error("player id and displayName must be non-empty");
+  if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(player.role)) throw new Error("player role is invalid");
+  if (!["INDIAN", "OVERSEAS", "UNKNOWN"].includes(player.nationality)) throw new Error("player nationality is invalid");
+  if (!["REGISTERED", "RETAINED", "UNREGISTERED", "UNKNOWN"].includes(player.registrationStatus)) throw new Error("player registration status is invalid");
+  if (!["OFFICIAL", "SIMULATED"].includes(player.basePrice.basis)) throw new Error("player base-price basis is invalid");
   if (!isSafeIntegerAtLeast(player.basePrice.amountLakhs, 1)) throw new Error("player base price must be a positive safe integer");
-  if (player.basePrice.basis === "OFFICIAL" && !player.basePrice.sourceUrl?.trim()) {
-    throw new Error("official player base prices require a source URL");
+  if (player.basePrice.basis === "OFFICIAL" && !isHttpUrl(player.basePrice.sourceUrl)) {
+    throw new Error("official player base prices require an HTTP(S) source URL");
   }
   if (player.basePrice.basis === "SIMULATED" && !allowSimulationAssumptions) {
     throw new Error("simulated player base prices require allowSimulationAssumptions=true");

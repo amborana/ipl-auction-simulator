@@ -64,7 +64,11 @@ describe("headless auction kernel", () => {
     expect(() => createAuctionState({
       ...input,
       ruleset: { ...input.ruleset, evidence: { status: "VERIFIED", effectiveSeason: 2027, note: "Missing source" }, allowSimulationAssumptions: false },
-    })).toThrow(/source URL/);
+    })).toThrow(/HTTP\(S\) source URL/);
+    expect(() => createAuctionState({
+      ...input,
+      players: [{ ...input.players[0]!, basePrice: { amountLakhs: 100, basis: "OFFICIAL" } }, ...input.players.slice(1)],
+    })).toThrow(/HTTP\(S\) source URL/);
     expect(() => createAuctionState({
       ...input,
       ruleset: { ...input.ruleset, allowSimulationAssumptions: false, evidence: { status: "VERIFIED", effectiveSeason: 2027, sourceUrl: "https://example.test/rules", note: "Verified test rules" } },
