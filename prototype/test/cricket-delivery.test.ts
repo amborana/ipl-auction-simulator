@@ -94,6 +94,13 @@ describe("scoreDelivery", () => {
     expect(() => scoreDelivery({ batterRuns: 0, extras: { wides: -1 } })).toThrow();
   });
 
+  it("defensively copies wicket records in the returned score", () => {
+    const wicket = { kind: "bowled" as const, playerOut: "Batter A" };
+    const score = scoreDelivery({ batterRuns: 0, wickets: [wicket] });
+    wicket.playerOut = "Mutated after scoring";
+    expect(score.wickets[0]?.playerOut).toBe("Batter A");
+  });
+
   it("rejects delivery totals that exceed the safe integer range", () => {
     expect(() => scoreDelivery({ batterRuns: Number.MAX_SAFE_INTEGER, extras: { noBalls: 1 } }))
       .toThrow(/safe integer range/);
