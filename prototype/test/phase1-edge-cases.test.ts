@@ -1064,7 +1064,7 @@ describe("versioned replay across the extended auction lifecycle", () => {
     };
     let state = createAuctionState(input);
     const commands: AuctionCommand[] = [];
-    const applyAndRecord = (command: Omit<AuctionCommand, "expectedVersion">) => {
+    const applyAndRecord = (command: CommandInput) => {
       const versioned = { ...command, expectedVersion: state.version } as AuctionCommand;
       const result = applyAuctionCommand(state, versioned);
       expect(result.accepted).toBe(true);
