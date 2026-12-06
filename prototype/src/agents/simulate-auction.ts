@@ -32,7 +32,7 @@ export interface AgentAuctionRunResult {
   readonly completionError: string | null;
 }
 
-function applyOrThrow(state: AuctionState, command: AuctionCommand): AuctionState {
+export function applyAuctionCommandOrThrow(state: AuctionState, command: AuctionCommand): AuctionState {
   const result = applyAuctionCommand(state, command);
   if (!result.accepted) throw new Error("auction simulation command failed: " + result.code + " — " + result.message);
   return result.state;
@@ -72,7 +72,6 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
   let state = initialState;
   const decisions: AgentAuctionDecisionRecord[] = [];
   for (let lotIndex = 0; lotIndex < input.nominationOrder.length; lotIndex += 1) {
-    if (state.phase === "COMPLETED") break;
     const playerId = input.nominationOrder[lotIndex]!;
     const nomination = applyAuctionCommand(state, {
       type: "NOMINATE", playerId, expectedVersion: state.version,
@@ -125,7 +124,7 @@ export function runAgentAuction(input: AgentAuctionRunInput): AgentAuctionRunRes
       if (consecutivePasses >= franchiseIds.length) break;
     }
 
-    state = applyOrThrow(state, { type: "CLOSE_LOT", expectedVersion: state.version });
+    state = applyAuctionCommandOrThrow(state, { type: "CLOSE_LOT", expectedVersion: state.version });
   }
 
   const completion = applyAuctionCommand(state, { type: "COMPLETE_AUCTION", expectedVersion: state.version });

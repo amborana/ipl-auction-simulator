@@ -65,7 +65,7 @@ export function validateFranchiseBidderStrategy(strategy: FranchiseBidderStrateg
     throw new Error("purseReserveLakhs must be a non-negative safe integer");
   }
   for (const [role, target] of Object.entries(strategy.targetRoleCounts)) {
-    if (!Number.isSafeInteger(target) || (target ?? -1) < 0) throw new Error("target role counts must be non-negative safe integers");
+    if (!Number.isSafeInteger(target) || target < 0) throw new Error("target role counts must be non-negative safe integers");
     if (!["BATTER", "BOWLER", "ALL_ROUNDER", "WICKET_KEEPER", "UNCLASSIFIED"].includes(role)) {
       throw new Error("target role count contains an unsupported role");
     }

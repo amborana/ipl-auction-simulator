@@ -9,9 +9,20 @@ vi.mock("../src/agents/franchise-bidder", async (importOriginal) => {
 });
 
 import { decideFranchiseBid } from "../src/agents/franchise-bidder";
-import { runAgentAuction } from "../src/agents/simulate-auction";
+import { applyAuctionCommandOrThrow, runAgentAuction } from "../src/agents/simulate-auction";
 
 describe("multi-agent kernel rejection handling", () => {
+  it("returns the next state for accepted commands and throws for rejected commands", () => {
+    const state = createAuctionState({
+      auctionId: "or-throw", seed: 1,
+      ruleset: { id: "or-throw-v1", season: 2027, format: "MINI", pursePerFranchiseLakhs: 1000, minimumSquadSize: 0, maximumSquadSize: 5, maximumOverseasSquadSize: 2, bidIncrementLakhs: 25, evidence: { status: "SIMULATION", effectiveSeason: 2027, note: "Test" }, allowSimulationAssumptions: true },
+      players: [{ id: "p1", displayName: "P1", role: "BATTER", nationality: "INDIAN", registrationStatus: "REGISTERED", basePrice: { amountLakhs: 100, basis: "SIMULATED" } }],
+      franchises: [{ id: "alpha", displayName: "Alpha", remainingPurseLakhs: 1000, initialSquadPlayerIds: [] }, { id: "beta", displayName: "Beta", remainingPurseLakhs: 1000, initialSquadPlayerIds: [] }],
+    });
+    const opened = applyAuctionCommandOrThrow(state, { type: "NOMINATE", playerId: "p1", expectedVersion: 0 });
+    expect(opened.version).toBe(1);
+    expect(() => applyAuctionCommandOrThrow(opened, { type: "BID", franchiseId: "alpha", amountLakhs: 125, expectedVersion: 1 })).toThrow(/BID_INCREMENT/);
+  });
   it("records a rejected agent bid and continues to a deterministic unsold result", () => {
     const ruleset: AuctionRuleset = {
       id: "mock-rejection-v1", season: 2027, format: "MINI",
