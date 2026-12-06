@@ -1087,3 +1087,32 @@ describe("versioned replay across the extended auction lifecycle", () => {
     expect(state.lotResults[2]?.attemptNumber).toBe(2);
   });
 });
+
+
+describe("explicit franchise pass command", () => {
+  it("records a pass as a replayable event without closing or mutating the open lot", () => {
+    const opened = open();
+    const passed = apply(opened, { type: "PASS", franchiseId: "alpha" });
+    expect(passed).toMatchObject({ accepted: true, state: { phase: "LOT_OPEN", version: opened.version + 1, currentLot: opened.currentLot, events: [{ type: "PASS", detail: expect.stringContaining("passed") }], commandLog: [{ type: "PASS", franchiseId: "alpha" }] } });
+    if (passed.accepted) { expect(passed.state.franchises).toEqual(opened.franchises); expect(passed.state.lotResults).toEqual(opened.lotResults); }
+  });
+  it("rejects passes outside an open lot, from unknown franchises and at stale versions", () => {
+    expect(apply(makeState(), { type: "PASS", franchiseId: "alpha" })).toMatchObject({ accepted: false, code: "INVALID_PHASE" });
+    expect(apply(open(), { type: "PASS", franchiseId: "missing" })).toMatchObject({ accepted: false, code: "UNKNOWN_FRANCHISE" });
+    const opened = open();
+    expect(applyAuctionCommand(opened, { type: "PASS", franchiseId: "alpha", expectedVersion: opened.version - 1 })).toMatchObject({ accepted: false, code: "STALE_VERSION" });
+  });
+  it("replays a pass followed by rival bids and settlement exactly", () => {
+    const input = makeInput(); const commands: AuctionCommand[] = []; let state = createAuctionState(input);
+    const applyAndRecord = (command: Omit<AuctionCommand, "expectedVersion">) => {
+      const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version } as AuctionCommand);
+      if (!result.accepted) throw new Error(result.message);
+      state = result.state; commands.push(result.event.command);
+    };
+    applyAndRecord({ type: "NOMINATE", playerId: "indian" });
+    applyAndRecord({ type: "PASS", franchiseId: "alpha" });
+    applyAndRecord({ type: "BID", franchiseId: "beta", amountLakhs: 100 });
+    applyAndRecord({ type: "CLOSE_LOT" });
+    expect(replayAuction(input, commands)).toEqual(state);
+  });
+});

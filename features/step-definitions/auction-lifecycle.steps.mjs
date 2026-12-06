@@ -38,6 +38,15 @@ When("franchise {word} nominates the player", function (franchiseId) {
   if (this.last.accepted) this.state = this.last.state;
   this.lastActor = franchiseId;
 });
+When("franchise {word} passes this round", function (franchiseId) {
+  this.last = applyAuctionCommand(this.state, { type: "PASS", franchiseId, expectedVersion: this.state.version });
+  if (this.last.accepted) this.state = this.last.state;
+});
+Then("the pass is recorded and the lot remains open", function () {
+  assert.equal(this.state.phase, "LOT_OPEN");
+  assert.equal(this.state.events.at(-1)?.type, "PASS");
+  assert.match(this.state.events.at(-1)?.detail ?? "", /passed/);
+});
 When("franchise {word} bids {int} lakh", function (franchiseId, amount) {
   this.last = applyAuctionCommand(this.state, { type: "BID", franchiseId, amountLakhs: amount, expectedVersion: this.state.version });
   if (this.last.accepted) this.state = this.last.state;

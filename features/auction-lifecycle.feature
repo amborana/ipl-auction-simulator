@@ -105,3 +105,14 @@ Feature: Deterministic auction lifecycle
     When franchise alpha nominates the player
     When the auction snapshot is saved and restored
     Then the restored auction matches the current state
+
+  @AC-AUC-012
+  Scenario: Pass a bidding turn while leaving the lot open for rival bids
+    Given an auction with a registered batter priced at 100 lakh
+    When franchise alpha nominates the player
+    And franchise alpha passes this round
+    Then the pass is recorded and the lot remains open
+    When franchise beta bids 100 lakh
+    Then the bid is accepted
+    When the lot closes
+    Then franchise beta owns the player for 100 lakh

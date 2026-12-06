@@ -16,6 +16,8 @@ This is the source-of-truth acceptance-criterion register for PR #36. Every crit
 | AC-AUC-010 | Replaying the same versioned auction command stream reproduces identical events, sold-player ownership, squads and purse balances. | `@AC-AUC-010` | `auction-kernel.test.ts` | `auction-room.smoke.mjs` |
 | AC-AUC-011 | In-progress auction snapshots persist and restore the exact current lot, event version, purse and decision state. | `@AC-AUC-011` | `auction-store.test.ts` | `auction-room.smoke.mjs` |
 
+| AC-AUC-012 | A franchise can explicitly pass its bidding turn; the pass is event-sourced and rival bidding continues against the updated version. | @AC-AUC-012 | phase1-edge-cases.test.ts | auction-room.smoke.mjs |
+
 ## Remaining Phase 1 criteria not yet accepted
 
 These are the remaining delivery gates; they must be added to this register with executable BDD, unit/property/integration and Selenium coverage where user-facing.

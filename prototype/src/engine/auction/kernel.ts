@@ -112,6 +112,7 @@ export type AuctionPhase = "READY" | "LOT_OPEN" | "RTM_PENDING" | "COMPLETED";
 export type AuctionCommand =
   | { readonly type: "NOMINATE"; readonly playerId: string; readonly accelerated?: boolean; readonly expectedVersion: number }
   | { readonly type: "BID"; readonly franchiseId: string; readonly amountLakhs: number; readonly expectedVersion: number }
+  | { readonly type: "PASS"; readonly franchiseId: string; readonly expectedVersion: number }
   | { readonly type: "CLOSE_LOT"; readonly expectedVersion: number }
   | { readonly type: "WITHDRAW_LOT"; readonly expectedVersion: number }
   | { readonly type: "EXERCISE_RTM"; readonly franchiseId: string; readonly expectedVersion: number }
@@ -516,6 +517,11 @@ export function applyAuctionCommand(state: AuctionState, command: AuctionCommand
         bidCount: state.currentLot.bidCount + 1,
       };
       return accept(state, command, { currentLot }, "Bid accepted");
+    }
+    case "PASS": {
+      if (state.phase !== "LOT_OPEN" || !state.currentLot) return reject(state, "INVALID_PHASE", "there is no open lot to pass on");
+      if (!state.franchises[command.franchiseId]) return reject(state, "UNKNOWN_FRANCHISE", "passing franchise does not exist");
+      return accept(state, command, {}, "Franchise passed this bidding turn; the lot remains open for rival bids");
     }
     case "CLOSE_LOT": {
       if (state.phase !== "LOT_OPEN" || !state.currentLot) return reject(state, "INVALID_PHASE", "there is no open lot to close");
