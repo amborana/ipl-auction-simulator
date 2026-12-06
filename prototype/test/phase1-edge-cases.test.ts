@@ -1104,7 +1104,7 @@ describe("explicit franchise pass command", () => {
   });
   it("replays a pass followed by rival bids and settlement exactly", () => {
     const input = makeInput(); const commands: AuctionCommand[] = []; let state = createAuctionState(input);
-    const applyAndRecord = (command: Omit<AuctionCommand, "expectedVersion">) => {
+    const applyAndRecord = (command: { type: "NOMINATE"; playerId: string } | { type: "PASS"; franchiseId: string } | { type: "BID"; franchiseId: string; amountLakhs: number } | { type: "CLOSE_LOT" }) => {
       const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version } as AuctionCommand);
       if (!result.accepted) throw new Error(result.message);
       state = result.state; commands.push(result.event.command);
