@@ -190,7 +190,7 @@ describe("headless auction kernel", () => {
     expect(state.players["__proto__"]?.displayName).toBe("Indian Player");
     expect(Object.hasOwn(state.franchises, "__proto__")).toBe(true);
     expect(state.franchises["__proto__"]?.displayName).toBe("Prototype Key");
-    expect(state.franchises.constructor?.displayName).toBe("Constructor Key");
+    expect(state.franchises["constructor"]?.displayName).toBe("Constructor Key");
   });
 
   it("rejects malformed initial franchise squads and invalid rule bounds", () => {
