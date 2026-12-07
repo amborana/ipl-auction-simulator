@@ -18,6 +18,7 @@ import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
+import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel } from "./leadership-authority";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -50,6 +51,7 @@ export default function App() {
   const [playerSort, setPlayerSort] = useState("NAME");
   const [franchiseMode, setFranchiseMode] = useState<"REAL" | "CUSTOM">("REAL");
   const [cultureArchetype, setCultureArchetype] = useState<FranchiseCultureArchetype>("BALANCED");
+  const [governanceModel, setGovernanceModel] = useState<LeadershipGovernanceModel>("DIRECTOR_LED");
   const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
   const [customFranchiseName, setCustomFranchiseName] = useState("");
   const [customFranchiseCity, setCustomFranchiseCity] = useState("");
@@ -89,6 +91,9 @@ export default function App() {
                 cultureProfile: team.cultureProfile ?? (team.id === state.userFranchiseId
                   ? createFranchiseCultureProfile("BALANCED", "USER_SELECTED")
                   : generateFranchiseCultureProfile(state.market.seed, team.id)),
+                leadershipStructure: team.leadershipStructure ?? (team.id === state.userFranchiseId
+                  ? createLeadershipStructure(team.id, "DIRECTOR_LED")
+                  : generateLeadershipStructure(state.market.seed, team.id)),
               }])),
             };
             setMarket(restoredMarket);
@@ -100,6 +105,7 @@ export default function App() {
             setReplacedFranchiseId(state.replacedFranchiseId);
             setInitialPurseCr(state.initialPurseLakhs! / 100);
             setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
+            setGovernanceModel(restoredMarket.franchises[state.userFranchiseId]?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED");
             setMessage(result.kind === "MIGRATED"
               ? "Your saved career was upgraded to the current save format."
               : "Your saved career has been restored.");
@@ -201,6 +207,7 @@ export default function App() {
           [selectedTeam.id]: {
             ...selectedTeam,
             cultureProfile: createFranchiseCultureProfile(cultureArchetype, "USER_SELECTED"),
+            leadershipStructure: createLeadershipStructure(selectedTeam.id, governanceModel),
           },
         },
       };
@@ -311,6 +318,14 @@ export default function App() {
             <option value="ROLE_FLEXIBILITY">Flexible roster</option>
           </select><small>Simulation archetype only. It does not represent a real IPL franchise private strategy or staff preferences.</small></label>
         </div>
+        <div className="rules-grid governance-setup-grid">
+          <label>Leadership and decision model<select aria-label="Leadership and decision model" value={governanceModel} onChange={(event) => setGovernanceModel(event.target.value as LeadershipGovernanceModel)}>
+            <option value="OWNER_LED">Owner-led</option>
+            <option value="BOARD_OVERSIGHT">Board oversight</option>
+            <option value="DIRECTOR_LED">Director-led</option>
+            <option value="COACH_LED">Coach-led</option>
+          </select><small>Fictional role-based governance. These are role placeholders, not real IPL staff identities.</small></label>
+        </div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
         <div className="rules-grid purse-setup-grid">
           <label>Starting purse per franchise (₹ crore)<input aria-label="Starting purse per franchise in crore" type="number" min="1" max="1000" step="1" value={initialPurseCr} onChange={(e) => setInitialPurseCr(Number(e.target.value))}/><small>Season defaults: ₹120 Cr (2025), ₹125 Cr (2026), ₹130 Cr (2027). Older seasons use an editable ₹120 Cr simulation default.</small></label>
@@ -367,7 +382,7 @@ export default function App() {
     <main className="shell">
       <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state" aria-live="polite">{saved ? "● Saved locally" : "◌ Saving career…"}</span></header>
       <section className="market-heading">
-        <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p><p className="culture-summary" data-testid="franchise-culture">Franchise culture · {franchise?.cultureProfile?.displayName ?? "Balanced builder"}</p></div>
+        <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p><p className="culture-summary" data-testid="franchise-culture">Franchise culture · {franchise?.cultureProfile?.displayName ?? "Balanced builder"}</p><p className="governance-summary" data-testid="leadership-governance">Governance · {(franchise?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED").replaceAll("_", " ")} · Recruitment: {getLeadershipAuthoritySummary(franchise?.leadershipStructure ?? createLeadershipStructure(userFranchiseId, "DIRECTOR_LED")).recruitment.map((role) => role.replaceAll("_", " ")).join(", ")}</p></div>
         <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
       </section>
       <div className="workspace">

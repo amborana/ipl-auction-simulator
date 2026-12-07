@@ -5,6 +5,7 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | ID | Acceptance criterion | BDD scenario | Unit/property coverage | Selenium journey |
 |---|---|---|---|---|
 | AC-CULT-001 | A user can select a clearly labelled simulation culture archetype; the profile is saved/restored and affects player-market fit and rival bidding strategy. | `@AC-CULT-001` | `franchise-culture.test.ts` | `career-setup.smoke.mjs` |
+| AC-LEAD-001 | A user can select a governance model; its role placeholders, domain decision rights and approval requirements are validated, saved/restored and visible in the career. | `@AC-LEAD-001` | `leadership-authority.test.ts` | `career-setup.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -12,3 +13,11 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - Player age and experience affect fit only when those fields are available; missing evidence receives neutral fit.
 - Existing explicit per-player culture-fit overrides take precedence over archetype-derived fit.
 - Old career saves without a culture profile remain valid and use the neutral fallback.
+
+
+## Leadership and evidence boundaries
+
+- Governance models are simulation configurations, not claims about the actual governance structures of real IPL franchises.
+- Leadership seats use generic role placeholders by default. No real owner, director, coach or captain is inferred or fabricated.
+- A role outside the configured authority for a decision domain receives an explicit APPROVAL_REQUIRED result with the authorized roles listed.
+- This slice establishes the domain authority model and career visibility; approval workflows and staff hiring/contract management are separate future slices.

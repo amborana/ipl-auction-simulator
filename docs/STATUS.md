@@ -68,6 +68,6 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 
 ## Phase 2 — Franchise identity and culture
 
-PR #37 is in progress on `feat/franchise-identity-culture`. The first vertical slice introduces five explicitly simulated culture archetypes, deterministic rival profile assignment, player-market fit scoring and culture-driven auction strategy parameters. The user's selected archetype is stored in the existing local career save. Existing saves without a profile remain supported through a neutral fallback.
+PR #37 is merged. It adds five explicitly simulated culture archetypes, deterministic rival profile assignment, player-market fit scoring and culture-driven auction strategy parameters. The user's selected archetype is stored in the existing local career save. Existing saves without a profile remain supported through a neutral fallback.
 
-No culture archetype is presented as a factual claim about any real IPL franchise, owner, coach or staff member. PR #37 remains unmerged until BDD, Selenium, 100% critical-module coverage and all existing CI gates pass.
+PR #38 is in progress on feat/leadership-authority. It adds a selectable governance model, generic leadership role placeholders, explicit decision rights by domain and APPROVAL_REQUIRED outcomes when a proposer lacks authority. It does not infer real IPL staff identities or private governance practices.

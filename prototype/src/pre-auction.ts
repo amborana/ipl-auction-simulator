@@ -1,6 +1,7 @@
 import { deriveSeed, createRandomSource } from "./random";
 import type { PlayerRole } from "./auction";
 import { isValidFranchiseCultureProfile, scoreFranchiseCultureFit, validateFranchiseCultureProfile, type FranchiseCultureProfile } from "./franchise-culture";
+import { validateLeadershipStructure, type LeadershipStructure } from "./leadership-authority";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -36,6 +37,8 @@ export interface FranchiseMarketProfile {
   readonly cultureFitBpsByPlayerId?: Readonly<Record<string, number>>;
   /** Simulated strategy identity; not a claim about a real franchise private policy. */
   readonly cultureProfile?: FranchiseCultureProfile;
+  /** Fictional role placeholders and governance rules; no real staff identities are inferred. */
+  readonly leadershipStructure?: LeadershipStructure;
 }
 
 export interface PlayerSeasonStats {
@@ -242,6 +245,7 @@ export function createPreAuctionState(input: {
       if (value !== undefined) assertBps(value, "roleOpportunityBps");
     }
     if (franchise.cultureProfile) validateFranchiseCultureProfile(franchise.cultureProfile);
+    if (franchise.leadershipStructure) validateLeadershipStructure(franchise.leadershipStructure);
     for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
       assertBps(value, "cultureFitBps");
     }
@@ -258,6 +262,16 @@ export function createPreAuctionState(input: {
         : {}),
       ...(franchise.cultureProfile
         ? { cultureProfile: { ...franchise.cultureProfile, roleFitBps: { ...franchise.cultureProfile.roleFitBps }, targetRoleCounts: { ...franchise.cultureProfile.targetRoleCounts } } }
+        : {}),
+      ...(franchise.leadershipStructure
+        ? { leadershipStructure: { ...franchise.leadershipStructure, seats: franchise.leadershipStructure.seats.map((seat) => ({ ...seat })), authorityByDomain: {
+          BUDGET: [...franchise.leadershipStructure.authorityByDomain.BUDGET],
+          RECRUITMENT: [...franchise.leadershipStructure.authorityByDomain.RECRUITMENT],
+          STAFFING: [...franchise.leadershipStructure.authorityByDomain.STAFFING],
+          DEVELOPMENT: [...franchise.leadershipStructure.authorityByDomain.DEVELOPMENT],
+          SELECTION: [...franchise.leadershipStructure.authorityByDomain.SELECTION],
+          TACTICS: [...franchise.leadershipStructure.authorityByDomain.TACTICS],
+        } } }
         : {}),
     };
   }
