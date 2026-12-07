@@ -71,3 +71,8 @@ body{background:radial-gradient(ellipse at 50% -25%,#263b43 0,transparent 48%),l
   .section-heading>*{min-width:0}
   .rules-grid input,.rules-grid select{min-width:0;max-width:100%}
 }
+
+
+/* The venue selector is outside .rules-grid; constrain its native select on mobile. */
+.venue-context-setup label{display:grid;gap:8px;min-width:0}
+.venue-context-setup select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
