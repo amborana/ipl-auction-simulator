@@ -17,7 +17,7 @@ import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 import AuctionRoom from "./AuctionRoom";
-import { createFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
+import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -82,7 +82,16 @@ export default function App() {
           if (result.kind === "CURRENT" || result.kind === "MIGRATED") {
             const state = result.save.state;
             setCareerId(result.save.id);
-            setMarket(state.market);
+            const restoredMarket: PreAuctionState = {
+              ...state.market,
+              franchises: Object.fromEntries(Object.values(state.market.franchises).map((team) => [team.id, {
+                ...team,
+                cultureProfile: team.cultureProfile ?? (team.id === state.userFranchiseId
+                  ? createFranchiseCultureProfile("BALANCED", "USER_SELECTED")
+                  : generateFranchiseCultureProfile(state.market.seed, team.id)),
+              }])),
+            };
+            setMarket(restoredMarket);
             setRules(state.market.rules);
             setUserFranchiseId(state.userFranchiseId);
             setSelectedPlayerId(state.selectedPlayerId);
@@ -90,7 +99,7 @@ export default function App() {
             setFranchiseMode(state.franchiseMode);
             setReplacedFranchiseId(state.replacedFranchiseId);
             setInitialPurseCr(state.initialPurseLakhs! / 100);
-            setCultureArchetype(state.market.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
+            setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
             setMessage(result.kind === "MIGRATED"
               ? "Your saved career was upgraded to the current save format."
               : "Your saved career has been restored.");
