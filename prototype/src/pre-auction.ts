@@ -3,6 +3,7 @@ import type { PlayerRole } from "./auction";
 import { isValidFranchiseCultureProfile, scoreFranchiseCultureFit, validateFranchiseCultureProfile, type FranchiseCultureProfile } from "./franchise-culture";
 import { validateLeadershipStructure, type LeadershipStructure } from "./leadership-authority";
 import { validateStaffMarketState, type StaffMarketState } from "./staff-management";
+import { validateTeamDynamicsState, type TeamDynamicsState } from "./team-dynamics";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -42,6 +43,8 @@ export interface FranchiseMarketProfile {
   readonly leadershipStructure?: LeadershipStructure;
   /** Fictional staff candidates, contracts and a separate simulated staff budget. */
   readonly staffMarket?: StaffMarketState;
+  /** Explainable, simulated team morale and relationship state. */
+  readonly teamDynamics?: TeamDynamicsState;
 }
 
 export interface PlayerSeasonStats {
@@ -253,6 +256,10 @@ export function createPreAuctionState(input: {
       validateStaffMarketState(franchise.staffMarket);
       if (franchise.staffMarket.franchiseId !== franchise.id) throw new Error("Staff market belongs to a different franchise");
     }
+    if (franchise.teamDynamics) {
+      validateTeamDynamicsState(franchise.teamDynamics);
+      if (franchise.teamDynamics.franchiseId !== franchise.id) throw new Error("Team dynamics belong to a different franchise");
+    }
     for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
       assertBps(value, "cultureFitBps");
     }
@@ -286,6 +293,15 @@ export function createPreAuctionState(input: {
           candidates: Object.fromEntries(Object.entries(franchise.staffMarket.candidates).map(([id, candidate]) => [id, { ...candidate }])),
           contracts: Object.fromEntries(Object.entries(franchise.staffMarket.contracts).map(([id, contract]) => [id, { ...contract }])),
           events: franchise.staffMarket.events.map((event) => ({ ...event })),
+        } }
+        : {}),
+      ...(franchise.teamDynamics
+        ? { teamDynamics: {
+          ...franchise.teamDynamics,
+          members: Object.fromEntries(Object.entries(franchise.teamDynamics.members).map(([id, member]) => [id, { ...member }])),
+          relationships: Object.fromEntries(Object.entries(franchise.teamDynamics.relationships).map(([id, relationship]) => [id, { ...relationship }])),
+          mediatedRelationshipIds: [...franchise.teamDynamics.mediatedRelationshipIds],
+          events: franchise.teamDynamics.events.map((event) => ({ ...event, memberIds: [...event.memberIds] })),
         } }
         : {}),
     };

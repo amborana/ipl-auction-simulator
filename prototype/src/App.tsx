@@ -101,6 +101,7 @@ export default function App() {
                   ? createLeadershipStructure(team.id, "DIRECTOR_LED")
                   : generateLeadershipStructure(state.market.seed, team.id)),
                 staffMarket: team.staffMarket ?? createStaffMarket(state.market.seed, team.id, 500),
+                teamDynamics: team.teamDynamics ?? createTeamDynamicsState(state.market.seed, team.id),
               }])),
             };
             setMarket(restoredMarket);
@@ -159,6 +160,8 @@ export default function App() {
   const staffSummary = staffMarket ? getStaffBudgetSummary(staffMarket) : null;
   const availableStaffCandidates = staffMarket ? Object.values(staffMarket.candidates).filter((candidate) => candidate.status === "AVAILABLE") : [];
   const staffingAuthorityRoles = franchise?.leadershipStructure?.authorityByDomain.STAFFING ?? ["DIRECTOR_OF_CRICKET"];
+  const teamDynamics = franchise?.teamDynamics;
+  const teamDynamicsSummary = teamDynamics ? getTeamDynamicsSummary(teamDynamics) : null;
   const signingSummary = useMemo(
     () => market ? getFranchiseSigningSummary(market, userFranchiseId) : null,
     [market, userFranchiseId],
