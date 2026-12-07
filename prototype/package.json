@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "data:import:cricsheet": "node ../scripts/download-and-import-cricsheet-ipl.mjs",
     "data:import:ipl-auction-2027": "node ../scripts/download-and-import-ipl-2027-auction-register.mjs",
-    "test:bdd": "node ../scripts/check-bdd-traceability.mjs && cucumber-js ../features --import tsx/esm --import \"../features/step-definitions/*.mjs\"",
+    "test:bdd": "node ../scripts/check-bdd-traceability.mjs && cucumber-js ../features --import tsx/esm --import features/step-definitions/*.mjs",
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
