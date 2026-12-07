@@ -10,6 +10,7 @@ import {
   type AuctionState,
 } from "./engine/auction/kernel";
 import { applyCultureToBidderStrategy, type FranchiseCultureProfile } from "./franchise-culture";
+import { getOpponentIntelligenceReports } from "./agents/opponent-intelligence";
 import {
   decideFranchiseBid,
   type FranchiseBidderStrategy,
@@ -190,6 +191,7 @@ export default function AuctionRoom({ careerId, season, userFranchiseId, franchi
   const requiredBid = getRequiredBidAmount(auction);
   const userIsHighest = auction.currentLot?.currentBidderId === userFranchiseId;
   const auctionFinished = auction.phase === "COMPLETED";
+  const opponentReports = getOpponentIntelligenceReports(auction, userFranchiseId);
 
   async function saveAuctionNow(): Promise<boolean> {
     try {
@@ -431,6 +433,29 @@ export default function AuctionRoom({ careerId, season, userFranchiseId, franchi
         <button className="secondary" onClick={verifyDeterministicReplay}>Verify deterministic replay</button>
         {franchises.map((item) => <p key={item.id}><strong>{item.displayName}</strong>: {auction.franchises[item.id]!.squadPlayerIds.map((id) => auction.players[id]!.displayName).join(", ") || "No purchases"}</p>)}
       </section>}
+      <section className="panel opponent-intelligence" data-testid="opponent-intelligence">
+        <p className="eyebrow">PUBLIC RIVAL INTELLIGENCE</p>
+        <h2>What rivals have revealed</h2>
+        <p className="muted">Reports are reconstructed only from public bids and passes in this auction. No rival's private strategy, hidden memory or internal profile is inspected. These are uncertain behavioural estimates, not predictions of intent.</p>
+        <div className="opponent-report-list">
+          {opponentReports.map((report) => (
+            <article key={report.franchiseId} data-testid={"opponent-report-" + report.franchiseId}>
+              <h3>{report.displayName}</h3>
+              <p>Bid participation: {(report.bidParticipationBps / 100).toFixed(1)}% · 95% range {(report.bidParticipationLowerBps / 100).toFixed(1)}–{(report.bidParticipationUpperBps / 100).toFixed(1)}%</p>
+              <p>{report.observationCount} public decisions · {report.observedBids} bids · {report.observedPasses} passes · {report.confidence.toLowerCase()} confidence</p>
+              <p>{report.averageBidPremiumBps === null
+                ? "Average bid premium: no observed bids"
+                : "Average bid premium over reserve: " + (report.averageBidPremiumBps / 100).toFixed(1) + "%"}</p>
+              <p>Observed role focus: {Object.entries(report.roleActivity)
+                .filter(([, activity]) => activity.observations > 0)
+                .sort((a, b) => b[1].observations - a[1].observations || a[0].localeCompare(b[0]))
+                .map(([role, activity]) => role.replaceAll("_", " ") + " (" + activity.observations + ")")
+                .join(", ") || "No role evidence yet"}</p>
+              <small>{report.tendency.replaceAll("_", " ").toLowerCase()} · public auction events only</small>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="panel">
         <p className="eyebrow">EVENT HISTORY</p><h2>Bid and decision log</h2>
         <ol>{auction.events.map((event) => <li key={event.sequence}>#{event.sequence} · {event.detail}</li>)}</ol>
