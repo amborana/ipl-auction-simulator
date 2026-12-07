@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createTeamDynamicsState,
   getTeamDynamicsSummary,
+  hydrateTeamDynamicsState,
   isValidTeamDynamicsState,
   mediateRelationship,
   registerTeamMember,
@@ -37,6 +38,20 @@ describe("team morale and relationship dynamics", () => {
     expect(empty()).toEqual(empty());
     expect(() => createTeamDynamicsState(-1, "team-a")).toThrow(/unsigned 32-bit/);
     expect(() => createTeamDynamicsState(1, "")).toThrow(/franchiseId/);
+  });
+
+  it("hydrates pre-existing signed players and staff contracts during legacy career restore", () => {
+    const members = [
+      { id: "player-legacy", displayName: "Legacy Player", kind: "PLAYER" as const, role: "BATTER", initialMoraleBps: 6_500 },
+      { id: "staff-legacy", displayName: "Legacy Coach", kind: "STAFF" as const, role: "BATTING_COACH", initialMoraleBps: 7_000 },
+    ];
+    const hydrated = hydrateTeamDynamicsState(22, "legacy-franchise", members);
+    expect(hydrated.members["player-legacy"]?.moraleBps).toBe(6_500);
+    expect(hydrated.members["staff-legacy"]?.moraleBps).toBe(7_000);
+    expect(Object.keys(hydrated.relationships)).toHaveLength(1);
+    expect(hydrated.events).toHaveLength(2);
+    expect(hydrateTeamDynamicsState(22, "legacy-franchise", [])).toEqual(empty());
+    expect(() => hydrateTeamDynamicsState(22, "legacy-franchise", [members[0]!, members[0]!])).toThrow(/Could not hydrate/);
   });
 
   it("registers players and staff, creating seeded neutral relationship baselines", () => {
