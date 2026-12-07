@@ -61,7 +61,7 @@ try {
   const contractText = await driver.findElement(By.css('[data-testid="staff-contract"]')).getText();
   assert.match(contractText, /Simulation .* Candidate 1/);
   assert.match(await driver.findElement(By.css('[data-testid="staff-budget"]')).getText(), /Committed: ₹/);
-  await driver.executeScript("const s = document.querySelector('select[aria-label=\\"Staff candidate\\"]'); const option = Array.from(s.options).find((item) => item.text.includes('Performance analyst')); s.value = option.value; s.dispatchEvent(new Event('change', { bubbles: true }));");
+  await driver.findElement(By.xpath("//select[@aria-label='Staff candidate']/option[contains(., 'Performance analyst')]")).click();
   await driver.findElement(By.css('[data-testid="hire-staff"]')).click();
   await driver.wait(until.elementsLocated(By.css('[data-testid="staff-contract"]')), 10_000);
   await driver.wait(until.elementLocated(By.css('[data-testid="team-relationship"]')), 10_000);
