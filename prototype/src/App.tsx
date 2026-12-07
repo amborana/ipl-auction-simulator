@@ -115,14 +115,6 @@ export default function App() {
                     return player ? [{ id: player.id, role: player.role }] : [];
                   }),
                 ),
-                development: team.development ?? hydratePlayerDevelopmentState(
-                  state.market.seed,
-                  team.id,
-                  team.signedPlayerIds.flatMap((playerId) => {
-                    const player = state.market.players[playerId];
-                    return player ? [{ id: player.id, role: player.role }] : [];
-                  }),
-                ),
                 teamDynamics: team.teamDynamics ?? hydrateTeamDynamicsState(
                   state.market.seed,
                   team.id,

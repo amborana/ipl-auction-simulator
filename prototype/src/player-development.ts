@@ -81,7 +81,7 @@ const isStaffRole = (value: string): value is StaffRole =>
   (STAFF_ROLES as readonly string[]).includes(value);
 
 function attributesForRole(role: string, random: () => number): DevelopmentAttributes {
-  const range = role === "BATTER"
+  const range: Record<"BATTING" | "BOWLING" | "FIELDING", readonly [number, number]> = role === "BATTER"
     ? { BATTING: [5_800, 8_000], BOWLING: [2_000, 4_500], FIELDING: [4_500, 7_000] }
     : role === "BOWLER"
       ? { BATTING: [2_000, 4_500], BOWLING: [5_800, 8_000], FIELDING: [4_500, 7_000] }
