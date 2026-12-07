@@ -331,7 +331,7 @@ export default function App() {
         id: team.id,
         displayName: team.displayName,
         purseLakhs: getFranchiseSigningSummary(market, team.id).availablePurseLakhs,
-        cultureProfile: team.cultureProfile,
+        ...(team.cultureProfile ? { cultureProfile: team.cultureProfile } : {}),
       }))}
       onExit={() => setShowAuctionRoom(false)}
     />
