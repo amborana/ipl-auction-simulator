@@ -83,9 +83,22 @@ try {
   await offerSalary.sendKeys("2000");
   await driver.findElement(By.xpath("//button[contains(., 'Submit offer')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Resolve player')]")).click();
-  const counterButtons = await driver.findElements(By.css(".counter-box button"));
-  if (counterButtons.length > 0) await counterButtons[0].click();
-  await driver.wait(until.elementLocated(By.css('[data-testid="development-profile"]')), 10_000);
+  const offerStatus = By.css(".offer-history .offer-line b");
+  await driver.wait(async () => {
+    const statuses = await driver.findElements(offerStatus);
+    return statuses.length > 0 && ["ACCEPTED", "COUNTERED", "REJECTED"].includes(await statuses[0].getText());
+  }, 10_000, "player decision should resolve the submitted custom-player offer");
+  let resolvedStatus = await driver.findElement(offerStatus).getText();
+  if (resolvedStatus === "COUNTERED") {
+    await driver.findElement(By.css(".counter-box button")).click();
+    await driver.wait(async () => (await driver.findElement(offerStatus).getText()) === "ACCEPTED", 10_000,
+      "accepted counteroffer should update the signing ledger");
+    resolvedStatus = await driver.findElement(offerStatus).getText();
+  }
+  assert.equal(resolvedStatus, "ACCEPTED", "custom player must be signed before development is available");
+  await driver.wait(until.elementLocated(By.css('[data-testid="development-profile"]')), 10_000,
+    "signed player should receive a development profile; visible page: " +
+      (await driver.findElement(By.css("body")).getText()).slice(-1800));
   await driver.findElement(By.xpath("//select[@aria-label='Training coach']/option[contains(., 'Batting coach')]")).click();
   const battingBeforeTraining = parseFloat(await driver.findElement(By.css('[data-testid="development-batting"]')).getText());
   await driver.findElement(By.css('[data-testid="training-session"]')).click();
