@@ -111,7 +111,6 @@ export function isValidLeadershipStructure(value: unknown): value is LeadershipS
         seenRoles.has(rawSeat.role)) return false;
     seenRoles.add(rawSeat.role);
   }
-  if (LEADERSHIP_ROLES.some((role) => !seenRoles.has(role))) return false;
 
   for (const domain of LEADERSHIP_DECISION_DOMAINS) {
     const rawRoles = value.authorityByDomain[domain];
