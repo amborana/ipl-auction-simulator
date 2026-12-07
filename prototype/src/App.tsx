@@ -562,10 +562,14 @@ export default function App() {
         <div className="summary-grid">
           <div><small>Team members</small><strong>{teamDynamicsSummary?.memberCount ?? 0}</strong></div>
           <div><small>Average morale</small><strong data-testid="team-morale">{teamDynamicsSummary?.averageMoraleBps == null ? "—" : (teamDynamicsSummary.averageMoraleBps / 100).toFixed(1) + "%"}</strong></div>
+          <div><small>Average chemistry</small><strong>{teamDynamicsSummary?.averageChemistryBps == null ? "—" : (teamDynamicsSummary.averageChemistryBps / 100).toFixed(1) + "%"}</strong></div>
           <div><small>Average trust</small><strong>{teamDynamicsSummary?.averageTrustBps == null ? "—" : (teamDynamicsSummary.averageTrustBps / 100).toFixed(1) + "%"}</strong></div>
           <div><small>Average tension</small><strong>{teamDynamicsSummary?.averageTensionBps == null ? "—" : (teamDynamicsSummary.averageTensionBps / 100).toFixed(1) + "%"}</strong></div>
         </div>
         <button className="primary" data-testid="team-meeting" onClick={holdTeamMeeting} disabled={!teamDynamicsSummary?.teamMeetingAvailable}>Hold team meeting</button>
+        <div className="staff-contract-list"><h3>Team members</h3>
+          {Object.values(teamDynamics?.members ?? {}).map((member) => <p data-testid="team-member" key={member.id}><strong>{member.displayName}</strong> · {member.role} · Morale {(member.moraleBps / 100).toFixed(1)}%</p>)}
+        </div>
         <div className="staff-contract-list"><h3>Relationships</h3>
           {Object.values(teamDynamics?.relationships ?? {}).map((relationship) => {
             const memberA = teamDynamics?.members[relationship.memberAId];

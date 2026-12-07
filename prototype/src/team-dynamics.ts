@@ -75,13 +75,13 @@ export function isValidTeamDynamicsState(value: unknown): value is TeamDynamicsS
   for (const [id, raw] of Object.entries(value.relationships)) {
     if (!isRecord(raw) || raw.id !== id || typeof raw.memberAId !== "string" ||
         typeof raw.memberBId !== "string" || raw.memberAId === raw.memberBId ||
-        !Object.hasOwn(value.members, raw.memberAId) || !Object.hasOwn(value.members, raw.memberBId) ||
+        !Object.hasOwn(members, raw.memberAId) || !Object.hasOwn(members, raw.memberBId) ||
         id !== relationshipId(raw.memberAId, raw.memberBId) ||
         !isBps(raw.chemistryBps) || !isBps(raw.trustBps) || !isBps(raw.tensionBps)) return false;
   }
 
   const mediatedIds = value.mediatedRelationshipIds as unknown[];
-  if (mediatedIds.some((id) => typeof id !== "string" || !Object.hasOwn(value.relationships, id)) ||
+  if (mediatedIds.some((id) => typeof id !== "string" || !Object.hasOwn(relationships, id)) ||
       new Set(mediatedIds).size !== mediatedIds.length) return false;
 
   let meetingCount = 0;
@@ -91,15 +91,15 @@ export function isValidTeamDynamicsState(value: unknown): value is TeamDynamicsS
     if (!isRecord(raw) || raw.sequence !== index + 1 ||
         !["MEMBER_JOINED", "TEAM_MEETING", "MEDIATION"].includes(String(raw.type)) ||
         !Array.isArray(raw.memberIds) || raw.memberIds.length === 0 ||
-        raw.memberIds.some((id) => typeof id !== "string" || !Object.hasOwn(value.members, id)) ||
+        raw.memberIds.some((id) => typeof id !== "string" || !Object.hasOwn(members, id)) ||
         typeof raw.detail !== "string" || !raw.detail.trim()) return false;
     if (raw.type === "MEMBER_JOINED" && (raw.memberIds.length !== 1 || raw.relationshipId !== null)) return false;
     if (raw.type === "TEAM_MEETING") {
       meetingCount += 1;
-      if (raw.relationshipId !== null || raw.memberIds.length !== Object.keys(value.members).length) return false;
+      if (raw.relationshipId !== null || raw.memberIds.length !== Object.keys(members).length) return false;
     }
     if (raw.type === "MEDIATION") {
-      if (typeof raw.relationshipId !== "string" || !Object.hasOwn(value.relationships, raw.relationshipId) ||
+      if (typeof raw.relationshipId !== "string" || !Object.hasOwn(relationships, raw.relationshipId) ||
           raw.memberIds.length !== 2) return false;
       eventMediations.add(raw.relationshipId);
     }
