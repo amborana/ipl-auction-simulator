@@ -19,7 +19,7 @@ import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migratio
 import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
-import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS, type StaffRole } from "./staff-management";
+import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS, } from "./staff-management";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
