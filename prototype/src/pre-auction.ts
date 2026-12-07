@@ -264,7 +264,14 @@ export function createPreAuctionState(input: {
         ? { cultureProfile: { ...franchise.cultureProfile, roleFitBps: { ...franchise.cultureProfile.roleFitBps }, targetRoleCounts: { ...franchise.cultureProfile.targetRoleCounts } } }
         : {}),
       ...(franchise.leadershipStructure
-        ? { leadershipStructure: { ...franchise.leadershipStructure, seats: franchise.leadershipStructure.seats.map((seat) => ({ ...seat })), authorityByDomain: Object.fromEntries(Object.entries(franchise.leadershipStructure.authorityByDomain).map(([domain, roles]) => [domain, [...roles]])) as LeadershipStructure["authorityByDomain"] } }
+        ? { leadershipStructure: { ...franchise.leadershipStructure, seats: franchise.leadershipStructure.seats.map((seat) => ({ ...seat })), authorityByDomain: {
+          BUDGET: [...franchise.leadershipStructure.authorityByDomain.BUDGET],
+          RECRUITMENT: [...franchise.leadershipStructure.authorityByDomain.RECRUITMENT],
+          STAFFING: [...franchise.leadershipStructure.authorityByDomain.STAFFING],
+          DEVELOPMENT: [...franchise.leadershipStructure.authorityByDomain.DEVELOPMENT],
+          SELECTION: [...franchise.leadershipStructure.authorityByDomain.SELECTION],
+          TACTICS: [...franchise.leadershipStructure.authorityByDomain.TACTICS],
+        } } }
         : {}),
     };
   }

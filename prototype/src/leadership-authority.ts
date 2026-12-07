@@ -138,6 +138,14 @@ export function createLeadershipStructure(
     if (!isRole(role)) throw new Error("seatNames contains an unknown leadership role");
     if (typeof name !== "string" || !name.trim()) throw new Error("leadership seat names must be non-empty");
   }
+  const authorityByDomain: Record<LeadershipDecisionDomain, readonly LeadershipRole[]> = {
+    BUDGET: [...AUTHORITY[governanceModel].BUDGET],
+    RECRUITMENT: [...AUTHORITY[governanceModel].RECRUITMENT],
+    STAFFING: [...AUTHORITY[governanceModel].STAFFING],
+    DEVELOPMENT: [...AUTHORITY[governanceModel].DEVELOPMENT],
+    SELECTION: [...AUTHORITY[governanceModel].SELECTION],
+    TACTICS: [...AUTHORITY[governanceModel].TACTICS],
+  };
   return {
     id: franchiseId + ":leadership:" + governanceModel.toLowerCase() + ":v1",
     version: "leadership-v1",
@@ -148,9 +156,7 @@ export function createLeadershipStructure(
       displayName: seatNames[role]?.trim() ?? DEFAULT_SEAT_NAMES[role],
       source: seatNames[role] === undefined ? "ROLE_PLACEHOLDER" : "USER_DEFINED",
     })),
-    authorityByDomain: Object.fromEntries(LEADERSHIP_DECISION_DOMAINS.map((domain) => [
-      domain, [...AUTHORITY[governanceModel][domain]],
-    ])) as Record<LeadershipDecisionDomain, readonly LeadershipRole[]>,
+    authorityByDomain,
   };
 }
 
