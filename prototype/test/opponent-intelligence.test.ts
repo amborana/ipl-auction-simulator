@@ -40,11 +40,10 @@ function makeState(playerCount = 10): AuctionState {
   });
 }
 
-type FixtureCommand = AuctionCommand extends infer Command
-  ? Command extends { readonly expectedVersion: number }
-    ? Omit<Command, "expectedVersion">
-    : never
+type WithoutExpectedVersion<Command> = Command extends { readonly expectedVersion: number }
+  ? Omit<Command, "expectedVersion">
   : never;
+type FixtureCommand = WithoutExpectedVersion<AuctionCommand>;
 
 function apply(state: AuctionState, command: FixtureCommand): AuctionState {
   const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version } as AuctionCommand);
