@@ -8,7 +8,10 @@ import {
 } from "../src/engine/auction/kernel";
 import { getOpponentIntelligenceReports } from "../src/agents/opponent-intelligence";
 
-function makeState(playerCount = 10): AuctionState {
+function makeState(
+  playerCount = 10,
+  options: { readonly matchingRights?: boolean; readonly allowWithdrawals?: boolean } = {},
+): AuctionState {
   const players: AuctionPlayer[] = Array.from({ length: playerCount }, (_, index) => ({
     id: "player-" + index,
     displayName: "Fictional Player " + index,
@@ -24,7 +27,9 @@ function makeState(playerCount = 10): AuctionState {
       id: "public-intelligence-v1", season: 2027, format: "CUSTOM",
       pursePerFranchiseLakhs: 10_000, minimumSquadSize: 0,
       maximumSquadSize: 25, maximumOverseasSquadSize: 8,
-      bidIncrementLakhs: 25, matchingRightsEnabled: true,
+      bidIncrementLakhs: 25,
+      matchingRightsEnabled: options.matchingRights ?? false,
+      allowLotWithdrawals: options.allowWithdrawals ?? false,
       evidence: { status: "SIMULATION", effectiveSeason: 2027, note: "Test fixture." },
       allowSimulationAssumptions: true,
     },
@@ -34,7 +39,8 @@ function makeState(playerCount = 10): AuctionState {
       { id: "beta", displayName: "Beta", remainingPurseLakhs: 10_000, initialSquadPlayerIds: [] },
       {
         id: "gamma", displayName: "Gamma", remainingPurseLakhs: 10_000,
-        initialSquadPlayerIds: [], matchingRightsPlayerIds: ["player-0", "player-1"],
+        initialSquadPlayerIds: [],
+        matchingRightsPlayerIds: options.matchingRights ? ["player-0", "player-1"] : [],
       },
     ],
   });
@@ -52,11 +58,12 @@ function apply(state: AuctionState, command: FixtureCommand): AuctionState {
 }
 
 function observeTenLots(): AuctionState {
-  let state = makeState();
+  let state = makeState(10, { matchingRights: true });
   for (let index = 0; index < 10; index += 1) {
     state = apply(state, { type: "NOMINATE", playerId: "player-" + index });
     state = apply(state, { type: "PASS", franchiseId: "gamma" });
-    state = apply(state, { type: "BID", franchiseId: "beta", amountLakhs: 150 });
+    state = apply(state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+    state = apply(state, { type: "BID", franchiseId: "beta", amountLakhs: 125 });
     state = apply(state, { type: "PASS", franchiseId: "alpha" });
     state = apply(state, { type: "CLOSE_LOT" });
     if (index === 0) state = apply(state, { type: "EXERCISE_RTM", franchiseId: "gamma" });
@@ -98,7 +105,7 @@ describe("public-event-only opponent intelligence", () => {
       observedPasses: 0,
       observationCount: 10,
       bidParticipationBps: 9_167,
-      averageBidPremiumBps: 5_000,
+      averageBidPremiumBps: 2_500,
       confidence: "HIGH",
       tendency: "FREQUENT_BIDDER",
       source: "PUBLIC_AUCTION_EVENTS",
@@ -125,8 +132,10 @@ describe("public-event-only opponent intelligence", () => {
     let state = makeState(3);
     for (let index = 0; index < 3; index += 1) {
       state = apply(state, { type: "NOMINATE", playerId: "player-" + index });
-      state = apply(state, { type: "PASS", franchiseId: "gamma" });
-      state = apply(state, { type: "BID", franchiseId: "beta", amountLakhs: 100 });
+        state = apply(state, { type: "PASS", franchiseId: "gamma" });
+      state = apply(state, { type: "BID", franchiseId: "alpha", amountLakhs: 100 });
+      state = apply(state, { type: "BID", franchiseId: "beta", amountLakhs: 125 });
+      state = apply(state, { type: "PASS", franchiseId: "alpha" });
       state = apply(state, { type: "CLOSE_LOT" });
     }
     const reports = getOpponentIntelligenceReports(state, "alpha");
@@ -139,7 +148,7 @@ describe("public-event-only opponent intelligence", () => {
   });
 
   it("resets the active lot on withdrawal and does not attribute later observations to the withdrawn player", () => {
-    let state = makeState(2);
+    let state = makeState(2, { allowWithdrawals: true });
     state = apply(state, { type: "NOMINATE", playerId: "player-0" });
     state = apply(state, { type: "WITHDRAW_LOT" });
     state = apply(state, { type: "NOMINATE", playerId: "player-1" });
