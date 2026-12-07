@@ -10,6 +10,7 @@ export default defineConfig({
         "src/engine/auction/kernel.ts",
         "src/agents/franchise-bidder.ts",
         "src/agents/simulate-auction.ts",
+        "src/franchise-culture.ts",
       ],
       reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },

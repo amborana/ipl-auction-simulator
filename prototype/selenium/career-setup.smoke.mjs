@@ -29,6 +29,7 @@ try {
   }
   if (!loaded) throw lastError ?? new Error("Vite server did not become available");
   await driver.wait(until.titleIs("Franchise Manager · Career Mode"), 15_000);
+  // @AC-CULT-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -37,7 +38,16 @@ try {
   assert.match(body, /Choose your era/, "career setup screen should render");
   assert.match(body, /Create career/i, "career creation action should be visible");
   assert.match(body, /Maximum pre-auction signings/, "configurable signing rules should be visible");
-  console.log("Selenium smoke test passed: career setup rendered and core controls are visible.");
+  const cultureSelect = await driver.findElement(By.css('select[aria-label="Franchise culture"]'));
+  await cultureSelect.sendKeys("YOUTH_DEVELOPMENT");
+  await driver.findElement(By.xpath("//button[contains(., 'Create career')]")).click();
+  await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
+  await driver.wait(async () => (await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText()).includes("Youth development"), 10_000);
+  assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);
+  await driver.navigate().refresh();
+  await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
+  assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);
+  console.log("Selenium passed: user-selected franchise culture influences the career and survives local save/restore.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
