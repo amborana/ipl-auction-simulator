@@ -13,6 +13,7 @@ export default defineConfig({
         "src/franchise-culture.ts",
         "src/leadership-authority.ts",
         "src/staff-management.ts",
+        "src/team-dynamics.ts",
       ],
       reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },

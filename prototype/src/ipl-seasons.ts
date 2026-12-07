@@ -2,6 +2,7 @@ import { createPreAuctionState, type PreAuctionRules } from "./pre-auction";
 import { generateFranchiseCultureProfile } from "./franchise-culture";
 import { generateLeadershipStructure } from "./leadership-authority";
 import { createStaffMarket } from "./staff-management";
+import { createTeamDynamicsState } from "./team-dynamics";
 import type { PlayerRole } from "./auction";
 import { getRealPlayersForSeason } from "./player-data";
 
@@ -148,6 +149,7 @@ export function createSeasonMarket(
         cultureProfile: generateFranchiseCultureProfile(seed, team.id),
         leadershipStructure: generateLeadershipStructure(seed, team.id),
         staffMarket: createStaffMarket(seed, team.id, staffBudgetLakhs),
+        teamDynamics: createTeamDynamicsState(seed, team.id),
       })),
       players: getRealPlayersForSeason(year),
     }),

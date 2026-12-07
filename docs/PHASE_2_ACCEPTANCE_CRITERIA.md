@@ -7,6 +7,7 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | AC-CULT-001 | A user can select a clearly labelled simulation culture archetype; the profile is saved/restored and affects player-market fit and rival bidding strategy. | `@AC-CULT-001` | `franchise-culture.test.ts` | `career-setup.smoke.mjs` |
 | AC-LEAD-001 | A user can select a governance model; its role placeholders, domain decision rights and approval requirements are validated, saved/restored and visible in the career. | `@AC-LEAD-001` | `leadership-authority.test.ts` | `career-setup.smoke.mjs` |
 | AC-STAFF-001 | A user can recruit fictional specialist staff on multi-season contracts; hiring obeys staffing authority, salary floors and the separate staff budget, and survives save/restore. | `@AC-STAFF-001` | `staff-management.test.ts` | `career-setup.smoke.mjs` |
+| AC-DYN-001 | Player/staff morale and simulated relationships are explainable, respond to team meetings and mediation, and persist across save/restore. | `@AC-DYN-001` | `team-dynamics.test.ts` | `career-setup.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -30,3 +31,10 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - The staff budget is a separate simulation budget and does not deduct from the player auction purse.
 - Contracts reserve their full salary commitment for the selected term at signing; this slice does not yet implement renewals, release compensation or annual payroll progression.
 - Hiring requires a role authorized for the franchise's STAFFING decision domain.
+
+
+## Team dynamics boundaries
+
+- Initial morale, chemistry, trust and tension are explicitly simulated baselines, not assessments of real people.
+- Team meetings and mediation are management actions with deterministic, bounded effects and an event history.
+- Match-performance-driven morale, personality inference and hidden real-person chemistry are not included until a reliable match and player-context model exists.

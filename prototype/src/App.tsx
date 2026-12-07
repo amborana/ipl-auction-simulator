@@ -19,7 +19,8 @@ import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migratio
 import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
-import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS, } from "./staff-management";
+import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS } from "./staff-management";
+import { getTeamDynamicsSummary, hydrateTeamDynamicsState, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -101,6 +102,23 @@ export default function App() {
                   ? createLeadershipStructure(team.id, "DIRECTOR_LED")
                   : generateLeadershipStructure(state.market.seed, team.id)),
                 staffMarket: team.staffMarket ?? createStaffMarket(state.market.seed, team.id, 500),
+                teamDynamics: team.teamDynamics ?? hydrateTeamDynamicsState(
+                  state.market.seed,
+                  team.id,
+                  [
+                    ...team.signedPlayerIds.flatMap((playerId) => {
+                      const player = state.market.players[playerId];
+                      return player ? [{
+                        id: player.id, displayName: player.displayName, kind: "PLAYER" as const,
+                        role: player.role, initialMoraleBps: 6_500,
+                      }] : [];
+                    }),
+                    ...Object.values(team.staffMarket?.contracts ?? {}).map((contract) => ({
+                      id: contract.candidateId, displayName: contract.displayName, kind: "STAFF" as const,
+                      role: STAFF_ROLE_LABELS[contract.role], initialMoraleBps: 7_000,
+                    })),
+                  ],
+                ),
               }])),
             };
             setMarket(restoredMarket);
@@ -159,6 +177,8 @@ export default function App() {
   const staffSummary = staffMarket ? getStaffBudgetSummary(staffMarket) : null;
   const availableStaffCandidates = staffMarket ? Object.values(staffMarket.candidates).filter((candidate) => candidate.status === "AVAILABLE") : [];
   const staffingAuthorityRoles = franchise?.leadershipStructure?.authorityByDomain.STAFFING ?? ["DIRECTOR_OF_CRICKET"];
+  const teamDynamics = franchise?.teamDynamics;
+  const teamDynamicsSummary = teamDynamics ? getTeamDynamicsSummary(teamDynamics) : null;
   const signingSummary = useMemo(
     () => market ? getFranchiseSigningSummary(market, userFranchiseId) : null,
     [market, userFranchiseId],
@@ -290,7 +310,28 @@ export default function App() {
     if (!market) return;
     try {
       const result = resolvePlayerMarket(market, selectedPlayerId);
-      setMarket(result.state);
+      let nextState = result.state;
+      if (result.decision.outcome === "ACCEPTED" && result.decision.selectedOfferId) {
+        const acceptedOffer = market.offers[result.decision.selectedOfferId];
+        const player = market.players[selectedPlayerId];
+        const signedFranchise = acceptedOffer ? nextState.franchises[acceptedOffer.franchiseId] : undefined;
+        if (acceptedOffer && player && signedFranchise?.teamDynamics) {
+          const memberResult = registerTeamMember(signedFranchise.teamDynamics, {
+            id: player.id, displayName: player.displayName, kind: "PLAYER",
+            role: player.role, initialMoraleBps: 6_500,
+          });
+          if (memberResult.accepted) {
+            nextState = {
+              ...nextState,
+              franchises: {
+                ...nextState.franchises,
+                [acceptedOffer.franchiseId]: { ...signedFranchise, teamDynamics: memberResult.state },
+              },
+            };
+          }
+        }
+      }
+      setMarket(nextState);
       setMessage(result.decision.outcome === "NO_OFFERS"
         ? "There are no active offers for this player."
         : `Player decision: ${result.decision.outcome.toLowerCase()}.`);
@@ -315,11 +356,24 @@ export default function App() {
       setMessage("");
       return;
     }
+    const dynamicsResult = franchise.teamDynamics
+      ? registerTeamMember(franchise.teamDynamics, {
+          id: result.contract.candidateId,
+          displayName: result.contract.displayName,
+          kind: "STAFF",
+          role: STAFF_ROLE_LABELS[result.contract.role],
+          initialMoraleBps: 7_000,
+        })
+      : null;
     const updatedMarket: PreAuctionState = {
       ...market,
       franchises: {
         ...market.franchises,
-        [userFranchiseId]: { ...franchise, staffMarket: result.state },
+        [userFranchiseId]: {
+          ...franchise,
+          staffMarket: result.state,
+          ...(dynamicsResult?.accepted ? { teamDynamics: dynamicsResult.state } : {}),
+        },
       },
     };
     setMarket(updatedMarket);
@@ -327,6 +381,44 @@ export default function App() {
     setSelectedStaffCandidateId(nextCandidate?.id ?? "");
     setStaffAnnualSalaryLakhs(nextCandidate?.askingSalaryLakhs ?? 50);
     setMessage("Staff contract signed: " + result.contract.displayName + " · " + result.contract.contractYears + " seasons.");
+    setError("");
+    setSaved(false);
+  }
+
+  function holdTeamMeeting() {
+    if (!market || !franchise?.teamDynamics) return;
+    const result = runTeamMeeting(franchise.teamDynamics, franchise.teamDynamics.version);
+    if (!result.accepted) {
+      setError(result.message);
+      return;
+    }
+    setMarket({
+      ...market,
+      franchises: {
+        ...market.franchises,
+        [userFranchiseId]: { ...franchise, teamDynamics: result.state },
+      },
+    });
+    setMessage("Team meeting completed. Morale and trust have improved.");
+    setError("");
+    setSaved(false);
+  }
+
+  function mediateTeamRelationship(relationshipId: string) {
+    if (!market || !franchise?.teamDynamics) return;
+    const result = mediateRelationship(franchise.teamDynamics, relationshipId, franchise.teamDynamics.version);
+    if (!result.accepted) {
+      setError(result.message);
+      return;
+    }
+    setMarket({
+      ...market,
+      franchises: {
+        ...market.franchises,
+        [userFranchiseId]: { ...franchise, teamDynamics: result.state },
+      },
+    });
+    setMessage("Mediation completed. Trust and chemistry improved; tension reduced.");
     setError("");
     setSaved(false);
   }
@@ -462,6 +554,34 @@ export default function App() {
         <div className="staff-contract-list"><h3>Active staff contracts</h3>
           {Object.values(staffMarket?.contracts ?? {}).map((contract) => <p data-testid="staff-contract" key={contract.id}><strong>{contract.displayName}</strong> · {STAFF_ROLE_LABELS[contract.role]} · {money(contract.annualSalaryLakhs)} / season · {contract.contractYears} seasons</p>)}
           {(!staffMarket || Object.keys(staffMarket.contracts).length === 0) && <p className="muted">No staff contracts signed yet.</p>}
+        </div>
+      </section>
+      <section className="panel dynamics-panel" data-testid="team-dynamics">
+        <div className="section-heading"><div><p className="eyebrow">PEOPLE & CULTURE</p><h2>Team morale and relationships</h2></div><span className="tag">SIMULATED DYNAMICS</span></div>
+        <p className="muted">Morale, trust and chemistry are simulation baselines that respond to management actions. They do not claim to measure real people or predict match performance.</p>
+        <div className="summary-grid">
+          <div><small>Team members</small><strong>{teamDynamicsSummary?.memberCount ?? 0}</strong></div>
+          <div><small>Average morale</small><strong data-testid="team-morale">{teamDynamicsSummary?.averageMoraleBps == null ? "—" : (teamDynamicsSummary.averageMoraleBps / 100).toFixed(1) + "%"}</strong></div>
+          <div><small>Average chemistry</small><strong>{teamDynamicsSummary?.averageChemistryBps == null ? "—" : (teamDynamicsSummary.averageChemistryBps / 100).toFixed(1) + "%"}</strong></div>
+          <div><small>Average trust</small><strong>{teamDynamicsSummary?.averageTrustBps == null ? "—" : (teamDynamicsSummary.averageTrustBps / 100).toFixed(1) + "%"}</strong></div>
+          <div><small>Average tension</small><strong>{teamDynamicsSummary?.averageTensionBps == null ? "—" : (teamDynamicsSummary.averageTensionBps / 100).toFixed(1) + "%"}</strong></div>
+        </div>
+        <button className="primary" data-testid="team-meeting" onClick={holdTeamMeeting} disabled={!teamDynamicsSummary?.teamMeetingAvailable}>Hold team meeting</button>
+        <div className="staff-contract-list"><h3>Team members</h3>
+          {Object.values(teamDynamics?.members ?? {}).map((member) => <p data-testid="team-member" key={member.id}><strong>{member.displayName}</strong> · {member.role} · Morale {(member.moraleBps / 100).toFixed(1)}%</p>)}
+        </div>
+        <div className="staff-contract-list"><h3>Relationships</h3>
+          {Object.values(teamDynamics?.relationships ?? {}).map((relationship) => {
+            const memberA = teamDynamics?.members[relationship.memberAId];
+            const memberB = teamDynamics?.members[relationship.memberBId];
+            const mediated = teamDynamics?.mediatedRelationshipIds.includes(relationship.id) ?? false;
+            return <div data-testid="team-relationship" key={relationship.id}>
+              <p><strong>{memberA?.displayName ?? relationship.memberAId}</strong> ↔ <strong>{memberB?.displayName ?? relationship.memberBId}</strong></p>
+              <p>Trust {(relationship.trustBps / 100).toFixed(1)}% · Chemistry {(relationship.chemistryBps / 100).toFixed(1)}% · Tension {(relationship.tensionBps / 100).toFixed(1)}%</p>
+              <button className="secondary" onClick={() => mediateTeamRelationship(relationship.id)} disabled={mediated}>{mediated ? "Mediated" : "Mediate relationship"}</button>
+            </div>;
+          })}
+          {(!teamDynamics || Object.keys(teamDynamics.relationships).length === 0) && <p className="muted">Relationships appear as players and staff join the franchise.</p>}
         </div>
       </section>
       <div className="workspace">
