@@ -17,6 +17,7 @@ import { getAvailablePlayerPoolSeasons } from "./player-data";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 import AuctionRoom from "./AuctionRoom";
+import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -48,6 +49,7 @@ export default function App() {
   const [statsFilter, setStatsFilter] = useState("ALL");
   const [playerSort, setPlayerSort] = useState("NAME");
   const [franchiseMode, setFranchiseMode] = useState<"REAL" | "CUSTOM">("REAL");
+  const [cultureArchetype, setCultureArchetype] = useState<FranchiseCultureArchetype>("BALANCED");
   const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
   const [customFranchiseName, setCustomFranchiseName] = useState("");
   const [customFranchiseCity, setCustomFranchiseCity] = useState("");
@@ -80,7 +82,16 @@ export default function App() {
           if (result.kind === "CURRENT" || result.kind === "MIGRATED") {
             const state = result.save.state;
             setCareerId(result.save.id);
-            setMarket(state.market);
+            const restoredMarket: PreAuctionState = {
+              ...state.market,
+              franchises: Object.fromEntries(Object.values(state.market.franchises).map((team) => [team.id, {
+                ...team,
+                cultureProfile: team.cultureProfile ?? (team.id === state.userFranchiseId
+                  ? createFranchiseCultureProfile("BALANCED", "USER_SELECTED")
+                  : generateFranchiseCultureProfile(state.market.seed, team.id)),
+              }])),
+            };
+            setMarket(restoredMarket);
             setRules(state.market.rules);
             setUserFranchiseId(state.userFranchiseId);
             setSelectedPlayerId(state.selectedPlayerId);
@@ -88,6 +99,7 @@ export default function App() {
             setFranchiseMode(state.franchiseMode);
             setReplacedFranchiseId(state.replacedFranchiseId);
             setInitialPurseCr(state.initialPurseLakhs! / 100);
+            setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
             setMessage(result.kind === "MIGRATED"
               ? "Your saved career was upgraded to the current save format."
               : "Your saved career has been restored.");
@@ -182,7 +194,17 @@ export default function App() {
       setUserFranchiseId(selectedTeam.id);
       setSelectedPlayerId(Object.keys(next.players)[0] ?? "");
       setReplacedFranchiseId(next.replacedFranchiseId);
-      setMarket(next);
+      const cultureAdjustedMarket: PreAuctionState = {
+        ...next,
+        franchises: {
+          ...next.franchises,
+          [selectedTeam.id]: {
+            ...selectedTeam,
+            cultureProfile: createFranchiseCultureProfile(cultureArchetype, "USER_SELECTED"),
+          },
+        },
+      };
+      setMarket(cultureAdjustedMarket);
       setCareerId(crypto.randomUUID());
       setMessage(`IPL ${seasonYear} player pool loaded. Market estimates are simulated; player records are sourced.`);
       setError("");
@@ -280,6 +302,15 @@ export default function App() {
           </>}
         </div>
         <div className="franchise-preview"><span className="team-mark">{getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name.split(" ").map((word) => word[0]).join("")}</span><div><strong>{franchiseMode === "CUSTOM" ? (customFranchiseName.trim() || "Your custom franchise") : getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name}</strong><small>{franchiseMode === "CUSTOM" ? `Replaces ${getFranchisesForSeason(seasonYear).find((team) => team.id === selectedHistoricalFranchiseId)?.name} in ${seasonYear}` : `Competing in IPL ${seasonYear}`}</small></div></div>
+        <div className="rules-grid culture-setup-grid">
+          <label>Franchise culture<select aria-label="Franchise culture" value={cultureArchetype} onChange={(event) => setCultureArchetype(event.target.value as FranchiseCultureArchetype)}>
+            <option value="BALANCED">Balanced builder</option>
+            <option value="WIN_NOW">Win now</option>
+            <option value="YOUTH_DEVELOPMENT">Youth development</option>
+            <option value="BOWLING_FIRST">Bowling first</option>
+            <option value="ROLE_FLEXIBILITY">Flexible roster</option>
+          </select><small>Simulation archetype only. It does not represent a real IPL franchise private strategy or staff preferences.</small></label>
+        </div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
         <div className="rules-grid purse-setup-grid">
           <label>Starting purse per franchise (₹ crore)<input aria-label="Starting purse per franchise in crore" type="number" min="1" max="1000" step="1" value={initialPurseCr} onChange={(e) => setInitialPurseCr(Number(e.target.value))}/><small>Season defaults: ₹120 Cr (2025), ₹125 Cr (2026), ₹130 Cr (2027). Older seasons use an editable ₹120 Cr simulation default.</small></label>
@@ -309,6 +340,7 @@ export default function App() {
         id: team.id,
         displayName: team.displayName,
         purseLakhs: getFranchiseSigningSummary(market, team.id).availablePurseLakhs,
+        ...(team.cultureProfile ? { cultureProfile: team.cultureProfile } : {}),
       }))}
       onExit={() => setShowAuctionRoom(false)}
     />
@@ -335,7 +367,7 @@ export default function App() {
     <main className="shell">
       <header className="topbar"><span className="eyebrow">CAREER / PRE-AUCTION</span><span className="save-state" aria-live="polite">{saved ? "● Saved locally" : "◌ Saving career…"}</span></header>
       <section className="market-heading">
-        <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p></div>
+        <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p><p className="culture-summary" data-testid="franchise-culture">Franchise culture · {franchise?.cultureProfile?.displayName ?? "Balanced builder"}</p></div>
         <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
       </section>
       <div className="workspace">

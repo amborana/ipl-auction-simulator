@@ -8,11 +8,18 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) 
 });
 const files = walk(root.pathname);
 if (files.length === 0) throw new Error("No Gherkin feature files found.");
-const criteriaPath = new URL("../docs/PHASE_1_ACCEPTANCE_CRITERIA.md", import.meta.url);
-const criteriaText = readFileSync(criteriaPath, "utf8");
-const documentedIds = new Set([...criteriaText.matchAll(/\b(AC-[A-Z0-9-]+)\b/g)].map((match) => match[1]));
+
+const docsDirectory = new URL("../docs/", import.meta.url);
+const criteriaPaths = readdirSync(docsDirectory)
+  .filter((name) => /^PHASE_\d+_ACCEPTANCE_CRITERIA\.md$/.test(name))
+  .map((name) => new URL("../docs/" + name, import.meta.url));
+if (criteriaPaths.length === 0) throw new Error("No phase acceptance-criteria registers found.");
+const criteriaEntries = criteriaPaths.map((path) => ({ path, text: readFileSync(path, "utf8") }));
+const documentedIds = new Set(criteriaEntries.flatMap(({ text }) =>
+  [...text.matchAll(/\b(AC-[A-Z0-9-]+)\b/g)].map((match) => match[1])));
 const ids = new Set();
 const missing = [];
+
 for (const file of files) {
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
   let pendingTags = [];
@@ -28,7 +35,9 @@ for (const file of files) {
 }
 for (const id of documentedIds) if (!ids.has(id)) missing.push("Acceptance criterion " + id + " has no executable Gherkin scenario.");
 for (const id of ids) if (!documentedIds.has(id)) missing.push("Gherkin scenario references undocumented acceptance criterion " + id + ".");
-const tableRows = criteriaText.split(/\r?\n/).filter((line) => /^\|\s*AC-[A-Z0-9-]+\s*\|/.test(line));
+
+const tableRows = criteriaEntries.flatMap(({ text }) =>
+  text.split(/\r?\n/).filter((line) => /^\|\s*AC-[A-Z0-9-]+\s*\|/.test(line)));
 for (const row of tableRows) {
   const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
   const id = cells[0];
@@ -48,4 +57,4 @@ for (const row of tableRows) {
 }
 
 if (missing.length) throw new Error(missing.join("\n"));
-console.log("BDD/unit/Selenium traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files.");
+console.log("BDD/unit/Selenium traceability check passed: " + ids.size + " acceptance criteria across " + files.length + " feature files and " + criteriaPaths.length + " phase registers.");

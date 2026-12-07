@@ -64,3 +64,10 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 - 212 unit/integration tests passed across 20 test files. Critical auction-kernel and rival-agent modules enforce 100% statement, branch, function and line coverage.
 - CI includes Selenium browser journeys, Playwright E2E with axe accessibility checks, responsive and keyboard interaction checks, Windows smoke, typecheck, build and dependency audit.
 - Keep the 259 unresolved 2027 identities out of automatic historical-stat joins and retain data/branding rights gates.
+
+
+## Phase 2 — Franchise identity and culture
+
+PR #37 is in progress on `feat/franchise-identity-culture`. The first vertical slice introduces five explicitly simulated culture archetypes, deterministic rival profile assignment, player-market fit scoring and culture-driven auction strategy parameters. The user's selected archetype is stored in the existing local career save. Existing saves without a profile remain supported through a neutral fallback.
+
+No culture archetype is presented as a factual claim about any real IPL franchise, owner, coach or staff member. PR #37 remains unmerged until BDD, Selenium, 100% critical-module coverage and all existing CI gates pass.

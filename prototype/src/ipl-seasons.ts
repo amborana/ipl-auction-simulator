@@ -1,4 +1,5 @@
 import { createPreAuctionState, type PreAuctionRules } from "./pre-auction";
+import { generateFranchiseCultureProfile } from "./franchise-culture";
 import type { PlayerRole } from "./auction";
 import { getRealPlayersForSeason } from "./player-data";
 
@@ -140,6 +141,7 @@ export function createSeasonMarket(
         signedPlayerIds: [],
         prestigeBps: team.prestigeBps,
         roleOpportunityBps: team.roleOpportunityBps,
+        cultureProfile: generateFranchiseCultureProfile(seed, team.id),
       })),
       players: getRealPlayersForSeason(year),
     }),

@@ -1,5 +1,6 @@
 import { deriveSeed, createRandomSource } from "./random";
 import type { PlayerRole } from "./auction";
+import { isValidFranchiseCultureProfile, scoreFranchiseCultureFit, validateFranchiseCultureProfile, type FranchiseCultureProfile } from "./franchise-culture";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -33,6 +34,8 @@ export interface FranchiseMarketProfile {
   readonly prestigeBps: number;
   readonly roleOpportunityBps: Readonly<Partial<Record<PlayerRole, number>>>;
   readonly cultureFitBpsByPlayerId?: Readonly<Record<string, number>>;
+  /** Simulated strategy identity; not a claim about a real franchise private policy. */
+  readonly cultureProfile?: FranchiseCultureProfile;
 }
 
 export interface PlayerSeasonStats {
@@ -238,6 +241,7 @@ export function createPreAuctionState(input: {
     for (const value of Object.values(franchise.roleOpportunityBps)) {
       if (value !== undefined) assertBps(value, "roleOpportunityBps");
     }
+    if (franchise.cultureProfile) validateFranchiseCultureProfile(franchise.cultureProfile);
     for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
       assertBps(value, "cultureFitBps");
     }
@@ -251,6 +255,9 @@ export function createPreAuctionState(input: {
       roleOpportunityBps: { ...franchise.roleOpportunityBps },
       ...(franchise.cultureFitBpsByPlayerId
         ? { cultureFitBpsByPlayerId: { ...franchise.cultureFitBpsByPlayerId } }
+        : {}),
+      ...(franchise.cultureProfile
+        ? { cultureProfile: { ...franchise.cultureProfile, roleFitBps: { ...franchise.cultureProfile.roleFitBps }, targetRoleCounts: { ...franchise.cultureProfile.targetRoleCounts } } }
         : {}),
     };
   }
@@ -450,7 +457,8 @@ function scoreOffer(state: PreAuctionState, offer: NegotiationOffer): number {
   if (!player || !franchise) throw new Error("Offer references an unknown player or franchise");
   const salary = clampBps((offer.terms.salaryLakhs / player.expectedSalaryLakhs) * 10_000);
   const opportunity = franchise.roleOpportunityBps[player.role] ?? 5_000;
-  const culture = franchise.cultureFitBpsByPlayerId?.[player.id] ?? 5_000;
+  const culture = franchise.cultureFitBpsByPlayerId?.[player.id] ??
+    (franchise.cultureProfile ? scoreFranchiseCultureFit(franchise.cultureProfile, player).scoreBps : 5_000);
   const prestige = franchise.prestigeBps;
   const weights = [
     player.salaryWeightBps,
