@@ -323,6 +323,13 @@ export default function AuctionRoom({ careerId, season, userFranchiseId, franchi
           roundDecisions.push(rival.displayName + " passed: " + result.code + ".");
         }
       } else {
+        if (decision.reason !== "ALREADY_HIGHEST_BIDDER") {
+          const pass = applyAuctionCommand(next, {
+            type: "PASS", franchiseId: rival.id, expectedVersion: next.version,
+          });
+          if (pass.accepted) next = pass.state;
+          else roundDecisions.push(rival.displayName + " pass was not recorded: " + pass.code + ".");
+        }
         roundDecisions.push(rival.displayName + " passed: " + decision.reason + ".");
       }
     }
