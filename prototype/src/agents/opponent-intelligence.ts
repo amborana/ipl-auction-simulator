@@ -169,7 +169,7 @@ export function getOpponentIntelligenceReports(
     return {
       franchiseId: opponent.franchiseId,
       displayName: opponent.displayName,
-      source: "PUBLIC_AUCTION_EVENTS",
+      source: "PUBLIC_AUCTION_EVENTS" as const,
       observedBids: opponent.bids,
       observedPasses: opponent.passes,
       observationCount,
