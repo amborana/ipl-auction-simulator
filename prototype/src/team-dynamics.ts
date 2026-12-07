@@ -179,6 +179,21 @@ export function registerTeamMember(
   return { accepted: true, state: next };
 }
 
+
+export function hydrateTeamDynamicsState(
+  seed: number,
+  franchiseId: string,
+  initialMembers: readonly (Omit<TeamMember, "moraleBps"> & { readonly initialMoraleBps: number })[],
+): TeamDynamicsState {
+  let state = createTeamDynamicsState(seed, franchiseId);
+  for (const member of initialMembers) {
+    const result = registerTeamMember(state, member);
+    if (!result.accepted) throw new Error("Could not hydrate team dynamics member: " + result.message);
+    state = result.state;
+  }
+  return state;
+}
+
 export function runTeamMeeting(state: TeamDynamicsState, expectedVersion: number): TeamDynamicsResult {
   validateTeamDynamicsState(state);
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion !== state.version) {

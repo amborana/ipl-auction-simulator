@@ -20,7 +20,7 @@ import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
 import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS } from "./staff-management";
-import { createTeamDynamicsState, getTeamDynamicsSummary, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
+import { createTeamDynamicsState, getTeamDynamicsSummary, hydrateTeamDynamicsState, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -102,7 +102,23 @@ export default function App() {
                   ? createLeadershipStructure(team.id, "DIRECTOR_LED")
                   : generateLeadershipStructure(state.market.seed, team.id)),
                 staffMarket: team.staffMarket ?? createStaffMarket(state.market.seed, team.id, 500),
-                teamDynamics: team.teamDynamics ?? createTeamDynamicsState(state.market.seed, team.id),
+                teamDynamics: team.teamDynamics ?? hydrateTeamDynamicsState(
+                  state.market.seed,
+                  team.id,
+                  [
+                    ...team.signedPlayerIds.flatMap((playerId) => {
+                      const player = state.market.players[playerId];
+                      return player ? [{
+                        id: player.id, displayName: player.displayName, kind: "PLAYER" as const,
+                        role: player.role, initialMoraleBps: 6_500,
+                      }] : [];
+                    }),
+                    ...Object.values(team.staffMarket?.contracts ?? {}).map((contract) => ({
+                      id: contract.candidateId, displayName: contract.displayName, kind: "STAFF" as const,
+                      role: STAFF_ROLE_LABELS[contract.role], initialMoraleBps: 7_000,
+                    })),
+                  ],
+                ),
               }])),
             };
             setMarket(restoredMarket);
