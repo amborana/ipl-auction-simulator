@@ -10,6 +10,7 @@ export default defineConfig({
         "src/engine/auction/kernel.ts",
         "src/agents/franchise-bidder.ts",
         "src/agents/simulate-auction.ts",
+        "src/agents/opponent-intelligence.ts",
         "src/franchise-culture.ts",
         "src/leadership-authority.ts",
         "src/staff-management.ts",
