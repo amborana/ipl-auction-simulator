@@ -572,7 +572,7 @@ export default function App() {
         {getVenueRegistryForSeason(seasonYear) ? <section className="panel venue-context-setup" data-testid="venue-context-setup">
           <p className="eyebrow">SEASON CONTEXT</p>
           <h2>Venue and pitch context</h2>
-          <label>Simulation home venue<select aria-label="Simulation home venue" value={selectedVenueId} onChange={(e) => setSelectedVenueId(e.target.value)}>
+          <label>Simulation venue<select aria-label="Simulation home venue" value={selectedVenueId} onChange={(e) => setSelectedVenueId(e.target.value)}>
             {getVenueRegistryForSeason(seasonYear)!.venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.displayName} · {venue.city}{venue.identityStatus === "CITY_ONLY" ? " · city identity only" : ""}</option>)}
           </select></label>
           <p className="muted">The 2026 venue registry is grounded in official IPL schedules and BCCI venue records. Pitch priors remain broad and uninformative until venue-specific match evidence is reconciled; generated match-day conditions are seeded simulation samples, not observed facts.</p>
