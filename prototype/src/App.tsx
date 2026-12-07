@@ -14,6 +14,7 @@ import {
 } from "./pre-auction";
 import { getFranchisesForSeason, IPL_SEASONS, DEFAULT_IPL_SEASON, createSeasonMarket, getDefaultAuctionPurseCr } from "./ipl-seasons";
 import { getAvailablePlayerPoolSeasons } from "./player-data";
+import { getVenueRegistryForSeason } from "./venue-context";
 import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 import AuctionRoom from "./AuctionRoom";
@@ -46,6 +47,7 @@ export default function App() {
   const [market, setMarket] = useState<PreAuctionState | null>(null);
   const [careerId, setCareerId] = useState("");
   const [seasonYear, setSeasonYear] = useState(DEFAULT_IPL_SEASON);
+  const [selectedVenueId, setSelectedVenueId] = useState(() => getVenueRegistryForSeason(DEFAULT_IPL_SEASON)?.venues[0]?.id ?? "");
   const [initialPurseCr, setInitialPurseCr] = useState(getDefaultAuctionPurseCr(DEFAULT_IPL_SEASON));
   const [initialStaffBudgetCr, setInitialStaffBudgetCr] = useState(5);
   const [playerSearch, setPlayerSearch] = useState("");
@@ -254,7 +256,8 @@ export default function App() {
         selectedFranchiseId: selectedHistoricalFranchiseId,
         customName: customFranchiseName,
         customCity: customFranchiseCity,
-      }, initialPurseCr * 100, initialStaffBudgetCr * 100);
+      }, initialPurseCr * 100, initialStaffBudgetCr * 100,
+      getVenueRegistryForSeason(seasonYear) ? selectedVenueId : undefined);
       const selectedTeam = Object.values(next.franchises).find((team) => team.id.startsWith("custom-replacement-")) ?? next.franchises[franchiseMode === "REAL" ? selectedHistoricalFranchiseId : `custom-replacement-${selectedHistoricalFranchiseId}`];
       if (!selectedTeam) throw new Error("Could not resolve the selected franchise");
       setUserFranchiseId(selectedTeam.id);
@@ -520,7 +523,7 @@ export default function App() {
       <section className="panel setup">
         <div className="section-heading"><div><p className="eyebrow">01 / CAREER SETUP</p><h2>Choose your era</h2></div><span className="tag">HISTORICAL FRANCHISE MODE</span></div>
         <div className="rules-grid season-setup-grid">
-          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); setInitialPurseCr(getDefaultAuctionPurseCr(year)); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
+          <label>IPL season<select value={seasonYear} onChange={(e) => { const year = Number(e.target.value); setSeasonYear(year); setInitialPurseCr(getDefaultAuctionPurseCr(year)); setSelectedVenueId(getVenueRegistryForSeason(year)?.venues[0]?.id ?? ""); const first = getFranchisesForSeason(year)[0]; if (first) setSelectedHistoricalFranchiseId(first.id); }}>
             {IPL_SEASONS.slice().reverse().map((year) => <option key={year} value={year}>{year} season {getAvailablePlayerPoolSeasons().includes(year) ? "· data ready" : "· import required"}</option>)}
           </select><small>Choose a historical starting point from 2008 onward.</small></label>
           <label>Franchise type<select value={franchiseMode} onChange={(e) => setFranchiseMode(e.target.value as "REAL" | "CUSTOM")}><option value="REAL">Take over an IPL franchise</option><option value="CUSTOM">Create my own franchise</option></select><small>Custom clubs replace one team from this season; team count stays unchanged.</small></label>
@@ -566,6 +569,15 @@ export default function App() {
           <label>Maximum offer (lakh)<input aria-label="Maximum offer lakh" type="number" min="1" value={rules.maximumOfferLakhs} onChange={(e) => setRules({ ...rules, maximumOfferLakhs: Number(e.target.value) })}/></label>
         </div>
         <label className="toggle"><input type="checkbox" checked={rules.allowCustomPlayer} onChange={(e) => setRules({ ...rules, allowCustomPlayer: e.target.checked })}/> Allow one custom-created player in this career</label>
+        {getVenueRegistryForSeason(seasonYear) ? <section className="panel venue-context-setup" data-testid="venue-context-setup">
+          <p className="eyebrow">SEASON CONTEXT</p>
+          <h2>Venue and pitch context</h2>
+          <label>Simulation home venue<select aria-label="Simulation home venue" value={selectedVenueId} onChange={(e) => setSelectedVenueId(e.target.value)}>
+            {getVenueRegistryForSeason(seasonYear)!.venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.displayName} · {venue.city}{venue.identityStatus === "CITY_ONLY" ? " · city identity only" : ""}</option>)}
+          </select></label>
+          <p className="muted">The 2026 venue registry is grounded in official IPL schedules and BCCI venue records. Pitch priors remain broad and uninformative until venue-specific match evidence is reconciled; generated match-day conditions are seeded simulation samples, not observed facts.</p>
+        </section> : <p className="footnote" data-testid="venue-context-unavailable">No verified season venue registry is bundled for IPL {seasonYear}; venue context is omitted rather than guessed.</p>}
+
         <button className="primary" onClick={startCareer}>Create career <span>→</span></button>
       </section>
       <p className="footnote">The 2026 real-player roster is bundled. Historical season pools and complete scorecards become available after the Cricsheet import. Career saves stay in this browser.</p>
@@ -612,6 +624,14 @@ export default function App() {
         <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p><p className="culture-summary" data-testid="franchise-culture">Franchise culture · {franchise?.cultureProfile?.displayName ?? "Balanced builder"}</p><p className="governance-summary" data-testid="leadership-governance">Governance · {(franchise?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED").replaceAll("_", " ")} · Recruitment: {getLeadershipAuthoritySummary(franchise?.leadershipStructure ?? createLeadershipStructure(userFranchiseId, "DIRECTOR_LED")).recruitment.map((role) => role.replaceAll("_", " ")).join(", ")}</p></div>
         <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
       </section>
+      {market.venueContext && <section className="panel venue-context-panel" data-testid="venue-context">
+        <p className="eyebrow">SEASON VENUE CONTEXT · IPL {market.venueContext.seasonYear}</p>
+        <h2>{market.venueContext.venueName}</h2>
+        <p>{market.venueContext.city}, India · {market.venueContext.identityStatus === "CITY_ONLY" ? "City-level identity only" : "Venue identity sourced"}</p>
+        <p>Pitch prior: neutral and broad · zero venue-specific observations in this build.</p>
+        <p>Seeded simulation preview — batting ease {(market.venueContext.generatedConditions.battingEaseBps / 100).toFixed(1)}%, pace assistance {(market.venueContext.generatedConditions.paceAssistanceBps / 100).toFixed(1)}%, spin assistance {(market.venueContext.generatedConditions.spinAssistanceBps / 100).toFixed(1)}%, bounce {(market.venueContext.generatedConditions.bounceBps / 100).toFixed(1)}%.</p>
+        <small>These values are reproducible simulation samples from broad priors, not measured pitch ratings or a forecast.</small>
+      </section>}
       <section className="panel staff-panel" data-testid="staff-management">
         <div className="section-heading"><div><p className="eyebrow">FRANCHISE OPERATIONS</p><h2>Staff recruitment and contracts</h2></div><span className="tag">SIMULATED STAFF MARKET</span></div>
         <p className="muted">Recruit fictional specialist staff. Contracts commit the separate staff budget for their full term; staffing authority follows your selected governance model.</p>
