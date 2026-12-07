@@ -75,6 +75,24 @@ describe("season-aware IPL franchise catalogue", () => {
     expect(createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 15_000).franchises["chennai-super-kings"]?.purseLakhs).toBe(15_000);
   });
 
+  it("attaches an optional season venue context without changing older season defaults", () => {
+    const defaultMarket = createSeasonMarket(41, testRules, 2026, {
+      mode: "REAL", selectedFranchiseId: "chennai-super-kings",
+    });
+    expect(defaultMarket.venueContext).toBeUndefined();
+    const venueMarket = createSeasonMarket(41, testRules, 2026, {
+      mode: "REAL", selectedFranchiseId: "chennai-super-kings",
+    }, 12_500, 500, "bengaluru-m-chinnaswamy");
+    expect(venueMarket.venueContext).toMatchObject({
+      seasonYear: 2026,
+      venueId: "bengaluru-m-chinnaswamy",
+      venueName: "M. Chinnaswamy Stadium",
+    });
+    expect(() => createSeasonMarket(41, testRules, 2025, {
+      mode: "REAL", selectedFranchiseId: "chennai-super-kings",
+    }, 12_500, 500, "bengaluru-m-chinnaswamy")).toThrow(/no verified venue registry/);
+  });
+
   it("rejects invalid starting purse values", () => {
     expect(() => createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 0)).toThrow(/positive whole number/);
     expect(() => createSeasonMarket(1, testRules, 2026, { mode: "REAL", selectedFranchiseId: "chennai-super-kings" }, 120.5)).toThrow(/positive whole number/);
