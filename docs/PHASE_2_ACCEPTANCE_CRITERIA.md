@@ -8,6 +8,7 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | AC-LEAD-001 | A user can select a governance model; its role placeholders, domain decision rights and approval requirements are validated, saved/restored and visible in the career. | `@AC-LEAD-001` | `leadership-authority.test.ts` | `career-setup.smoke.mjs` |
 | AC-STAFF-001 | A user can recruit fictional specialist staff on multi-season contracts; hiring obeys staffing authority, salary floors and the separate staff budget, and survives save/restore. | `@AC-STAFF-001` | `staff-management.test.ts` | `career-setup.smoke.mjs` |
 | AC-DYN-001 | Player/staff morale and simulated relationships are explainable, respond to team meetings and mediation, and persist across save/restore. | `@AC-DYN-001` | `team-dynamics.test.ts` | `career-setup.smoke.mjs` |
+| AC-DEV-001 | A signed player receives a simulated development profile; coached training improves the selected skill within potential, tracks fatigue/session limits and persists across save/restore. | `@AC-DEV-001` | `player-development.test.ts` | `career-setup.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -38,3 +39,11 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - Initial morale, chemistry, trust and tension are explicitly simulated baselines, not assessments of real people.
 - Team meetings and mediation are management actions with deterministic, bounded effects and an event history.
 - Match-performance-driven morale, personality inference and hidden real-person chemistry are not included until a reliable match and player-context model exists.
+
+
+## Player development boundaries
+
+- Skill attributes and potential are explicitly simulated; they are not official IPL ratings or claims about actual player ability.
+- Training gains are deterministic, bounded and influenced by the assigned simulated coach's role and skill profile.
+- Intensity trades skill growth against fatigue and morale. Five sessions are available per player in this initial slice.
+- Match performance, age curves, injury risk, recovery schedules and long-term seasonal progression are not yet modelled.

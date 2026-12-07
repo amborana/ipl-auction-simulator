@@ -33,6 +33,7 @@ try {
   // @AC-LEAD-001
   // @AC-STAFF-001
   // @AC-DYN-001
+  // @AC-DEV-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -73,6 +74,58 @@ try {
   await driver.findElement(By.css('[data-testid="team-relationship"]'))
     .findElement(By.xpath(".//button[contains(., 'Mediate relationship')]")).click();
   await driver.wait(async () => (await driver.findElement(By.css('[data-testid="team-relationship"]')).getText()).includes("Mediated"), 5_000);
+  await driver.findElement(By.css('input[placeholder="Enter a name"]')).sendKeys("Simulation Academy Batter");
+  await driver.findElement(By.xpath("//button[contains(., 'Add custom player to market')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//button[contains(@class, 'player-row') and contains(., 'Simulation Academy Batter')]")), 10_000);
+  await driver.findElement(By.xpath("//button[contains(@class, 'player-row') and contains(., 'Simulation Academy Batter')]")).click();
+  await driver.wait(async () => (await driver.findElement(By.css(".player-detail h3")).getText()) === "Simulation Academy Batter",
+    5_000, "the custom player should become the selected market player");
+  const offerSalary = await driver.findElement(By.css(".offer-form input"));
+  await offerSalary.clear();
+  await offerSalary.sendKeys("2000");
+  assert.equal(await offerSalary.getAttribute("value"), "2000", "the intended offer amount should be entered");
+  await driver.findElement(By.xpath("//button[contains(., 'Submit offer')]")).click();
+  await driver.wait(async () => {
+    const history = await driver.findElements(By.css(".offer-history"));
+    const errors = await driver.findElements(By.css('[role="alert"]'));
+    return history.length > 0 || errors.length > 0;
+  }, 5_000, "offer submission should either appear in history or report a validation error");
+  const submittedHistory = await driver.findElements(By.css(".offer-history"));
+  assert.ok(submittedHistory.length > 0,
+    "offer submission failed: " + (await driver.findElement(By.css("body")).getText()).slice(-2200));
+  await driver.wait(async () => (await driver.findElement(By.css('[role="status"]')).getText()).includes("Offer submitted"),
+    5_000, "the custom-player offer should be submitted");
+  await driver.findElement(By.xpath("//button[contains(., 'Resolve player')]")).click();
+  const offerStatus = By.css(".offer-history .offer-line b");
+  await driver.wait(async () => {
+    const statuses = await driver.findElements(offerStatus);
+    return statuses.length > 0 && (await statuses[0].getText()) !== "PENDING";
+  }, 10_000).catch(async () => {
+    const statusNodes = await driver.findElements(offerStatus);
+    const currentStatus = statusNodes.length ? await statusNodes[0].getText() : "NO_STATUS";
+    throw new Error("player decision did not resolve; status=" + currentStatus + "; page=" +
+      (await driver.findElement(By.css("body")).getText()).slice(-2600));
+  });
+  let resolvedStatus = await driver.findElement(offerStatus).getText();
+  if (resolvedStatus === "COUNTERED") {
+    await driver.findElement(By.css(".counter-box button")).click();
+    await driver.wait(async () => (await driver.findElement(offerStatus).getText()) === "ACCEPTED", 10_000,
+      "accepted counteroffer should update the signing ledger");
+    resolvedStatus = await driver.findElement(offerStatus).getText();
+  }
+  assert.equal(resolvedStatus, "ACCEPTED", "custom player must be signed before development is available");
+  await driver.wait(until.elementLocated(By.css('[data-testid="development-profile"]')), 10_000,
+    "signed player should receive a development profile; visible page: " +
+      (await driver.findElement(By.css("body")).getText()).slice(-1800));
+  await driver.findElement(By.xpath("//select[@aria-label='Training coach']/option[contains(., 'Batting coach')]")).click();
+  const battingBeforeTraining = parseFloat(await driver.findElement(By.css('[data-testid="development-batting"]')).getText());
+  await driver.findElement(By.css('[data-testid="training-session"]')).click();
+  await driver.wait(async () => parseFloat(await driver.findElement(By.css('[data-testid="development-batting"]')).getText()) > battingBeforeTraining, 5_000);
+  const battingAfterTraining = parseFloat(await driver.findElement(By.css('[data-testid="development-batting"]')).getText());
+  assert.ok(battingAfterTraining > battingBeforeTraining);
+  assert.ok(parseFloat(await driver.findElement(By.css('[data-testid="development-fatigue"]')).getText()) > 0);
+  assert.equal(await driver.findElement(By.css('[data-testid="development-sessions"]')).getText(), "4");
+  await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
@@ -88,7 +141,9 @@ try {
   const restoredRelationship = await driver.findElement(By.css('[data-testid="team-relationship"]'));
   assert.match(await restoredRelationship.getText(), /Mediated/);
   assert.equal(await restoredRelationship.findElement(By.xpath(".//button")).isEnabled(), false);
-  console.log("Selenium passed: staff contracts, team meeting morale and relationship mediation survive local save/restore.");
+  assert.equal(parseFloat(await driver.findElement(By.css('[data-testid="development-batting"]')).getText()), battingAfterTraining);
+  assert.equal(await driver.findElement(By.css('[data-testid="development-sessions"]')).getText(), "4");
+  console.log("Selenium passed: staff, morale, mediation and coached player development survive local save/restore.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");

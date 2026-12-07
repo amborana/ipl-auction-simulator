@@ -94,11 +94,13 @@ export function isValidTeamDynamicsState(value: unknown): value is TeamDynamicsS
         !["MEMBER_JOINED", "TEAM_MEETING", "MEDIATION"].includes(String(raw.type)) ||
         !Array.isArray(raw.memberIds) || raw.memberIds.length === 0 ||
         raw.memberIds.some((id) => typeof id !== "string" || !Object.hasOwn(members, id)) ||
+        new Set(raw.memberIds).size !== raw.memberIds.length ||
         typeof raw.detail !== "string" || !raw.detail.trim()) return false;
     if (raw.type === "MEMBER_JOINED" && (raw.memberIds.length !== 1 || raw.relationshipId !== null)) return false;
     if (raw.type === "TEAM_MEETING") {
       meetingCount += 1;
-      if (raw.relationshipId !== null || raw.memberIds.length !== Object.keys(members).length) return false;
+      // Membership is a historical snapshot: players and staff may join after this meeting.
+      if (raw.relationshipId !== null) return false;
     }
     if (raw.type === "MEDIATION") {
       if (typeof raw.relationshipId !== "string" || !Object.hasOwn(relationships, raw.relationshipId) ||

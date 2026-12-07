@@ -3,6 +3,7 @@ import { generateFranchiseCultureProfile } from "./franchise-culture";
 import { generateLeadershipStructure } from "./leadership-authority";
 import { createStaffMarket } from "./staff-management";
 import { createTeamDynamicsState } from "./team-dynamics";
+import { createPlayerDevelopmentState } from "./player-development";
 import type { PlayerRole } from "./auction";
 import { getRealPlayersForSeason } from "./player-data";
 
@@ -150,6 +151,7 @@ export function createSeasonMarket(
         leadershipStructure: generateLeadershipStructure(seed, team.id),
         staffMarket: createStaffMarket(seed, team.id, staffBudgetLakhs),
         teamDynamics: createTeamDynamicsState(seed, team.id),
+        development: createPlayerDevelopmentState(seed, team.id),
       })),
       players: getRealPlayersForSeason(year),
     }),

@@ -14,6 +14,7 @@ export default defineConfig({
         "src/leadership-authority.ts",
         "src/staff-management.ts",
         "src/team-dynamics.ts",
+        "src/player-development.ts",
       ],
       reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },

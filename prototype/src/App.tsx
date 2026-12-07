@@ -21,6 +21,7 @@ import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type Fr
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
 import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS } from "./staff-management";
 import { getTeamDynamicsSummary, hydrateTeamDynamicsState, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
+import { getPlayerDevelopmentSummary, hydratePlayerDevelopmentState, registerPlayerDevelopment, runTrainingSession as applyTrainingSession, type DevelopmentFocus, type TrainingIntensity } from "./player-development";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -59,6 +60,10 @@ export default function App() {
   const [staffAnnualSalaryLakhs, setStaffAnnualSalaryLakhs] = useState(50);
   const [staffContractYears, setStaffContractYears] = useState(2);
   const [staffActorRole, setStaffActorRole] = useState<LeadershipRole>("DIRECTOR_OF_CRICKET");
+  const [selectedDevelopmentPlayerId, setSelectedDevelopmentPlayerId] = useState("");
+  const [trainingFocus, setTrainingFocus] = useState<DevelopmentFocus>("BATTING");
+  const [trainingIntensity, setTrainingIntensity] = useState<TrainingIntensity>("BALANCED");
+  const [selectedTrainingCoachId, setSelectedTrainingCoachId] = useState("");
   const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
   const [customFranchiseName, setCustomFranchiseName] = useState("");
   const [customFranchiseCity, setCustomFranchiseCity] = useState("");
@@ -102,6 +107,14 @@ export default function App() {
                   ? createLeadershipStructure(team.id, "DIRECTOR_LED")
                   : generateLeadershipStructure(state.market.seed, team.id)),
                 staffMarket: team.staffMarket ?? createStaffMarket(state.market.seed, team.id, 500),
+                development: team.development ?? hydratePlayerDevelopmentState(
+                  state.market.seed,
+                  team.id,
+                  team.signedPlayerIds.flatMap((playerId) => {
+                    const player = state.market.players[playerId];
+                    return player ? [{ id: player.id, role: player.role }] : [];
+                  }),
+                ),
                 teamDynamics: team.teamDynamics ?? hydrateTeamDynamicsState(
                   state.market.seed,
                   team.id,
@@ -135,6 +148,8 @@ export default function App() {
             setSelectedStaffCandidateId(restoredStaffCandidates[0]?.id ?? "");
             setStaffAnnualSalaryLakhs(restoredStaffCandidates[0]?.askingSalaryLakhs ?? 50);
             setStaffActorRole(restoredFranchise.leadershipStructure?.authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
+            setSelectedDevelopmentPlayerId(restoredFranchise.signedPlayerIds[0] ?? "");
+            setSelectedTrainingCoachId(Object.values(restoredFranchise.staffMarket?.contracts ?? {}).find((contract) => contract.role === "BATTING_COACH")?.candidateId ?? "");
             setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
             setGovernanceModel(restoredMarket.franchises[state.userFranchiseId]?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED");
             setMessage(result.kind === "MIGRATED"
@@ -179,6 +194,14 @@ export default function App() {
   const staffingAuthorityRoles = franchise?.leadershipStructure?.authorityByDomain.STAFFING ?? ["DIRECTOR_OF_CRICKET"];
   const teamDynamics = franchise?.teamDynamics;
   const teamDynamicsSummary = teamDynamics ? getTeamDynamicsSummary(teamDynamics) : null;
+  const development = franchise?.development;
+  const developmentSummary = development && selectedDevelopmentPlayerId
+    ? getPlayerDevelopmentSummary(development, selectedDevelopmentPlayerId)
+    : null;
+  const developmentProfiles = development ? Object.values(development.profiles) : [];
+  const trainingCoaches = Object.values(staffMarket?.contracts ?? {}).filter((contract) => contract.status === "ACTIVE");
+  const selectedTrainingCoach = trainingCoaches.find((contract) => contract.candidateId === selectedTrainingCoachId);
+  const selectedTrainingCoachCandidate = selectedTrainingCoach ? staffMarket?.candidates[selectedTrainingCoach.candidateId] : undefined;
   const signingSummary = useMemo(
     () => market ? getFranchiseSigningSummary(market, userFranchiseId) : null,
     [market, userFranchiseId],
@@ -306,6 +329,43 @@ export default function App() {
     }), `${rival.displayName} has entered the bidding. This is a test-market action.`);
   }
 
+  function registerSignedPlayer(state: PreAuctionState, franchiseId: string, playerId: string): PreAuctionState {
+    const team = state.franchises[franchiseId];
+    const player = state.players[playerId];
+    if (!team || !player) return state;
+    let updatedTeam = team;
+    if (team.teamDynamics && !Object.hasOwn(team.teamDynamics.members, playerId)) {
+      const dynamics = registerTeamMember(team.teamDynamics, {
+        id: player.id, displayName: player.displayName, kind: "PLAYER",
+        role: player.role, initialMoraleBps: 6_500,
+      });
+      if (dynamics.accepted) updatedTeam = { ...updatedTeam, teamDynamics: dynamics.state };
+    }
+    if (team.development && !Object.hasOwn(team.development.profiles, playerId)) {
+      const profile = registerPlayerDevelopment(team.development, { id: player.id, role: player.role });
+      if (profile.accepted) updatedTeam = { ...updatedTeam, development: profile.state };
+    }
+    if (updatedTeam === team) return state;
+    return { ...state, franchises: { ...state.franchises, [franchiseId]: updatedTeam } };
+  }
+
+  function acceptCounter(offerId: string) {
+    if (!market) return;
+    const offer = market.offers[offerId];
+    if (!offer) return;
+    try {
+      const accepted = acceptPlayerCounter(market, offerId);
+      const next = registerSignedPlayer(accepted, offer.franchiseId, offer.playerId);
+      setMarket(next);
+      if (offer.franchiseId === userFranchiseId) setSelectedDevelopmentPlayerId(offer.playerId);
+      setMessage("Counteroffer accepted. Player signed and development profile created.");
+      setError("");
+      setSaved(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not accept the player counteroffer.");
+    }
+  }
+
   function resolvePlayer() {
     if (!market) return;
     try {
@@ -313,22 +373,9 @@ export default function App() {
       let nextState = result.state;
       if (result.decision.outcome === "ACCEPTED" && result.decision.selectedOfferId) {
         const acceptedOffer = market.offers[result.decision.selectedOfferId];
-        const player = market.players[selectedPlayerId];
-        const signedFranchise = acceptedOffer ? nextState.franchises[acceptedOffer.franchiseId] : undefined;
-        if (acceptedOffer && player && signedFranchise?.teamDynamics) {
-          const memberResult = registerTeamMember(signedFranchise.teamDynamics, {
-            id: player.id, displayName: player.displayName, kind: "PLAYER",
-            role: player.role, initialMoraleBps: 6_500,
-          });
-          if (memberResult.accepted) {
-            nextState = {
-              ...nextState,
-              franchises: {
-                ...nextState.franchises,
-                [acceptedOffer.franchiseId]: { ...signedFranchise, teamDynamics: memberResult.state },
-              },
-            };
-          }
+        if (acceptedOffer) {
+          nextState = registerSignedPlayer(nextState, acceptedOffer.franchiseId, selectedPlayerId);
+          if (acceptedOffer.franchiseId === userFranchiseId) setSelectedDevelopmentPlayerId(selectedPlayerId);
         }
       }
       setMarket(nextState);
@@ -381,6 +428,39 @@ export default function App() {
     setSelectedStaffCandidateId(nextCandidate?.id ?? "");
     setStaffAnnualSalaryLakhs(nextCandidate?.askingSalaryLakhs ?? 50);
     setMessage("Staff contract signed: " + result.contract.displayName + " · " + result.contract.contractYears + " seasons.");
+    setError("");
+    setSaved(false);
+  }
+
+  function runPlayerTraining() {
+    if (!market || !franchise?.development || !selectedDevelopmentPlayerId) return;
+    const coach = selectedTrainingCoach && selectedTrainingCoachCandidate
+      ? {
+          candidateId: selectedTrainingCoach.candidateId,
+          role: selectedTrainingCoach.role,
+          skillBps: selectedTrainingCoachCandidate.primarySkillBps,
+        }
+      : undefined;
+    const result = applyTrainingSession(franchise.development, {
+      playerId: selectedDevelopmentPlayerId,
+      focus: trainingFocus,
+      intensity: trainingIntensity,
+      ...(coach ? { coach } : {}),
+      expectedVersion: franchise.development.version,
+    });
+    if (!result.accepted) {
+      setError(result.message);
+      setMessage("");
+      return;
+    }
+    setMarket({
+      ...market,
+      franchises: {
+        ...market.franchises,
+        [userFranchiseId]: { ...franchise, development: result.state },
+      },
+    });
+    setMessage("Training session completed. " + trainingFocus.toLowerCase() + " improved by " + result.gainBps + " basis points.");
     setError("");
     setSaved(false);
   }
@@ -584,6 +664,38 @@ export default function App() {
           {(!teamDynamics || Object.keys(teamDynamics.relationships).length === 0) && <p className="muted">Relationships appear as players and staff join the franchise.</p>}
         </div>
       </section>
+      <section className="panel development-panel" data-testid="player-development">
+        <div className="section-heading"><div><p className="eyebrow">PLAYER PATHWAY</p><h2>Coaching and development</h2></div><span className="tag">SIMULATED PROGRESSION</span></div>
+        <p className="muted">Skill, potential, fatigue and training gains are simulated values. Coaching quality influences progression; they are not official player ratings or guaranteed real-world outcomes.</p>
+        {developmentProfiles.length === 0 ? <p className="muted">Sign a player in the pre-auction window to unlock individual training plans.</p> : <>
+          <div className="rules-grid training-plan-grid">
+            <label>Player<select aria-label="Development player" data-testid="development-player-select" value={selectedDevelopmentPlayerId} onChange={(event) => setSelectedDevelopmentPlayerId(event.target.value)}>
+              {developmentProfiles.map((profile) => <option key={profile.playerId} value={profile.playerId}>{market?.players[profile.playerId]?.displayName ?? profile.playerId}</option>)}
+            </select></label>
+            <label>Training focus<select aria-label="Training focus" value={trainingFocus} onChange={(event) => setTrainingFocus(event.target.value as DevelopmentFocus)}>
+              <option value="BATTING">Batting</option><option value="BOWLING">Bowling</option><option value="FIELDING">Fielding</option><option value="FITNESS">Fitness</option><option value="MENTAL">Mental skills</option>
+            </select></label>
+            <label>Intensity<select aria-label="Training intensity" value={trainingIntensity} onChange={(event) => setTrainingIntensity(event.target.value as TrainingIntensity)}>
+              <option value="LOW">Low</option><option value="BALANCED">Balanced</option><option value="HIGH">High</option>
+            </select></label>
+            <label>Assigned coach<select aria-label="Training coach" value={selectedTrainingCoachId} onChange={(event) => setSelectedTrainingCoachId(event.target.value)}>
+              <option value="">No assigned coach</option>
+              {trainingCoaches.map((contract) => <option key={contract.candidateId} value={contract.candidateId}>{contract.displayName} · {STAFF_ROLE_LABELS[contract.role]}</option>)}
+            </select></label>
+          </div>
+          <div className="summary-grid" data-testid="development-profile">
+            <div><small>Batting</small><strong data-testid="development-batting">{developmentSummary ? (developmentSummary.profile.attributes.BATTING / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Bowling</small><strong>{developmentSummary ? (developmentSummary.profile.attributes.BOWLING / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Fielding</small><strong>{developmentSummary ? (developmentSummary.profile.attributes.FIELDING / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Fitness</small><strong>{developmentSummary ? (developmentSummary.profile.attributes.FITNESS / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Mental</small><strong>{developmentSummary ? (developmentSummary.profile.attributes.MENTAL / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Fatigue</small><strong data-testid="development-fatigue">{developmentSummary ? (developmentSummary.profile.fatigueBps / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Morale</small><strong>{developmentSummary ? (developmentSummary.profile.moraleBps / 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div><small>Sessions remaining</small><strong data-testid="development-sessions">{developmentSummary?.remainingSessions ?? "—"}</strong></div>
+          </div>
+          <button className="primary" data-testid="training-session" onClick={runPlayerTraining} disabled={!developmentSummary || developmentSummary.remainingSessions === 0 || developmentSummary.profile.fatigueBps >= 9_000 || developmentSummary.profile.attributes[trainingFocus] >= developmentSummary.profile.potential[trainingFocus]}>Run training session</button>
+        </>}
+      </section>
       <div className="workspace">
         <section className="panel market-panel">
           <div className="section-heading"><div><p className="eyebrow">THE PLAYER MARKET</p><h2>Season player pool</h2></div><span className="tag">{players.length} PLAYERS</span></div>
@@ -626,7 +738,7 @@ export default function App() {
               <button className="text-button" onClick={addRivalInterest}>＋ Simulate rival interest</button>
               <button className="secondary full" onClick={resolvePlayer}>Resolve player's decision</button>
             </div>
-            {counter && <div className="counter-box"><strong>Player counteroffer</strong><p>{money(counter.counterTerms?.salaryLakhs ?? counter.terms.salaryLakhs)} · {counter.counterTerms?.contractYears ?? counter.terms.contractYears} years</p><button className="primary full" onClick={() => runAction(() => acceptPlayerCounter(market, counter.id), "Counteroffer accepted. Player signed.")}>Accept counteroffer</button></div>}
+            {counter && <div className="counter-box"><strong>Player counteroffer</strong><p>{money(counter.counterTerms?.salaryLakhs ?? counter.terms.salaryLakhs)} · {counter.counterTerms?.contractYears ?? counter.terms.contractYears} years</p><button className="primary full" onClick={() => acceptCounter(counter.id)}>Accept counteroffer</button></div>}
             {selectedOffers.length > 0 && <div className="offer-history"><strong>Offers for this player</strong>{selectedOffers.map((offer) => <div key={offer.id} className="offer-line"><span>{market.franchises[offer.franchiseId]?.displayName}</span><span>{money(offer.terms.salaryLakhs)}</span><b>{offer.status}</b>{offer.franchiseId === userFranchiseId && active(offer.status) && <button onClick={() => runAction(() => withdrawOffer(market, offer.id), "Offer withdrawn.")}>Withdraw</button>}</div>)}</div>}
           </div>
         </section>
