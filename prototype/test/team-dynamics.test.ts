@@ -50,7 +50,7 @@ describe("team morale and relationship dynamics", () => {
     expect(hydrated.members["staff-legacy"]?.moraleBps).toBe(7_000);
     expect(Object.keys(hydrated.relationships)).toHaveLength(1);
     expect(hydrated.events).toHaveLength(2);
-    expect(hydrateTeamDynamicsState(22, "legacy-franchise", [])).toEqual(empty());
+    expect(hydrateTeamDynamicsState(22, "legacy-franchise", [])).toEqual(createTeamDynamicsState(22, "legacy-franchise"));
     expect(() => hydrateTeamDynamicsState(22, "legacy-franchise", [members[0]!, members[0]!])).toThrow(/Could not hydrate/);
   });
 
