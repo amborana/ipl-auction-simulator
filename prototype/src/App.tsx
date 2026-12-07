@@ -20,7 +20,7 @@ import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
 import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS } from "./staff-management";
-import { getTeamDynamicsSummary, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
+import { createTeamDynamicsState, getTeamDynamicsSummary, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
