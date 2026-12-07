@@ -1,6 +1,6 @@
 # Component 04 — Franchise identity, coaching and pitch context
 
-**Implementation status:** Not started; no franchise-context implementation exists.  
+**Implementation status:** Partial in PR #43; season venue registry and neutral pitch-prior scaffold only. Full franchise identity/coaching context remains future work.  
 **Priority:** P1 — supports agent differentiation  
 **Primary language:** TypeScript configuration and domain models.
 
@@ -88,3 +88,7 @@ All ten franchises can load editable, clearly labelled profiles; venue condition
 ## Current implementation evidence (6 December 2026)
 
 PR #34 has franchise-specific bidding strategy parameters, but those are auction decision settings, not a complete franchise identity/coaching/context model. Venue distributions, coaching preferences, home-condition evidence and franchise-culture systems remain unimplemented. Keep all archetypes explicitly simulated unless supported by cited public evidence.
+
+## Current implementation evidence (7 December 2026)
+
+PR #43 adds an official-source-backed IPL 2026 venue registry, preserving New Chandigarh as a city-level identity while schedule releases use differing ground-name variants. All venues use neutral broad pitch priors with zero venue-specific observations; match-day condition samples are deterministic simulation values and are not historical ratings. Older seasons remain unsupported until season-specific venue evidence is reconciled. Sources: [IPL 2026 first-phase schedule](https://www.iplt20.com/news/article/bcci-announces-schedule-for-first-phase-of-tata-ipl-2026), [IPL 2026 second-phase schedule](https://www.iplt20.com/news/article/bcci-announces-schedule-for-second-phase-of-tata-ipl-2026), [BCCI venue directory](https://www.bcci.tv/venues), [IPL 2026 playoffs venue announcement](https://www.iplt20.com/news/article/schedule-for-tata-ipl-2026-playoffs-announced-ahmedabad-to-host-grand-finale).
