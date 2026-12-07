@@ -56,7 +56,7 @@ try {
   await driver.wait(until.elementLocated(By.css('[data-testid="venue-context"]')), 20_000);
   const venueContextText = await driver.findElement(By.css('[data-testid="venue-context"]')).getText();
   assert.match(venueContextText, /New Chandigarh/);
-  assert.match(venueContextText, /City-level identity only/);
+  assert.match(venueContextText, /Venue identity sourced/);
   assert.match(venueContextText, /zero venue-specific observations/);
   await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.navigate().refresh();
