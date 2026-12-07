@@ -6,6 +6,7 @@ import { createTeamDynamicsState } from "./team-dynamics";
 import { createPlayerDevelopmentState } from "./player-development";
 import type { PlayerRole } from "./auction";
 import { getRealPlayersForSeason } from "./player-data";
+import { createSeasonVenueContext } from "./venue-context";
 
 export interface IplFranchiseRecord {
   readonly id: string;
@@ -131,6 +132,7 @@ export function createSeasonMarket(
   choice: CareerFranchiseChoice,
   purseLakhs = getDefaultAuctionPurseCr(year) * 100,
   staffBudgetLakhs = 500,
+  venueId?: string,
 ) {
   if (!Number.isSafeInteger(purseLakhs) || purseLakhs <= 0) throw new Error("Starting purse must be a positive whole number of lakh");
   if (!Number.isSafeInteger(staffBudgetLakhs) || staffBudgetLakhs <= 0) throw new Error("Staff budget must be a positive whole number of lakh");
@@ -159,5 +161,6 @@ export function createSeasonMarket(
     franchiseMode: choice.mode,
     replacedFranchiseId: resolved.replacedFranchiseId,
     playerPoolKind: "REAL_SEASON_DATA" as const,
+    ...(venueId ? { venueContext: createSeasonVenueContext(seed, year, venueId) } : {}),
   };
 }
