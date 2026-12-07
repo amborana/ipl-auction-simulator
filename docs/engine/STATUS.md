@@ -20,9 +20,9 @@ Documentation being written does not mean the corresponding software component i
 |---|---|---|---|
 | ENG-01 | Auction kernel and rules | Implemented baseline | PR #33: versioned transitions, fail-closed eligibility, purse/squad constraints and replay. Extend official increment bands, retention/RTM, timing, ties and withdrawals from verified rules |
 | ENG-02 | Player data and valuation | Implemented baseline; identity review incomplete | PR #28/#34/#35: season stats, confidence-aware simulated valuation and official 2027 register importer. Manually reconcile 259 unresolved identities |
-| ENG-03 | Franchise agents and bidding | Implemented deterministic baseline | PR #34: independent strategy profiles and kernel-validated bids. Add more realistic opportunity-cost and rival models only with evidence |
+| ENG-03 | Franchise agents and bidding | Deterministic baseline + public opponent reports | PR #34: independent strategy profiles and kernel-validated bids; PR #42 adds public-event-only opponent tendencies and confidence ranges. Private rival strategy remains inaccessible |
 | ENG-04 | Franchise identity and context | Not started | Define neutral editable strategy/coaching archetypes and source-backed venue context |
-| ENG-05 | Learning and strategic memory | Foundation | PR #32: simulated experience contracts, reward and paired holdout evaluation. Add idempotent persistence and a real update algorithm later |
+| ENG-05 | Learning and strategic memory | Foundation; no policy training | PR #32: simulated experience contracts, reward and paired holdout evaluation. PR #42's descriptive public reports are not a training loop. Add idempotent experience persistence and a real update algorithm later |
 | ENG-06 | Auction and season simulation | Implemented auction-level baseline; match/season not started | PR #34: deterministic ten-franchise auction orchestration. Build and calibrate a match/season simulator before RL |
 
 ## Quality engineering agents
