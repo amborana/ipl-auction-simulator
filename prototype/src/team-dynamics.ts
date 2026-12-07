@@ -66,13 +66,15 @@ export function isValidTeamDynamicsState(value: unknown): value is TeamDynamicsS
       !isRecord(value.relationships) || typeof value.teamMeetingUsed !== "boolean" ||
       !Array.isArray(value.mediatedRelationshipIds) || !Array.isArray(value.events)) return false;
 
-  for (const [id, raw] of Object.entries(value.members)) {
+  const members = value.members as Record<string, unknown>;
+  const relationships = value.relationships as Record<string, unknown>;
+  for (const [id, raw] of Object.entries(members)) {
     if (!isRecord(raw) || raw.id !== id || typeof raw.displayName !== "string" || !raw.displayName.trim() ||
         (raw.kind !== "PLAYER" && raw.kind !== "STAFF") ||
         typeof raw.role !== "string" || !raw.role.trim() || !isBps(raw.moraleBps)) return false;
   }
 
-  for (const [id, raw] of Object.entries(value.relationships)) {
+  for (const [id, raw] of Object.entries(relationships)) {
     if (!isRecord(raw) || raw.id !== id || typeof raw.memberAId !== "string" ||
         typeof raw.memberBId !== "string" || raw.memberAId === raw.memberBId ||
         !Object.hasOwn(members, raw.memberAId) || !Object.hasOwn(members, raw.memberBId) ||
