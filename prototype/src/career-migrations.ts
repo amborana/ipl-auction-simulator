@@ -3,6 +3,7 @@ import { isValidFranchiseCultureProfile } from "./franchise-culture";
 import { isValidLeadershipStructure } from "./leadership-authority";
 import { isValidStaffMarketState } from "./staff-management";
 import { isValidTeamDynamicsState } from "./team-dynamics";
+import { isValidPlayerDevelopmentState } from "./player-development";
 
 export const CURRENT_CAREER_SAVE_VERSION = 4;
 
@@ -77,6 +78,7 @@ function isMarket(value: unknown): value is PreAuctionState {
     if (raw.leadershipStructure !== undefined && !isValidLeadershipStructure(raw.leadershipStructure)) return false;
     if (raw.staffMarket !== undefined && !isValidStaffMarketState(raw.staffMarket)) return false;
     if (raw.teamDynamics !== undefined && !isValidTeamDynamicsState(raw.teamDynamics)) return false;
+    if (raw.development !== undefined && !isValidPlayerDevelopmentState(raw.development)) return false;
     if (raw.cultureFitBpsByPlayerId !== undefined &&
         (!isRecord(raw.cultureFitBpsByPlayerId) ||
          !Object.values(raw.cultureFitBpsByPlayerId).every((score) => isBps(score)))) return false;

@@ -4,6 +4,7 @@ import { isValidFranchiseCultureProfile, scoreFranchiseCultureFit, validateFranc
 import { validateLeadershipStructure, type LeadershipStructure } from "./leadership-authority";
 import { validateStaffMarketState, type StaffMarketState } from "./staff-management";
 import { validateTeamDynamicsState, type TeamDynamicsState } from "./team-dynamics";
+import { validatePlayerDevelopmentState, type PlayerDevelopmentState } from "./player-development";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -45,6 +46,8 @@ export interface FranchiseMarketProfile {
   readonly staffMarket?: StaffMarketState;
   /** Explainable, simulated team morale and relationship state. */
   readonly teamDynamics?: TeamDynamicsState;
+  /** Simulated player skill, potential, fatigue and training history. */
+  readonly development?: PlayerDevelopmentState;
 }
 
 export interface PlayerSeasonStats {
@@ -260,6 +263,10 @@ export function createPreAuctionState(input: {
       validateTeamDynamicsState(franchise.teamDynamics);
       if (franchise.teamDynamics.franchiseId !== franchise.id) throw new Error("Team dynamics belong to a different franchise");
     }
+    if (franchise.development) {
+      validatePlayerDevelopmentState(franchise.development);
+      if (franchise.development.franchiseId !== franchise.id) throw new Error("Player development belongs to a different franchise");
+    }
     for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
       assertBps(value, "cultureFitBps");
     }
@@ -302,6 +309,13 @@ export function createPreAuctionState(input: {
           relationships: Object.fromEntries(Object.entries(franchise.teamDynamics.relationships).map(([id, relationship]) => [id, { ...relationship }])),
           mediatedRelationshipIds: [...franchise.teamDynamics.mediatedRelationshipIds],
           events: franchise.teamDynamics.events.map((event) => ({ ...event, memberIds: [...event.memberIds] })),
+        } }
+        : {}),
+      ...(franchise.development
+        ? { development: {
+          ...franchise.development,
+          profiles: Object.fromEntries(Object.entries(franchise.development.profiles).map(([id, profile]) => [id, { ...profile, attributes: { ...profile.attributes }, potential: { ...profile.potential } }])),
+          events: franchise.development.events.map((event) => ({ ...event })),
         } }
         : {}),
     };
