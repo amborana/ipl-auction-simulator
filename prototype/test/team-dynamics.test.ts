@@ -176,8 +176,8 @@ describe("team morale and relationship dynamics", () => {
     expect(isValidTeamDynamicsState({
       ...valid,
       events: [{
-        sequence: 1, type: "TEAM_MEETING", memberIds: ["player-1"],
-        relationshipId: null, detail: "Bad meeting",
+        sequence: 1, type: "TEAM_MEETING", memberIds: ["player-1", "player-1"],
+        relationshipId: null, detail: "Duplicate meeting member",
       }],
       teamMeetingUsed: true,
     })).toBe(false);
