@@ -9,6 +9,7 @@ import {
   type AuctionPlayer,
   type AuctionState,
 } from "./engine/auction/kernel";
+import { applyCultureToBidderStrategy, type FranchiseCultureProfile } from "./franchise-culture";
 import {
   decideFranchiseBid,
   type FranchiseBidderStrategy,
@@ -31,6 +32,7 @@ export interface AuctionRoomFranchise {
   readonly id: string;
   readonly displayName: string;
   readonly purseLakhs: number;
+  readonly cultureProfile?: FranchiseCultureProfile;
 }
 interface AuctionRoomProps {
   readonly careerId: string;
@@ -76,22 +78,27 @@ const estimates: Readonly<Record<string, PlayerValuationEstimate>> = Object.from
   ]));
 
 function buildStrategies(franchises: readonly AuctionRoomFranchise[]): FranchiseBidderStrategy[] {
-  return franchises.map((franchise, index) => ({
-    version: "phase-one-rival-v1",
-    franchiseId: franchise.id,
-    targetRoleCounts: {
-      BATTER: 2 + (index % 2),
-      BOWLER: 2 + ((index + 1) % 2),
-      ALL_ROUNDER: 1,
-      WICKET_KEEPER: 1,
-    },
-    riskToleranceBps: 2500 + (index % 5) * 1250,
-    aggressionBps: 1500 + (index % 4) * 2000,
-    maximumNeedPremiumBps: 1800 + (index % 3) * 600,
-    maximumRiskPremiumBps: 500 + (index % 4) * 300,
-    maximumAggressionPremiumBps: 500 + (index % 5) * 250,
-    purseReserveLakhs: 100,
-  }));
+  return franchises.map((franchise, index) => {
+    const baseline: FranchiseBidderStrategy = {
+      version: "phase-one-rival-v1",
+      franchiseId: franchise.id,
+      targetRoleCounts: {
+        BATTER: 2 + (index % 2),
+        BOWLER: 2 + ((index + 1) % 2),
+        ALL_ROUNDER: 1,
+        WICKET_KEEPER: 1,
+      },
+      riskToleranceBps: 2500 + (index % 5) * 1250,
+      aggressionBps: 1500 + (index % 4) * 2000,
+      maximumNeedPremiumBps: 1800 + (index % 3) * 600,
+      maximumRiskPremiumBps: 500 + (index % 4) * 300,
+      maximumAggressionPremiumBps: 500 + (index % 5) * 250,
+      purseReserveLakhs: 100,
+    };
+    return franchise.cultureProfile
+      ? applyCultureToBidderStrategy(baseline, franchise.purseLakhs, franchise.cultureProfile)
+      : baseline;
+  });
 }
 
 function createInitialInput(careerId: string, season: number, franchises: readonly AuctionRoomFranchise[], userFranchiseId: string, retention: { readonly enabled: boolean; readonly priceLakhs: number }): CreateAuctionInput {

@@ -1,4 +1,5 @@
 import type { PreAuctionState } from "./pre-auction";
+import { isValidFranchiseCultureProfile } from "./franchise-culture";
 
 export const CURRENT_CAREER_SAVE_VERSION = 4;
 
@@ -69,6 +70,7 @@ function isMarket(value: unknown): value is PreAuctionState {
         new Set(raw.signedPlayerIds).size !== raw.signedPlayerIds.length || !isBps(raw.prestigeBps) ||
         !isRecord(raw.roleOpportunityBps)) return false;
     if (!Object.values(raw.roleOpportunityBps).every((score) => isBps(score))) return false;
+    if (raw.cultureProfile !== undefined && !isValidFranchiseCultureProfile(raw.cultureProfile)) return false;
     if (raw.cultureFitBpsByPlayerId !== undefined &&
         (!isRecord(raw.cultureFitBpsByPlayerId) ||
          !Object.values(raw.cultureFitBpsByPlayerId).every((score) => isBps(score)))) return false;
