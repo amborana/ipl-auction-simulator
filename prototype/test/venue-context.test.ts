@@ -73,7 +73,7 @@ describe("season-aware venue context", () => {
       { ...valid, venueId: "invented-ground" },
       { ...valid, venueName: "Invented Stadium" },
       { ...valid, city: "Invented City" },
-      { ...valid, identityStatus: "VERIFIED_GROUND" },
+      { ...valid, identityStatus: "CITY_ONLY" },
       { ...valid, pitchPrior: null },
       { ...valid, generatedConditions: null },
       { ...valid, pitchPrior: { ...valid.pitchPrior, battingEase: null } },
