@@ -40,7 +40,13 @@ function makeState(playerCount = 10): AuctionState {
   });
 }
 
-function apply(state: AuctionState, command: Omit<AuctionCommand, "expectedVersion">): AuctionState {
+type FixtureCommand = AuctionCommand extends infer Command
+  ? Command extends { readonly expectedVersion: number }
+    ? Omit<Command, "expectedVersion">
+    : never
+  : never;
+
+function apply(state: AuctionState, command: FixtureCommand): AuctionState {
   const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version } as AuctionCommand);
   if (!result.accepted) throw new Error("Fixture command rejected: " + result.code + " " + result.message);
   return result.state;
@@ -149,6 +155,21 @@ describe("public-event-only opponent intelligence", () => {
     state = apply(state, { type: "NOMINATE", playerId: "player-0" });
     state = apply(state, { type: "PASS", franchiseId: "alpha" });
     const reports = getOpponentIntelligenceReports(state, "alpha");
+    expect(reports.every((report) => report.observationCount === 0)).toBe(true);
+  });
+
+  it("ignores malformed historical commands that cannot be attributed to a public lot", () => {
+    const valid = makeState(1);
+    const malformed = {
+      ...valid,
+      commandLog: [
+        { type: "PASS", franchiseId: "beta", expectedVersion: 1 },
+        { type: "NOMINATE", playerId: "missing-player", expectedVersion: 1 },
+        { type: "BID", franchiseId: "unknown-franchise", amountLakhs: 100, expectedVersion: 2 },
+        { type: "PASS", franchiseId: "beta", expectedVersion: 3 },
+      ],
+    } as unknown as AuctionState;
+    const reports = getOpponentIntelligenceReports(malformed, "alpha");
     expect(reports.every((report) => report.observationCount === 0)).toBe(true);
   });
 
