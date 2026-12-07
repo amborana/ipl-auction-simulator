@@ -70,9 +70,9 @@ try {
   await driver.wait(async () => parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText()) > moraleBeforeMeeting, 5_000);
   const moraleAfterMeeting = parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText());
   assert.ok(moraleAfterMeeting > moraleBeforeMeeting);
-  const relationship = await driver.findElement(By.css('[data-testid="team-relationship"]'));
-  await relationship.findElement(By.xpath(".//button[contains(., 'Mediate relationship')]")).click();
-  await driver.wait(async () => (await relationship.getText()).includes("Mediated"), 5_000);
+  await driver.findElement(By.css('[data-testid="team-relationship"]'))
+    .findElement(By.xpath(".//button[contains(., 'Mediate relationship')]")).click();
+  await driver.wait(async () => (await driver.findElement(By.css('[data-testid="team-relationship"]')).getText()).includes("Mediated"), 5_000);
   await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
