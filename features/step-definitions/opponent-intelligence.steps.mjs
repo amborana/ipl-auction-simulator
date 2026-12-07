@@ -32,7 +32,7 @@ Given("a seeded auction with a rival public bid and pass", function () {
     { type: "PASS", franchiseId: "rival" },
     { type: "BID", franchiseId: "rival", amountLakhs: 100 },
   ]) {
-    const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version } as never);
+    const result = applyAuctionCommand(state, { ...command, expectedVersion: state.version });
     assert.equal(result.accepted, true);
     if (result.accepted) state = result.state;
   }
