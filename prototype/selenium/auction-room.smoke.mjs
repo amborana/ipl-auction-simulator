@@ -1,4 +1,4 @@
-// Selenium acceptance coverage manifest: @AC-AUC-001 @AC-AUC-002 @AC-AUC-003 @AC-AUC-005 @AC-AUC-006 @AC-AUC-007 @AC-AUC-008 @AC-AUC-009 @AC-AUC-010 @AC-AUC-011 @AC-AUC-012 @AC-AUC-013 @AC-AUC-014 @AC-AUC-015
+// Selenium acceptance coverage manifest: @AC-AUC-001 @AC-AUC-002 @AC-AUC-003 @AC-AUC-005 @AC-AUC-006 @AC-AUC-007 @AC-AUC-008 @AC-AUC-009 @AC-AUC-010 @AC-AUC-011 @AC-AUC-012 @AC-AUC-013 @AC-AUC-014 @AC-AUC-015 @AC-RIVAL-001
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { Builder, By, Key, until } from "selenium-webdriver";
@@ -67,6 +67,14 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 10_000);
+  await driver.wait(until.elementLocated(By.css('[data-testid="opponent-intelligence"]')), 5_000);
+  const firstRivalReports = await driver.findElements(By.css('[data-testid^="opponent-report-"]'));
+  assert.equal(firstRivalReports.length, 9, "all nine rival reports should be visible");
+  for (const report of firstRivalReports) {
+    const reportText = await report.getText();
+    assert.match(reportText, /1 public decisions · 0 bids · 1 passes/);
+    assert.match(reportText, /95% range/);
+  }
 
   async function settleCurrentLot({ bidForUser = true, exerciseRtm = false } = {}) {
     let explicitlyPassed = false;
@@ -139,8 +147,12 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
   await driver.wait(until.elementLocated(By.css('[data-testid="auction-room"]')), 10_000);
   await driver.findElement(By.xpath("//button[contains(., 'Start auction')]")).click();
-  await choosePlayer("Fictional Bowler 01");
+  await choosePlayer("Fictional Prospect · No Valuation");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
+  await driver.findElement(By.xpath("//button[contains(., 'Run rival bidding round')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'UNSOLD')]")), 5_000);
+  await driver.findElement(By.xpath("//button[contains(., 'Re-enter accelerated lot')]")).click();
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Prospect · No Valuation') and contains(., 'Lot attempt 2')]")), 5_000);
   await driver.findElement(By.xpath("//button[contains(., 'Save auction')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Auction saved locally')]")), 5_000);
   await driver.findElement(By.xpath("//button[contains(., 'Back to career')]")).click();
@@ -148,11 +160,16 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Launch auction sandbox')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'Resume saved auction')]")), 10_000);
   await driver.findElement(By.xpath("//button[contains(., 'Resume saved auction')]")).click();
-  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Bowler 01') and contains(., 'Lot attempt 1')]")), 5_000);
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Fictional Prospect · No Valuation') and contains(., 'Lot attempt 2')]")), 5_000);
+  const restoredRivalReports = await driver.findElements(By.css('[data-testid^="opponent-report-"]'));
+  assert.equal(restoredRivalReports.length, 9, "all public rival reports should be rebuilt after restore");
+  const restoredReportTexts = await Promise.all(restoredRivalReports.map((report) => report.getText()));
+  assert.ok(restoredReportTexts.every((text) => /[1-9] public decisions/.test(text)),
+    "public rival evidence should survive auction save/restore");
   await driver.findElement(By.xpath("//button[contains(., 'Withdraw lot')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'WITHDRAWN')]")), 5_000);
   await driver.findElement(By.xpath("//button[contains(., 'Re-enter accelerated lot')]")).click();
-  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Lot attempt 2')]")), 5_000);
+  await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Lot attempt 3')]")), 5_000);
   await settleCurrentLot({ bidForUser: false, exerciseRtm: false });
   await choosePlayer("Fictional Batter 01");
   await driver.findElement(By.xpath("//button[contains(., 'Nominate selected player')]")).click();
