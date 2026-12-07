@@ -3,7 +3,6 @@ import { Given, When, Then } from "@cucumber/cucumber";
 import {
   applyAuctionCommand,
   createAuctionState,
-  type AuctionState,
 } from "../../prototype/src/engine/auction/kernel.ts";
 import { getOpponentIntelligenceReports } from "../../prototype/src/agents/opponent-intelligence.ts";
 
@@ -39,7 +38,7 @@ Given("a seeded auction with a rival public bid and pass", function () {
   this.auction = state;
 });
 When("public opponent intelligence is generated for the user's franchise", function () {
-  this.reports = getOpponentIntelligenceReports(this.auction as AuctionState, "user");
+  this.reports = getOpponentIntelligenceReports(this.auction, "user");
 });
 Then("the rival report includes public bid and pass counts", function () {
   assert.equal(this.reports.length, 1);
