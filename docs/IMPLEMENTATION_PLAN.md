@@ -125,7 +125,12 @@ Deliver Phase 2 as small playable vertical slices, each in its own PR and each s
 2. **Leadership and authority (PR #38):** selectable governance model, generic role seats, explicit domain decision rights and approval-required outcomes. Do not invent private real-world staff traits.
 3. **Staff recruitment and contracts (PR #39):** fictional specialist candidates, skill profiles, multi-season contracts, a separate budget and governance-authorized hiring.
 4. **Relationships and morale (PR #40):** explainable simulated player/staff morale, chemistry, trust and tension; team meetings and mediation actions with event history.
-5. **Rival memory and intelligence:** public-event-only beliefs, confidence ranges and reports; no access to rival private state.
-6. **Franchise context:** season-specific venue registry and uncertain pitch priors, with source provenance separated from generated match-day conditions.
+5. **Rival memory and intelligence (PR #42):** public-event-only opponent reports, bid/pass tendencies, role activity, confidence ranges and save/restore; no access to rival private state and no automatic policy training.
+6. **Franchise context (next):** season-specific venue registry and uncertain pitch priors, with source provenance separated from generated match-day conditions.
 
-PR #37 is the current first slice; later items must not be bundled into it.
+PRs #37–#41 are merged. PR #42 is the current vertical slice; franchise context remains separate.
+
+
+## 10. Phase 2 checkpoint (2026-12-07)
+
+PR #37 culture, #38 governance, #39 staff recruitment, #40 team dynamics and #41 player development are merged. The next vertical slice is PR #42 public rival intelligence: infer only from accepted public auction bids and passes, express uncertainty, derive reports from the persisted command log, and keep private strategy state inaccessible. No trained learning or automatic policy mutation is included.
