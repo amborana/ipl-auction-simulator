@@ -53,6 +53,7 @@ describe("season-aware venue context", () => {
     const valid = createSeasonVenueContext(41, 2026, "new-chandigarh");
     expect(isValidSeasonVenueContext(valid)).toBe(true);
     expect(isValidSeasonVenueContext(null)).toBe(false);
+    expect(isValidSeasonVenueContext([])).toBe(false);
     const invalidCases: unknown[] = [
       { ...valid, schemaVersion: 2 },
       { ...valid, seasonYear: "2026" },
@@ -65,6 +66,7 @@ describe("season-aware venue context", () => {
       { ...valid, registrySourceUrls: [] },
       { ...valid, registrySourceUrls: ["http://insecure.example"] },
       { ...valid, registrySourceUrls: ["https://untrusted.example/source"] },
+      { ...valid, registrySourceUrls: ["https://untrusted.example/source", valid.registrySourceUrls[1]] },
       { ...valid, seasonYear: 2025 },
       { ...valid, registryVersion: "future-version" },
       { ...valid, venueId: "invented-ground" },
@@ -87,6 +89,7 @@ describe("season-aware venue context", () => {
       { ...valid, generatedConditions: { ...valid.generatedConditions, spinAssistanceBps: 1.5 } },
       { ...valid, generatedConditions: { ...valid.generatedConditions, bounceBps: 10_001 } },
       { ...valid, generatedConditions: { ...valid.generatedConditions, seed: -1 } },
+      { ...valid, generatedConditions: { ...valid.generatedConditions, seed: 1.5 } },
       { ...valid, generatedConditions: { ...valid.generatedConditions, seed: valid.generatedConditions.seed + 1 } },
       { ...valid, generatedConditions: { ...valid.generatedConditions, seed: 0x1_0000_0000 } },
       { ...valid, generatedConditions: { ...valid.generatedConditions, basis: "MEASURED" } },
