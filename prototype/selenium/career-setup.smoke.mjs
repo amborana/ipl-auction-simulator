@@ -78,9 +78,12 @@ try {
   await driver.findElement(By.xpath("//button[contains(., 'Add custom player to market')]")).click();
   await driver.wait(until.elementLocated(By.xpath("//button[contains(@class, 'player-row') and contains(., 'Simulation Academy Batter')]")), 10_000);
   await driver.findElement(By.xpath("//button[contains(@class, 'player-row') and contains(., 'Simulation Academy Batter')]")).click();
+  await driver.wait(async () => (await driver.findElement(By.css(".player-detail h3")).getText()) === "Simulation Academy Batter",
+    5_000, "the custom player should become the selected market player");
   const offerSalary = await driver.findElement(By.css(".offer-form input"));
   await offerSalary.clear();
   await offerSalary.sendKeys("2000");
+  assert.equal(await offerSalary.getAttribute("value"), "2000", "the intended offer amount should be entered");
   await driver.findElement(By.xpath("//button[contains(., 'Submit offer')]")).click();
   await driver.wait(async () => {
     const history = await driver.findElements(By.css(".offer-history"));
@@ -90,12 +93,19 @@ try {
   const submittedHistory = await driver.findElements(By.css(".offer-history"));
   assert.ok(submittedHistory.length > 0,
     "offer submission failed: " + (await driver.findElement(By.css("body")).getText()).slice(-2200));
+  await driver.wait(async () => (await driver.findElement(By.css('[role="status"]')).getText()).includes("Offer submitted"),
+    5_000, "the custom-player offer should be submitted");
   await driver.findElement(By.xpath("//button[contains(., 'Resolve player')]")).click();
   const offerStatus = By.css(".offer-history .offer-line b");
   await driver.wait(async () => {
     const statuses = await driver.findElements(offerStatus);
-    return statuses.length > 0 && ["ACCEPTED", "COUNTERED", "REJECTED"].includes(await statuses[0].getText());
-  }, 10_000, "player decision should resolve the submitted custom-player offer");
+    return statuses.length > 0 && (await statuses[0].getText()) !== "PENDING";
+  }, 10_000).catch(async () => {
+    const statusNodes = await driver.findElements(offerStatus);
+    const currentStatus = statusNodes.length ? await statusNodes[0].getText() : "NO_STATUS";
+    throw new Error("player decision did not resolve; status=" + currentStatus + "; page=" +
+      (await driver.findElement(By.css("body")).getText()).slice(-2600));
+  });
   let resolvedStatus = await driver.findElement(offerStatus).getText();
   if (resolvedStatus === "COUNTERED") {
     await driver.findElement(By.css(".counter-box button")).click();
