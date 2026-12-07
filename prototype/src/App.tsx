@@ -18,7 +18,8 @@ import { IndexedDbCareerStore, type CareerSave } from "./career-store";
 import { classifyCareerSave, type SeasonCareerSnapshot } from "./career-migrations";
 import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
-import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel } from "./leadership-authority";
+import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
+import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS, } from "./staff-management";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -44,6 +45,7 @@ export default function App() {
   const [careerId, setCareerId] = useState("");
   const [seasonYear, setSeasonYear] = useState(DEFAULT_IPL_SEASON);
   const [initialPurseCr, setInitialPurseCr] = useState(getDefaultAuctionPurseCr(DEFAULT_IPL_SEASON));
+  const [initialStaffBudgetCr, setInitialStaffBudgetCr] = useState(5);
   const [playerSearch, setPlayerSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [teamFilter, setTeamFilter] = useState("ALL");
@@ -52,6 +54,10 @@ export default function App() {
   const [franchiseMode, setFranchiseMode] = useState<"REAL" | "CUSTOM">("REAL");
   const [cultureArchetype, setCultureArchetype] = useState<FranchiseCultureArchetype>("BALANCED");
   const [governanceModel, setGovernanceModel] = useState<LeadershipGovernanceModel>("DIRECTOR_LED");
+  const [selectedStaffCandidateId, setSelectedStaffCandidateId] = useState("");
+  const [staffAnnualSalaryLakhs, setStaffAnnualSalaryLakhs] = useState(50);
+  const [staffContractYears, setStaffContractYears] = useState(2);
+  const [staffActorRole, setStaffActorRole] = useState<LeadershipRole>("DIRECTOR_OF_CRICKET");
   const [selectedHistoricalFranchiseId, setSelectedHistoricalFranchiseId] = useState("chennai-super-kings");
   const [customFranchiseName, setCustomFranchiseName] = useState("");
   const [customFranchiseCity, setCustomFranchiseCity] = useState("");
@@ -94,6 +100,7 @@ export default function App() {
                 leadershipStructure: team.leadershipStructure ?? (team.id === state.userFranchiseId
                   ? createLeadershipStructure(team.id, "DIRECTOR_LED")
                   : generateLeadershipStructure(state.market.seed, team.id)),
+                staffMarket: team.staffMarket ?? createStaffMarket(state.market.seed, team.id, 500),
               }])),
             };
             setMarket(restoredMarket);
@@ -104,6 +111,12 @@ export default function App() {
             setFranchiseMode(state.franchiseMode);
             setReplacedFranchiseId(state.replacedFranchiseId);
             setInitialPurseCr(state.initialPurseLakhs! / 100);
+            const restoredFranchise = restoredMarket.franchises[state.userFranchiseId]!;
+            setInitialStaffBudgetCr((restoredFranchise.staffMarket?.budgetLakhs ?? 500) / 100);
+            const restoredStaffCandidates = Object.values(restoredFranchise.staffMarket?.candidates ?? {}).filter((candidate) => candidate.status === "AVAILABLE");
+            setSelectedStaffCandidateId(restoredStaffCandidates[0]?.id ?? "");
+            setStaffAnnualSalaryLakhs(restoredStaffCandidates[0]?.askingSalaryLakhs ?? 50);
+            setStaffActorRole(restoredFranchise.leadershipStructure?.authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
             setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
             setGovernanceModel(restoredMarket.franchises[state.userFranchiseId]?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED");
             setMessage(result.kind === "MIGRATED"
@@ -142,6 +155,10 @@ export default function App() {
   }, [ready, market, careerId, userFranchiseId, selectedPlayerId, seasonYear, franchiseMode, replacedFranchiseId, initialPurseCr]);
 
   const franchise = market?.franchises[userFranchiseId];
+  const staffMarket = franchise?.staffMarket;
+  const staffSummary = staffMarket ? getStaffBudgetSummary(staffMarket) : null;
+  const availableStaffCandidates = staffMarket ? Object.values(staffMarket.candidates).filter((candidate) => candidate.status === "AVAILABLE") : [];
+  const staffingAuthorityRoles = franchise?.leadershipStructure?.authorityByDomain.STAFFING ?? ["DIRECTOR_OF_CRICKET"];
   const signingSummary = useMemo(
     () => market ? getFranchiseSigningSummary(market, userFranchiseId) : null,
     [market, userFranchiseId],
@@ -194,12 +211,17 @@ export default function App() {
         selectedFranchiseId: selectedHistoricalFranchiseId,
         customName: customFranchiseName,
         customCity: customFranchiseCity,
-      }, initialPurseCr * 100);
+      }, initialPurseCr * 100, initialStaffBudgetCr * 100);
       const selectedTeam = Object.values(next.franchises).find((team) => team.id.startsWith("custom-replacement-")) ?? next.franchises[franchiseMode === "REAL" ? selectedHistoricalFranchiseId : `custom-replacement-${selectedHistoricalFranchiseId}`];
       if (!selectedTeam) throw new Error("Could not resolve the selected franchise");
       setUserFranchiseId(selectedTeam.id);
       setSelectedPlayerId(Object.keys(next.players)[0] ?? "");
       setReplacedFranchiseId(next.replacedFranchiseId);
+      setInitialStaffBudgetCr((selectedTeam.staffMarket?.budgetLakhs ?? initialStaffBudgetCr * 100) / 100);
+      const initialStaffCandidate = Object.values(selectedTeam.staffMarket?.candidates ?? {}).find((candidate) => candidate.status === "AVAILABLE");
+      setSelectedStaffCandidateId(initialStaffCandidate?.id ?? "");
+      setStaffAnnualSalaryLakhs(initialStaffCandidate?.askingSalaryLakhs ?? 50);
+      setStaffActorRole(createLeadershipStructure(selectedTeam.id, governanceModel).authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
       const cultureAdjustedMarket: PreAuctionState = {
         ...next,
         franchises: {
@@ -279,6 +301,36 @@ export default function App() {
     }
   }
 
+  function hireSelectedStaff() {
+    if (!market || !franchise?.staffMarket || !franchise.leadershipStructure || !selectedStaffCandidateId) return;
+    const result = hireStaffCandidate(franchise.staffMarket, franchise.leadershipStructure, {
+      candidateId: selectedStaffCandidateId,
+      annualSalaryLakhs: staffAnnualSalaryLakhs,
+      contractYears: staffContractYears,
+      proposedByRole: staffActorRole,
+      expectedVersion: franchise.staffMarket.version,
+    });
+    if (!result.accepted) {
+      setError(result.message);
+      setMessage("");
+      return;
+    }
+    const updatedMarket: PreAuctionState = {
+      ...market,
+      franchises: {
+        ...market.franchises,
+        [userFranchiseId]: { ...franchise, staffMarket: result.state },
+      },
+    };
+    setMarket(updatedMarket);
+    const nextCandidate = Object.values(result.state.candidates).find((candidate) => candidate.status === "AVAILABLE");
+    setSelectedStaffCandidateId(nextCandidate?.id ?? "");
+    setStaffAnnualSalaryLakhs(nextCandidate?.askingSalaryLakhs ?? 50);
+    setMessage("Staff contract signed: " + result.contract.displayName + " · " + result.contract.contractYears + " seasons.");
+    setError("");
+    setSaved(false);
+  }
+
   function closeWindow() {
     if (!market) return;
     runAction(() => closePreAuctionWindow(market), "Signing window closed. Your squad is ready for the main auction.");
@@ -325,6 +377,9 @@ export default function App() {
             <option value="DIRECTOR_LED">Director-led</option>
             <option value="COACH_LED">Coach-led</option>
           </select><small>Fictional role-based governance. These are role placeholders, not real IPL staff identities.</small></label>
+        </div>
+        <div className="rules-grid staff-budget-setup-grid">
+          <label>Staff budget per franchise (₹ crore)<input aria-label="Staff budget per franchise in crore" type="number" min="1" max="100" step="0.5" value={initialStaffBudgetCr} onChange={(event) => setInitialStaffBudgetCr(Number(event.target.value))}/><small>Separate simulation budget for coaches, analysts and scouts; not deducted from the player auction purse.</small></label>
         </div>
         <div className="section-heading rules-heading"><div><p className="eyebrow">02 / YOUR RULESET</p><h2>Make the signing window yours</h2></div></div>
         <div className="rules-grid purse-setup-grid">
@@ -384,6 +439,30 @@ export default function App() {
       <section className="market-heading">
         <div><p className="eyebrow">IPL {seasonYear} · RECRUITMENT WINDOW</p><h1>{franchise?.displayName ?? "Your franchise"}</h1><p className="lede">Build your core before the auction. Players have their own priorities; an offer is never a guarantee.</p><p className="culture-summary" data-testid="franchise-culture">Franchise culture · {franchise?.cultureProfile?.displayName ?? "Balanced builder"}</p><p className="governance-summary" data-testid="leadership-governance">Governance · {(franchise?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED").replaceAll("_", " ")} · Recruitment: {getLeadershipAuthoritySummary(franchise?.leadershipStructure ?? createLeadershipStructure(userFranchiseId, "DIRECTOR_LED")).recruitment.map((role) => role.replaceAll("_", " ")).join(", ")}</p></div>
         <div className="purse-card"><small>AVAILABLE PURSE</small><strong>{money(signingSummary?.availablePurseLakhs ?? 0)}</strong><span>{signingSummary?.signedCount ?? 0} / {signingSummary?.signingLimit ?? 0} signings used</span></div>
+      </section>
+      <section className="panel staff-panel" data-testid="staff-management">
+        <div className="section-heading"><div><p className="eyebrow">FRANCHISE OPERATIONS</p><h2>Staff recruitment and contracts</h2></div><span className="tag">SIMULATED STAFF MARKET</span></div>
+        <p className="muted">Recruit fictional specialist staff. Contracts commit the separate staff budget for their full term; staffing authority follows your selected governance model.</p>
+        <p data-testid="staff-budget">Staff budget: {money(staffSummary?.budgetLakhs ?? 0)} · Committed: {money(staffSummary?.committedBudgetLakhs ?? 0)} · Remaining: {money(staffSummary?.remainingBudgetLakhs ?? 0)}</p>
+        <div className="rules-grid staff-hire-grid">
+          <label>Staff candidate<select aria-label="Staff candidate" value={selectedStaffCandidateId} onChange={(event) => {
+            setSelectedStaffCandidateId(event.target.value);
+            const candidate = staffMarket?.candidates[event.target.value];
+            if (candidate) setStaffAnnualSalaryLakhs(candidate.askingSalaryLakhs);
+          }}>
+            {availableStaffCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.displayName} · {STAFF_ROLE_LABELS[candidate.role]} · Skill {candidate.primarySkillBps} bps · Ask {money(candidate.askingSalaryLakhs)}</option>)}
+          </select></label>
+          <label>Annual salary (₹ lakh)<input aria-label="Annual staff salary in lakh" type="number" min="1" step="1" value={staffAnnualSalaryLakhs} onChange={(event) => setStaffAnnualSalaryLakhs(Number(event.target.value))}/></label>
+          <label>Contract length<select aria-label="Staff contract years" value={staffContractYears} onChange={(event) => setStaffContractYears(Number(event.target.value))}><option value="1">1 season</option><option value="2">2 seasons</option><option value="3">3 seasons</option></select></label>
+          <label>Staffing authority<select aria-label="Staffing authority" value={staffActorRole} onChange={(event) => setStaffActorRole(event.target.value as LeadershipRole)}>
+            {staffingAuthorityRoles.map((role) => <option key={role} value={role}>{role.replaceAll("_", " ")}</option>)}
+          </select></label>
+        </div>
+        <button className="primary" data-testid="hire-staff" onClick={hireSelectedStaff} disabled={!selectedStaffCandidateId || !staffSummary || staffAnnualSalaryLakhs <= 0}>Hire selected staff member</button>
+        <div className="staff-contract-list"><h3>Active staff contracts</h3>
+          {Object.values(staffMarket?.contracts ?? {}).map((contract) => <p data-testid="staff-contract" key={contract.id}><strong>{contract.displayName}</strong> · {STAFF_ROLE_LABELS[contract.role]} · {money(contract.annualSalaryLakhs)} / season · {contract.contractYears} seasons</p>)}
+          {(!staffMarket || Object.keys(staffMarket.contracts).length === 0) && <p className="muted">No staff contracts signed yet.</p>}
+        </div>
       </section>
       <div className="workspace">
         <section className="panel market-panel">
