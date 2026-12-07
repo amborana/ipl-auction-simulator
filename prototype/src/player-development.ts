@@ -195,6 +195,21 @@ export function registerPlayerDevelopment(
   return { accepted: true, state: next, profile, gainBps: 0 };
 }
 
+
+export function hydratePlayerDevelopmentState(
+  seed: number,
+  franchiseId: string,
+  players: readonly { readonly id: string; readonly role: string }[],
+): PlayerDevelopmentState {
+  let state = createPlayerDevelopmentState(seed, franchiseId);
+  for (const player of players) {
+    const result = registerPlayerDevelopment(state, player);
+    if (!result.accepted) throw new Error("Could not hydrate player development: " + result.message);
+    state = result.state;
+  }
+  return state;
+}
+
 const BASE_GAINS: Readonly<Record<TrainingIntensity, number>> = { LOW: 75, BALANCED: 150, HIGH: 250 };
 const FATIGUE_GAINS: Readonly<Record<TrainingIntensity, number>> = { LOW: 500, BALANCED: 1_200, HIGH: 2_500 };
 const MORALE_GAINS: Readonly<Record<TrainingIntensity, number>> = { LOW: 100, BALANCED: 50, HIGH: -200 };
