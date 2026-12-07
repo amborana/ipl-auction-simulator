@@ -221,7 +221,7 @@ export default function App() {
       const initialStaffCandidate = Object.values(selectedTeam.staffMarket?.candidates ?? {}).find((candidate) => candidate.status === "AVAILABLE");
       setSelectedStaffCandidateId(initialStaffCandidate?.id ?? "");
       setStaffAnnualSalaryLakhs(initialStaffCandidate?.askingSalaryLakhs ?? 50);
-      setStaffActorRole(selectedTeam.leadershipStructure?.authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
+      setStaffActorRole(createLeadershipStructure(selectedTeam.id, governanceModel).authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
       const cultureAdjustedMarket: PreAuctionState = {
         ...next,
         franchises: {

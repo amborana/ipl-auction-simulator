@@ -31,6 +31,7 @@ try {
   await driver.wait(until.titleIs("Franchise Manager · Career Mode"), 15_000);
   // @AC-CULT-001
   // @AC-LEAD-001
+  // @AC-STAFF-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -50,13 +51,26 @@ try {
   const governance = await driver.findElement(By.css('[data-testid="leadership-governance"]')).getText();
   assert.match(governance, /BOARD OVERSIGHT/);
   assert.match(governance, /DIRECTOR OF CRICKET/);
+  const staffCandidate = await driver.findElement(By.css('select[aria-label="Staff candidate"]'));
+  assert.ok(await staffCandidate.getAttribute("value") !== "");
+  const staffingAuthority = await driver.findElement(By.css('select[aria-label="Staffing authority"]'));
+  assert.equal(await staffingAuthority.getAttribute("value"), "BOARD");
+  await driver.findElement(By.css('[data-testid="hire-staff"]')).click();
+  await driver.wait(until.elementLocated(By.css('[data-testid="staff-contract"]')), 10_000);
+  const contractText = await driver.findElement(By.css('[data-testid="staff-contract"]')).getText();
+  assert.match(contractText, /Simulation .* Candidate 1/);
+  assert.match(await driver.findElement(By.css('[data-testid="staff-budget"]')).getText(), /Committed: ₹/);
+  await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
   assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);
   const restoredGovernance = await driver.findElement(By.css('[data-testid="leadership-governance"]')).getText();
   assert.match(restoredGovernance, /BOARD OVERSIGHT/);
   assert.match(restoredGovernance, /DIRECTOR OF CRICKET/);
-  console.log("Selenium passed: culture and governance selection survive local career save/restore.");
+  const restoredStaffContract = await driver.findElement(By.css('[data-testid="staff-contract"]')).getText();
+  assert.match(restoredStaffContract, /Simulation .* Candidate 1/);
+  assert.match(await driver.findElement(By.css('[data-testid="staff-budget"]')).getText(), /Committed: ₹/);
+  console.log("Selenium passed: culture, governance and staff contracts survive local career save/restore.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");

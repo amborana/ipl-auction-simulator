@@ -12,6 +12,7 @@ export default defineConfig({
         "src/agents/simulate-auction.ts",
         "src/franchise-culture.ts",
         "src/leadership-authority.ts",
+        "src/staff-management.ts",
       ],
       reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },

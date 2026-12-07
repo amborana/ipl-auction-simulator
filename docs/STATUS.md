@@ -70,4 +70,4 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 
 PR #37 is merged. It adds five explicitly simulated culture archetypes, deterministic rival profile assignment, player-market fit scoring and culture-driven auction strategy parameters. The user's selected archetype is stored in the existing local career save. Existing saves without a profile remain supported through a neutral fallback.
 
-PR #38 is in progress on feat/leadership-authority. It adds a selectable governance model, generic leadership role placeholders, explicit decision rights by domain and APPROVAL_REQUIRED outcomes when a proposer lacks authority. It does not infer real IPL staff identities or private governance practices.
+PR #38 is merged with selectable governance models and explicit decision rights. PR #39 is in progress on feat/staff-recruitment-contracts: deterministic fictional specialist candidates, role-specific skill profiles, multi-season contracts, separate staff budgets and governance-authorized hiring.
