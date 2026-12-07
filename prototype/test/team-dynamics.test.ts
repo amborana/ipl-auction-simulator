@@ -216,6 +216,28 @@ describe("team morale and relationship dynamics", () => {
       .toMatchObject({ accepted: false, code: "TEAM_MEETING_ALREADY_USED" });
   });
 
+  it("allows new players to join after a team meeting and mediation", () => {
+    const state = withTwoMembers();
+    const meeting = runTeamMeeting(state, state.version);
+    expect(meeting.accepted).toBe(true);
+    if (!meeting.accepted) return;
+    const rel = relationship(meeting.state);
+    const mediation = mediateRelationship(meeting.state, rel.id, meeting.state.version);
+    expect(mediation.accepted).toBe(true);
+    if (!mediation.accepted) return;
+    const joined = registerTeamMember(mediation.state, {
+      id: "late-signing", displayName: "Late Signing", kind: "PLAYER",
+      role: "ALL_ROUNDER", initialMoraleBps: 6_500,
+    });
+    expect(joined.accepted).toBe(true);
+    if (!joined.accepted) return;
+    expect(joined.state.members["late-signing"]?.moraleBps).toBe(6_500);
+    expect(joined.state.events.map((event) => event.type)).toEqual([
+      "MEMBER_JOINED", "MEMBER_JOINED", "TEAM_MEETING", "MEDIATION", "MEMBER_JOINED",
+    ]);
+    expect(isValidTeamDynamicsState(joined.state)).toBe(true);
+  });
+
   it("mediates a relationship once, improving trust and chemistry while reducing tension", () => {
     const state = withTwoMembers();
     const rel = relationship(state);
