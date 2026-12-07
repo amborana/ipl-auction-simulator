@@ -4,6 +4,7 @@ import { isValidLeadershipStructure } from "./leadership-authority";
 import { isValidStaffMarketState } from "./staff-management";
 import { isValidTeamDynamicsState } from "./team-dynamics";
 import { isValidPlayerDevelopmentState } from "./player-development";
+import { isValidSeasonVenueContext } from "./venue-context";
 
 export const CURRENT_CAREER_SAVE_VERSION = 4;
 
@@ -52,6 +53,7 @@ function isMarket(value: unknown): value is PreAuctionState {
       !isRecord(value.players) || !isRecord(value.offers) || !Array.isArray(value.events)) return false;
   if (!isSafeNonNegativeInteger(value.seed) || !isSafeNonNegativeInteger(value.round) ||
       (value.phase !== "OPEN" && value.phase !== "CLOSED") || typeof value.customPlayerCreated !== "boolean") return false;
+  if (value.venueContext !== undefined && !isValidSeasonVenueContext(value.venueContext)) return false;
 
   const rules = value.rules;
   const ruleFields = [
