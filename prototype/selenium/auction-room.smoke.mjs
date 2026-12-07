@@ -1,4 +1,4 @@
-// Selenium acceptance coverage manifest: @AC-AUC-001 @AC-AUC-002 @AC-AUC-003 @AC-AUC-005 @AC-AUC-006 @AC-AUC-007 @AC-AUC-008 @AC-AUC-009 @AC-AUC-010 @AC-AUC-011 @AC-AUC-012 @AC-AUC-013 @AC-AUC-014 @AC-AUC-015
+// Selenium acceptance coverage manifest: @AC-AUC-001 @AC-AUC-002 @AC-AUC-003 @AC-AUC-005 @AC-AUC-006 @AC-AUC-007 @AC-AUC-008 @AC-AUC-009 @AC-AUC-010 @AC-AUC-011 @AC-AUC-012 @AC-AUC-013 @AC-AUC-014 @AC-AUC-015 @AC-RIVAL-001
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { Builder, By, Key, until } from "selenium-webdriver";
