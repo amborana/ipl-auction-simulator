@@ -32,6 +32,7 @@ try {
   // @AC-CULT-001
   // @AC-LEAD-001
   // @AC-STAFF-001
+  // @AC-DYN-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -60,6 +61,18 @@ try {
   const contractText = await driver.findElement(By.css('[data-testid="staff-contract"]')).getText();
   assert.match(contractText, /Simulation .* Candidate 1/);
   assert.match(await driver.findElement(By.css('[data-testid="staff-budget"]')).getText(), /Committed: ₹/);
+  await driver.executeScript("const s = document.querySelector('select[aria-label=\\"Staff candidate\\"]'); const option = Array.from(s.options).find((item) => item.text.includes('Performance analyst')); s.value = option.value; s.dispatchEvent(new Event('change', { bubbles: true }));");
+  await driver.findElement(By.css('[data-testid="hire-staff"]')).click();
+  await driver.wait(until.elementsLocated(By.css('[data-testid="staff-contract"]')), 10_000);
+  await driver.wait(until.elementLocated(By.css('[data-testid="team-relationship"]')), 10_000);
+  const moraleBeforeMeeting = parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText());
+  await driver.findElement(By.css('[data-testid="team-meeting"]')).click();
+  await driver.wait(async () => parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText()) > moraleBeforeMeeting, 5_000);
+  const moraleAfterMeeting = parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText());
+  assert.ok(moraleAfterMeeting > moraleBeforeMeeting);
+  const relationship = await driver.findElement(By.css('[data-testid="team-relationship"]'));
+  await relationship.findElement(By.xpath(".//button[contains(., 'Mediate relationship')]")).click();
+  await driver.wait(async () => (await relationship.getText()).includes("Mediated"), 5_000);
   await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
@@ -67,10 +80,15 @@ try {
   const restoredGovernance = await driver.findElement(By.css('[data-testid="leadership-governance"]')).getText();
   assert.match(restoredGovernance, /BOARD OVERSIGHT/);
   assert.match(restoredGovernance, /DIRECTOR OF CRICKET/);
-  const restoredStaffContract = await driver.findElement(By.css('[data-testid="staff-contract"]')).getText();
-  assert.match(restoredStaffContract, /Simulation .* Candidate 1/);
+  const restoredStaffContracts = await driver.findElements(By.css('[data-testid="staff-contract"]'));
+  assert.equal(restoredStaffContracts.length, 2);
   assert.match(await driver.findElement(By.css('[data-testid="staff-budget"]')).getText(), /Committed: ₹/);
-  console.log("Selenium passed: culture, governance and staff contracts survive local career save/restore.");
+  const restoredMorale = parseFloat(await driver.findElement(By.css('[data-testid="team-morale"]')).getText());
+  assert.ok(restoredMorale > 0);
+  const restoredRelationship = await driver.findElement(By.css('[data-testid="team-relationship"]'));
+  assert.match(await restoredRelationship.getText(), /Mediated/);
+  assert.equal(await restoredRelationship.findElement(By.xpath(".//button")).isEnabled(), false);
+  console.log("Selenium passed: staff contracts, team meeting morale and relationship mediation survive local save/restore.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
