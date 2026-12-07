@@ -13,7 +13,8 @@ describe("season-aware venue context", () => {
     expect(registry?.sourceUrls.every((url) => url.startsWith("https://"))).toBe(true);
     expect(getVenueRegistryForSeason(2025)).toBeNull();
     expect(registry?.venues.find((venue) => venue.id === "new-chandigarh")).toMatchObject({
-      identityStatus: "CITY_ONLY",
+      identityStatus: "VERIFIED_GROUND",
+      displayName: "New International Cricket Stadium",
       city: "New Chandigarh",
     });
     expect(registry?.venues.find((venue) => venue.id === "raipur-shaheed-veer-narayan-singh")).toMatchObject({
