@@ -1,6 +1,7 @@
 import { createPreAuctionState, type PreAuctionRules } from "./pre-auction";
 import { generateFranchiseCultureProfile } from "./franchise-culture";
 import { generateLeadershipStructure } from "./leadership-authority";
+import { createStaffMarket } from "./staff-management";
 import type { PlayerRole } from "./auction";
 import { getRealPlayersForSeason } from "./player-data";
 
@@ -127,8 +128,10 @@ export function createSeasonMarket(
   year: number,
   choice: CareerFranchiseChoice,
   purseLakhs = getDefaultAuctionPurseCr(year) * 100,
+  staffBudgetLakhs = 500,
 ) {
   if (!Number.isSafeInteger(purseLakhs) || purseLakhs <= 0) throw new Error("Starting purse must be a positive whole number of lakh");
+  if (!Number.isSafeInteger(staffBudgetLakhs) || staffBudgetLakhs <= 0) throw new Error("Staff budget must be a positive whole number of lakh");
   const resolved = resolveCareerFranchises(year, choice);
   return {
     ...createPreAuctionState({
@@ -144,6 +147,7 @@ export function createSeasonMarket(
         roleOpportunityBps: team.roleOpportunityBps,
         cultureProfile: generateFranchiseCultureProfile(seed, team.id),
         leadershipStructure: generateLeadershipStructure(seed, team.id),
+        staffMarket: createStaffMarket(seed, team.id, staffBudgetLakhs),
       })),
       players: getRealPlayersForSeason(year),
     }),

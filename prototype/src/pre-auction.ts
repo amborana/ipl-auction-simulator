@@ -2,6 +2,7 @@ import { deriveSeed, createRandomSource } from "./random";
 import type { PlayerRole } from "./auction";
 import { isValidFranchiseCultureProfile, scoreFranchiseCultureFit, validateFranchiseCultureProfile, type FranchiseCultureProfile } from "./franchise-culture";
 import { validateLeadershipStructure, type LeadershipStructure } from "./leadership-authority";
+import { validateStaffMarketState, type StaffMarketState } from "./staff-management";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -39,6 +40,8 @@ export interface FranchiseMarketProfile {
   readonly cultureProfile?: FranchiseCultureProfile;
   /** Fictional role placeholders and governance rules; no real staff identities are inferred. */
   readonly leadershipStructure?: LeadershipStructure;
+  /** Fictional staff candidates, contracts and a separate simulated staff budget. */
+  readonly staffMarket?: StaffMarketState;
 }
 
 export interface PlayerSeasonStats {
@@ -246,6 +249,10 @@ export function createPreAuctionState(input: {
     }
     if (franchise.cultureProfile) validateFranchiseCultureProfile(franchise.cultureProfile);
     if (franchise.leadershipStructure) validateLeadershipStructure(franchise.leadershipStructure);
+    if (franchise.staffMarket) {
+      validateStaffMarketState(franchise.staffMarket);
+      if (franchise.staffMarket.franchiseId !== franchise.id) throw new Error("Staff market belongs to a different franchise");
+    }
     for (const value of Object.values(franchise.cultureFitBpsByPlayerId ?? {})) {
       assertBps(value, "cultureFitBps");
     }
@@ -272,6 +279,14 @@ export function createPreAuctionState(input: {
           SELECTION: [...franchise.leadershipStructure.authorityByDomain.SELECTION],
           TACTICS: [...franchise.leadershipStructure.authorityByDomain.TACTICS],
         } } }
+        : {}),
+      ...(franchise.staffMarket
+        ? { staffMarket: {
+          ...franchise.staffMarket,
+          candidates: Object.fromEntries(Object.entries(franchise.staffMarket.candidates).map(([id, candidate]) => [id, { ...candidate }])),
+          contracts: Object.fromEntries(Object.entries(franchise.staffMarket.contracts).map(([id, contract]) => [id, { ...contract }])),
+          events: franchise.staffMarket.events.map((event) => ({ ...event })),
+        } }
         : {}),
     };
   }
