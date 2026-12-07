@@ -157,11 +157,9 @@ function isBps(value: unknown): value is number {
 
 function isPitchDimensionPrior(value: unknown): value is PitchDimensionPrior {
   if (!isRecord(value)) return false;
-  return isBps(value.meanBps) &&
-    isBps(value.lowerBps) &&
-    isBps(value.upperBps) &&
-    Number(value.lowerBps) <= Number(value.meanBps) &&
-    Number(value.meanBps) <= Number(value.upperBps) &&
+  return value.meanBps === 5_000 &&
+    value.lowerBps === 2_500 &&
+    value.upperBps === 7_500 &&
     value.evidenceCount === 0 &&
     value.confidenceBps === 0 &&
     value.basis === "UNINFORMED_SIMULATION_PRIOR";
@@ -183,7 +181,9 @@ export function isValidSeasonVenueContext(value: unknown): value is SeasonVenueC
   if (!registry || value.registryVersion !== registry.version) return false;
   const venue = registry.venues.find((item) => item.id === value.venueId);
   if (!venue || venue.displayName !== value.venueName || venue.city !== value.city ||
-      venue.identityStatus !== value.identityStatus) return false;
+      venue.identityStatus !== value.identityStatus ||
+      value.registrySourceUrls.length !== venue.sourceUrls.length ||
+      value.registrySourceUrls.some((url, index) => url !== venue.sourceUrls[index])) return false;
   const prior = value.pitchPrior;
   if (!isPitchDimensionPrior(prior.battingEase) ||
       !isPitchDimensionPrior(prior.paceAssistance) ||
@@ -191,10 +191,22 @@ export function isValidSeasonVenueContext(value: unknown): value is SeasonVenueC
       !isPitchDimensionPrior(prior.bounce)) return false;
   const generated = value.generatedConditions;
   return isBps(generated.battingEaseBps) &&
+    generated.battingEaseBps >= prior.battingEase.lowerBps &&
+    generated.battingEaseBps <= prior.battingEase.upperBps &&
     isBps(generated.paceAssistanceBps) &&
+    generated.paceAssistanceBps >= prior.paceAssistance.lowerBps &&
+    generated.paceAssistanceBps <= prior.paceAssistance.upperBps &&
     isBps(generated.spinAssistanceBps) &&
+    generated.spinAssistanceBps >= prior.spinAssistance.lowerBps &&
+    generated.spinAssistanceBps <= prior.spinAssistance.upperBps &&
     isBps(generated.bounceBps) &&
+    generated.bounceBps >= prior.bounce.lowerBps &&
+    generated.bounceBps <= prior.bounce.upperBps &&
     Number.isSafeInteger(generated.seed) && Number(generated.seed) >= 0 &&
     Number(generated.seed) <= 0xffff_ffff &&
-    generated.basis === "SEEDED_SIMULATION_SAMPLE";
+    generated.basis === "SEEDED_SIMULATION_SAMPLE" &&
+    generated.battingEaseBps === sampleDimension(Number(generated.seed), "battingEase", prior.battingEase) &&
+    generated.paceAssistanceBps === sampleDimension(Number(generated.seed), "paceAssistance", prior.paceAssistance) &&
+    generated.spinAssistanceBps === sampleDimension(Number(generated.seed), "spinAssistance", prior.spinAssistance) &&
+    generated.bounceBps === sampleDimension(Number(generated.seed), "bounce", prior.bounce);
 }
