@@ -122,7 +122,7 @@ Phase 1 PR #36 is merged. Its Definition of Done is 100% executable BDD acceptan
 Deliver Phase 2 as small playable vertical slices, each in its own PR and each subject to the mandatory 100% BDD/Selenium/unit Definition of Done.
 
 1. **Franchise identity and culture (PR #37):** selectable simulation archetypes; deterministic rival profiles; culture influences recruitment fit and auction-agent risk, role targets and purse reserve; local save/restore.
-2. **Leadership and authority:** fictional owner/board/management/coach/captain roles, explicit decision rights and approval thresholds. Do not invent private real-world staff traits.
+2. **Leadership and authority (PR #38):** selectable governance model, generic role seats, explicit domain decision rights and approval-required outcomes. Do not invent private real-world staff traits.
 3. **Staff recruitment and contracts:** hire/replace staff, role-specific skills, contracts, budgets and consequences.
 4. **Relationships and morale:** player/staff chemistry, trust, conflict and morale with explainable event history.
 5. **Rival memory and intelligence:** public-event-only beliefs, confidence ranges and reports; no access to rival private state.

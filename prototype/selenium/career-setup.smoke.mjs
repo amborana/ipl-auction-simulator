@@ -30,6 +30,7 @@ try {
   if (!loaded) throw lastError ?? new Error("Vite server did not become available");
   await driver.wait(until.titleIs("Franchise Manager · Career Mode"), 15_000);
   // @AC-CULT-001
+  // @AC-LEAD-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -40,14 +41,22 @@ try {
   assert.match(body, /Maximum pre-auction signings/, "configurable signing rules should be visible");
   const cultureSelect = await driver.findElement(By.css('select[aria-label="Franchise culture"]'));
   await cultureSelect.sendKeys("YOUTH_DEVELOPMENT");
+  const governanceSelect = await driver.findElement(By.css('select[aria-label="Leadership and decision model"]'));
+  await governanceSelect.sendKeys("BOARD_OVERSIGHT");
   await driver.findElement(By.xpath("//button[contains(., 'Create career')]")).click();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
   await driver.wait(async () => (await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText()).includes("Youth development"), 10_000);
   assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);
+  const governance = await driver.findElement(By.css('[data-testid="leadership-governance"]')).getText();
+  assert.match(governance, /BOARD OVERSIGHT/);
+  assert.match(governance, /DIRECTOR OF CRICKET/);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
   assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);
-  console.log("Selenium passed: user-selected franchise culture influences the career and survives local save/restore.");
+  const restoredGovernance = await driver.findElement(By.css('[data-testid="leadership-governance"]')).getText();
+  assert.match(restoredGovernance, /BOARD OVERSIGHT/);
+  assert.match(restoredGovernance, /DIRECTOR OF CRICKET/);
+  console.log("Selenium passed: culture and governance selection survive local career save/restore.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
