@@ -82,6 +82,14 @@ try {
   await offerSalary.clear();
   await offerSalary.sendKeys("2000");
   await driver.findElement(By.xpath("//button[contains(., 'Submit offer')]")).click();
+  await driver.wait(async () => {
+    const history = await driver.findElements(By.css(".offer-history"));
+    const errors = await driver.findElements(By.css('[role="alert"]'));
+    return history.length > 0 || errors.length > 0;
+  }, 5_000, "offer submission should either appear in history or report a validation error");
+  const submittedHistory = await driver.findElements(By.css(".offer-history"));
+  assert.ok(submittedHistory.length > 0,
+    "offer submission failed: " + (await driver.findElement(By.css("body")).getText()).slice(-2200));
   await driver.findElement(By.xpath("//button[contains(., 'Resolve player')]")).click();
   const offerStatus = By.css(".offer-history .offer-line b");
   await driver.wait(async () => {
