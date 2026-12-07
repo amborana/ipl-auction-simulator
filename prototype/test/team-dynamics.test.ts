@@ -183,6 +183,14 @@ describe("team morale and relationship dynamics", () => {
     })).toBe(false);
     expect(isValidTeamDynamicsState({
       ...valid,
+      events: [{
+        sequence: 1, type: "TEAM_MEETING", memberIds: ["player-1", "staff-1"],
+        relationshipId: rel.id, detail: "Meeting with invalid relationship reference",
+      }],
+      teamMeetingUsed: true,
+    })).toBe(false);
+    expect(isValidTeamDynamicsState({
+      ...valid,
       events: [
         { sequence: 1, type: "TEAM_MEETING", memberIds: ["player-1", "staff-1"], relationshipId: null, detail: "Meeting" },
         { sequence: 2, type: "TEAM_MEETING", memberIds: ["player-1", "staff-1"], relationshipId: null, detail: "Second meeting" },
