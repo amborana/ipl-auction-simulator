@@ -158,6 +158,8 @@ export default function App() {
             setStaffActorRole(restoredFranchise.leadershipStructure?.authorityByDomain.STAFFING[0] ?? "DIRECTOR_OF_CRICKET");
             setSelectedDevelopmentPlayerId(restoredFranchise.signedPlayerIds[0] ?? "");
             setSelectedTrainingCoachId(Object.values(restoredFranchise.staffMarket?.contracts ?? {}).find((contract) => contract.role === "BATTING_COACH")?.candidateId ?? "");
+            setSelectedDevelopmentPlayerId(restoredFranchise.signedPlayerIds[0] ?? "");
+            setSelectedTrainingCoachId(Object.values(restoredFranchise.staffMarket?.contracts ?? {}).find((contract) => contract.role === "BATTING_COACH")?.candidateId ?? "");
             setCultureArchetype(restoredMarket.franchises[state.userFranchiseId]?.cultureProfile?.archetype ?? "BALANCED");
             setGovernanceModel(restoredMarket.franchises[state.userFranchiseId]?.leadershipStructure?.governanceModel ?? "DIRECTOR_LED");
             setMessage(result.kind === "MIGRATED"
