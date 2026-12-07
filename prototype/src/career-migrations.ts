@@ -1,5 +1,6 @@
 import type { PreAuctionState } from "./pre-auction";
 import { isValidFranchiseCultureProfile } from "./franchise-culture";
+import { isValidLeadershipStructure } from "./leadership-authority";
 
 export const CURRENT_CAREER_SAVE_VERSION = 4;
 
@@ -71,6 +72,7 @@ function isMarket(value: unknown): value is PreAuctionState {
         !isRecord(raw.roleOpportunityBps)) return false;
     if (!Object.values(raw.roleOpportunityBps).every((score) => isBps(score))) return false;
     if (raw.cultureProfile !== undefined && !isValidFranchiseCultureProfile(raw.cultureProfile)) return false;
+    if (raw.leadershipStructure !== undefined && !isValidLeadershipStructure(raw.leadershipStructure)) return false;
     if (raw.cultureFitBpsByPlayerId !== undefined &&
         (!isRecord(raw.cultureFitBpsByPlayerId) ||
          !Object.values(raw.cultureFitBpsByPlayerId).every((score) => isBps(score)))) return false;
