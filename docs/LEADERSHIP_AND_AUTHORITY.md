@@ -6,14 +6,14 @@ Represent the fictional governance model of each career franchise and make decis
 
 ## Governance models
 
-- **Owner-led:** owner representative has final authority over budget, recruitment and staffing.
-- **Board oversight:** board controls budget; Director of Cricket controls recruitment; staffing is shared between board and director.
-- **Director-led:** board controls budget; Director of Cricket controls recruitment and staffing.
-- **Coach-led:** board controls budget; head coach controls recruitment, development, selection and tactics; Director of Cricket controls staffing.
+- **Owner-led:** owner representative controls budget, recruitment and staffing; head coach controls development and selection; head coach and captain share tactical authority.
+- **Board oversight:** board controls budget; Director of Cricket controls recruitment; board and director share staffing authority; head coach controls development and selection; head coach and captain share tactical authority.
+- **Director-led:** board controls budget; Director of Cricket controls recruitment and staffing; head coach controls development and selection; head coach and captain share tactical authority.
+- **Coach-led:** board controls budget; head coach controls recruitment and development; Director of Cricket controls staffing; head coach and captain share selection and tactical authority.
 
 ## Roles and authorization
 
-Every franchise receives generic seats for Owner, Board, Director of Cricket, Head Coach and Captain. Default display names are role placeholders. Users may provide fictional custom seat labels; the game does not infer real staff identities.
+Every franchise receives generic seats for Owner, Board, Director of Cricket, Head Coach and Captain. Default display names are role placeholders. The domain API supports fictional custom seat labels for future UI flows; the current career setup uses role placeholders and does not infer real staff identities.
 
 authorizeLeadershipDecision(structure, domain, proposedByRole) returns:
 - APPROVED when the proposing role is authorized for that domain.
