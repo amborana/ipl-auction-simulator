@@ -9,6 +9,7 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | AC-STAFF-001 | A user can recruit fictional specialist staff on multi-season contracts; hiring obeys staffing authority, salary floors and the separate staff budget, and survives save/restore. | `@AC-STAFF-001` | `staff-management.test.ts` | `career-setup.smoke.mjs` |
 | AC-DYN-001 | Player/staff morale and simulated relationships are explainable, respond to team meetings and mediation, and persist across save/restore. | `@AC-DYN-001` | `team-dynamics.test.ts` | `career-setup.smoke.mjs` |
 | AC-DEV-001 | A signed player receives a simulated development profile; coached training improves the selected skill within potential, tracks fatigue/session limits and persists across save/restore. | `@AC-DEV-001` | `player-development.test.ts` | `career-setup.smoke.mjs` |
+| AC-RIVAL-001 | Rival reports derive bid/pass tendencies, role activity and confidence ranges solely from public accepted auction events; reports rebuild after save/restore and never expose private strategy state. | `@AC-RIVAL-001` | `opponent-intelligence.test.ts` | `auction-room.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -47,3 +48,12 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - Training gains are deterministic, bounded and influenced by the assigned simulated coach's role and skill profile.
 - Intensity trades skill growth against fatigue and morale. Five sessions are available per player in this initial slice.
 - Match performance, age curves, injury risk, recovery schedules and long-term seasonal progression are not yet modelled.
+
+
+## Public rival intelligence boundaries
+
+- Opponent reports are reconstructed from accepted public bid/pass commands in the auction event log; the event log is the persisted source of truth.
+- Bid participation uses a transparent Beta(1,1) prior and 95% Wilson interval. Confidence labels depend on the number of public observations.
+- A lack of observations is reported as insufficient evidence with a full uncertainty interval; it is never converted into a confident behavioural claim.
+- Reports do not read rival culture archetypes, private bidder parameters, hidden memory or internal franchise state.
+- Public-event reports are descriptive only in this slice; they do not automatically train policies or mutate rival bidding strategies.
