@@ -17,10 +17,10 @@ function firstCandidate(state = market(), role = "BATTING_COACH") {
   return Object.values(state.candidates).find((candidate) => candidate.role === role)!;
 }
 function command(state: StaffMarketState, candidateId: string, overrides: Record<string, unknown> = {}) {
-  const candidate = state.candidates[candidateId]!;
+  const candidate = state.candidates[candidateId];
   return {
     candidateId,
-    annualSalaryLakhs: candidate.askingSalaryLakhs,
+    annualSalaryLakhs: candidate?.askingSalaryLakhs ?? 50,
     contractYears: 2,
     proposedByRole: "DIRECTOR_OF_CRICKET" as const,
     expectedVersion: state.version,
