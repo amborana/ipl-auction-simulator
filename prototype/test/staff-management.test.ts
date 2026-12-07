@@ -126,6 +126,20 @@ describe("staff recruitment and contract management", () => {
       ...hired,
       events: [{ ...hired.events[0]!, detail: "" }],
     })).toBe(false);
+    expect(isValidStaffMarketState({
+      ...hired,
+      candidates: {
+        ...hired.candidates,
+        [contract.candidateId]: { ...candidateHired, role: "ANALYST" },
+      },
+    })).toBe(false);
+    expect(isValidStaffMarketState({
+      ...valid,
+      candidates: {
+        ...valid.candidates,
+        [candidate.id]: { ...candidate, status: "HIRED" },
+      },
+    })).toBe(false);
     expect(isValidStaffMarketState({ ...hired, events: [] })).toBe(false);
     expect(() => validateStaffMarketState({ ...valid, version: -1 } as StaffMarketState)).toThrow(/invalid/);
   });
