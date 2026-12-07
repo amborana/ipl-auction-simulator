@@ -25,7 +25,7 @@ Given("a franchise with two registered team members", function () {
   if (second.accepted) state = second.state;
   this.dynamics = state;
 });
-When("the franchise holds its seasonal team meeting", function () {
+When("the franchise holds a team meeting", function () {
   this.beforeMeeting = getTeamDynamicsSummary(this.dynamics);
   this.meeting = runTeamMeeting(this.dynamics, this.dynamics.version);
   if (this.meeting.accepted) this.dynamics = this.meeting.state;

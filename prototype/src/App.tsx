@@ -20,7 +20,7 @@ import AuctionRoom from "./AuctionRoom";
 import { createFranchiseCultureProfile, generateFranchiseCultureProfile, type FranchiseCultureArchetype } from "./franchise-culture";
 import { createLeadershipStructure, generateLeadershipStructure, getLeadershipAuthoritySummary, type LeadershipGovernanceModel, type LeadershipRole } from "./leadership-authority";
 import { createStaffMarket, getStaffBudgetSummary, hireStaffCandidate, STAFF_ROLE_LABELS } from "./staff-management";
-import { createTeamDynamicsState, getTeamDynamicsSummary, hydrateTeamDynamicsState, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
+import { getTeamDynamicsSummary, hydrateTeamDynamicsState, mediateRelationship, registerTeamMember, runTeamMeeting } from "./team-dynamics";
 
 type CareerSnapshot = SeasonCareerSnapshot;
 const store = new IndexedDbCareerStore<CareerSnapshot>();
@@ -565,7 +565,7 @@ export default function App() {
           <div><small>Average trust</small><strong>{teamDynamicsSummary?.averageTrustBps == null ? "—" : (teamDynamicsSummary.averageTrustBps / 100).toFixed(1) + "%"}</strong></div>
           <div><small>Average tension</small><strong>{teamDynamicsSummary?.averageTensionBps == null ? "—" : (teamDynamicsSummary.averageTensionBps / 100).toFixed(1) + "%"}</strong></div>
         </div>
-        <button className="primary" data-testid="team-meeting" onClick={holdTeamMeeting} disabled={!teamDynamicsSummary?.teamMeetingAvailable}>Hold seasonal team meeting</button>
+        <button className="primary" data-testid="team-meeting" onClick={holdTeamMeeting} disabled={!teamDynamicsSummary?.teamMeetingAvailable}>Hold team meeting</button>
         <div className="staff-contract-list"><h3>Relationships</h3>
           {Object.values(teamDynamics?.relationships ?? {}).map((relationship) => {
             const memberA = teamDynamics?.members[relationship.memberAId];

@@ -13,8 +13,8 @@ Track explainable, bounded morale and relationship state for players and staff w
 
 ## Management actions
 
-- A seasonal team meeting is available once per career season. It increases member morale and relationship trust and reduces tension by bounded amounts.
-- Mediation is available once per relationship. It increases trust and chemistry, reduces tension and modestly improves the two members' morale.
+- A team meeting is available once per career state; automatic resets on season advancement are not implemented yet. It increases member morale and relationship trust and reduces tension by bounded amounts.
+- Mediation is available once per relationship in the current career state. It increases trust and chemistry, reduces tension and modestly improves the two members' morale.
 - Every member join, meeting and mediation is recorded in a sequenced event history.
 - Values are clamped to 0–10,000 basis points and state changes use optimistic version checks.
 

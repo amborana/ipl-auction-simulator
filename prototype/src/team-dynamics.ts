@@ -199,7 +199,7 @@ export function runTeamMeeting(state: TeamDynamicsState, expectedVersion: number
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion !== state.version) {
     return reject(state, "STALE_VERSION", "Team dynamics changed; refresh before holding a meeting");
   }
-  if (state.teamMeetingUsed) return reject(state, "TEAM_MEETING_ALREADY_USED", "The seasonal team meeting has already been held");
+  if (state.teamMeetingUsed) return reject(state, "TEAM_MEETING_ALREADY_USED", "The team meeting has already been held in this career state");
   const memberIds = Object.keys(state.members);
   if (memberIds.length === 0) return reject(state, "NO_TEAM_MEMBERS", "Add players or staff before holding a team meeting");
   const members = Object.fromEntries(Object.values(state.members).map((member) => [
@@ -223,7 +223,7 @@ export function runTeamMeeting(state: TeamDynamicsState, expectedVersion: number
       type: "TEAM_MEETING",
       memberIds,
       relationshipId: null,
-      detail: "Seasonal team meeting improved morale and trust across the group",
+      detail: "Team meeting improved morale and trust across the group",
     }],
   };
   validateTeamDynamicsState(next);
