@@ -59,3 +59,15 @@ body{background:radial-gradient(ellipse at 50% -25%,#263b43 0,transparent 48%),l
 .auction-room [role="status"] { min-height: 1.5rem; }
 .auction-room ol, .auction-room ul { padding-left: 1.4rem; }
 .auction-room li { margin: .35rem 0; }
+
+
+/* Prevent intrinsic grid/flex sizing from creating horizontal overflow on phones. */
+@media(max-width:560px){
+  .shell,.setup,.panel,.season-setup-grid,.purse-setup-grid,.rules-grid,.rules-grid>*{min-width:0;max-width:100%}
+  .rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .season-setup-grid{grid-template-columns:minmax(0,1fr)}
+  .purse-setup-grid{grid-template-columns:minmax(0,1fr)}
+  .section-heading{flex-wrap:wrap}
+  .section-heading>*{min-width:0}
+  .rules-grid input,.rules-grid select{min-width:0;max-width:100%}
+}
