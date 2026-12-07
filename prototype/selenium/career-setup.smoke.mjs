@@ -45,7 +45,7 @@ try {
   assert.match(body, /Maximum pre-auction signings/, "configurable signing rules should be visible");
   const venueSetup = await driver.findElement(By.css('[data-testid="venue-context-setup"]'));
   assert.match(await venueSetup.getText(), /neutral|broad/i);
-  const venueSelect = await driver.findElement(By.css('select[aria-label="Simulation home venue"]'));
+  const venueSelect = await driver.findElement(By.css('select[aria-label="Simulation venue"]'));
   await venueSelect.sendKeys("New Chandigarh");
   assert.match(await venueSelect.getAttribute("value"), /new-chandigarh/);
   const cultureSelect = await driver.findElement(By.css('select[aria-label="Franchise culture"]'));
