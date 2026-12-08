@@ -20,19 +20,19 @@ Feature: Career save compatibility and safe migration
   @AC-SAVE-001
   Scenario: Accept a valid current schema-4 career save
     Given a valid current schema 4 career save with its initial purse
-    When the career save is classified for loading
+    When the current schema career save is classified
     Then it is accepted as current with its original initial purse
 
   @AC-SAVE-001
   Scenario: Reject malformed save envelope metadata before migration
     Given a schema 3 career save with an invalid update timestamp
-    When the career save is classified for loading
+    When the malformed metadata career save is classified
     Then it is rejected as invalid without changing the source record
 
   @AC-SAVE-001
   Scenario: Preserve a legacy fictional demo save without conversion
     Given a legacy schema 1 fictional demo save
-    When the career save is classified for loading
+    When the legacy demo career save is classified
     Then it is classified as legacy demo without changing the source record
 
   @AC-SAVE-001
