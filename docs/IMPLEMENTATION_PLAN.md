@@ -139,3 +139,10 @@ PR #37 culture, #38 governance, #39 staff recruitment, #40 team dynamics and #41
 ## 11. Phase 2 checkpoint (2026-12-07)
 
 PR #42 is merged with public-event-only rival intelligence and uncertainty reports. PR #43 introduces the first source-backed season venue registry (2026 only), neutral broad pitch priors and deterministic simulation samples. The model intentionally does not infer historical venue characteristics without a validated match sample.
+
+
+## 12. Current integrated checkpoint (2026-12-08)
+
+PR #43 (season-aware venue/pitch context) and PR #44 (glob/minimatch security overrides) are merged. PR #44 CI reported zero dependency vulnerabilities and passed 260 unit/integration tests, 22 BDD scenarios/120 steps, 100% coverage, Selenium, browser E2E 4/4, Windows smoke, typecheck and production build.
+
+The remaining near-term work is data and compatibility hardening, not another UI expansion: broaden scorecard validation (including rain-shortened matches and transfers), review career-save migrations across supported schema versions, reconcile the 259 unresolved official 2027 register identities manually, and validate season-specific auction rule edge cases. A match/season simulator and trainable policies remain later gates; policy training must wait for a calibrated simulation harness and held-out evaluation.
