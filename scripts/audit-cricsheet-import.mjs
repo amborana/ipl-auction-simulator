@@ -97,6 +97,9 @@ function exactPlayerSeason(name, season) {
 const hardik2022 = exactPlayerSeason("Hardik Pandya", 2022);
 const hardik2023 = exactPlayerSeason("Hardik Pandya", 2023);
 const green2023 = exactPlayerSeason("Cameron Green", 2023);
+if (!hardik2022) errors.push("Missing Cricsheet Hardik Pandya 2022 player-season record for official trade reconciliation.");
+if (!hardik2023) errors.push("Missing Cricsheet Hardik Pandya 2023 player-season record for official trade reconciliation.");
+if (!green2023) errors.push("Missing Cricsheet Cameron Green 2023 player-season record for official trade reconciliation.");
 const tradeReconciliation = {
   sourceUrl: "https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb",
   classification: "PRE_SEASON_TRADE_NOT_IN_SEASON_MULTI_FRANCHISE_APPEARANCE",
