@@ -20,3 +20,17 @@ Every ticket must include context, user story, scope/non-goals, requirements, ac
 ## IPL-016 — Free-to-play sustainability
 
 Validate a sustainable funding and operating-cost model while keeping the complete core game free. [GitHub issue #16](https://github.com/amborana/ipl-auction-simulator/issues/16).
+
+
+## Backlog synchronization checkpoint — 2026-12-08
+
+The engine programme epic is [GitHub issue #29](https://github.com/amborana/ipl-auction-simulator/issues/29). Its Gate 0 checklist and current implementation/next-work summary were refreshed after PR #44. The PR register and project status documents now record PRs #43 and #44 as merged.
+
+**Remaining near-term backlog items**
+- Broaden official-scorecard regression coverage across additional seasons, rain-shortened matches and player-transfer edge cases.
+- Complete career-save migration/compatibility review across supported schema versions.
+- Manually reconcile the 259 unresolved identities in the official IPL 2027 register; never guess or fuzzy-match.
+- Harden auction behavior against verified season-specific rules, keeping unsupported rules explicitly labelled as simulation assumptions.
+- Design and implement a calibrated deterministic match/season simulator before any trainable-policy work.
+
+GitHub Issues remain the operational backlog. A merged PR does not automatically mean every older issue's acceptance checklist is complete: each linked story must be reconciled against its own acceptance criteria and CI evidence before it is closed. For every future feature PR, update the linked story/epic, project status, engine status and PR register in the same delivery cycle; do not mark a story Done solely because code was merged.
