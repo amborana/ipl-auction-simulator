@@ -48,7 +48,7 @@ Agent profile files live in .github/agents/. Profiles are instructions, not proo
 
 - PR #44 merged on 2026-12-08; transitive `glob` and `minimatch` overrides remove the moderate advisories. PR CI run #437 reported zero vulnerabilities.
 - The full PR validation also passed 260 unit/integration tests, 22 BDD scenarios/120 steps, 100% coverage, Selenium, browser E2E, Windows smoke, typecheck and build.
-- Next: broaden source-backed scorecard/data validation; review save migration compatibility; harden auction-rule fidelity; then build calibrated match/season simulation. Do not start policy training before the simulation/evaluation gates.
+- Next: broaden source-backed scorecard/data validation; harden auction-rule fidelity; career-save compatibility is validated in PR #46 and pending merge; then build calibrated match/season simulation. Do not start policy training before the simulation/evaluation gates.
 
 
 ## Career-save compatibility validation (2026-12-08)
