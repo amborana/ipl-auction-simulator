@@ -98,25 +98,28 @@ function exactPlayerSeason(name, aliases, season) {
 // Cricsheet uses scorecard-style abbreviated display names in its registry.
 const hardikAliases = ["HH Pandya", "H Pandya", "Hardik Himanshu Pandya"];
 const greenAliases = ["C Green", "Cameron Donald Green"];
-const hardik2022 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2022);
 const hardik2023 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2023);
+const hardik2024 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2024);
 const green2023 = exactPlayerSeason("Cameron Green", greenAliases, 2023);
-if (!hardik2022) errors.push("Missing Cricsheet Hardik Pandya 2022 player-season record for official trade reconciliation.");
+const green2024 = exactPlayerSeason("Cameron Green", greenAliases, 2024);
 if (!hardik2023) errors.push("Missing Cricsheet Hardik Pandya 2023 player-season record for official trade reconciliation.");
+if (!hardik2024) errors.push("Missing Cricsheet Hardik Pandya 2024 player-season record for official trade reconciliation.");
 if (!green2023) errors.push("Missing Cricsheet Cameron Green 2023 player-season record for official trade reconciliation.");
+if (!green2024) errors.push("Missing Cricsheet Cameron Green 2024 player-season record for official trade reconciliation.");
 const tradeReconciliation = {
   sourceUrl: "https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb",
   classification: "PRE_SEASON_TRADE_NOT_IN_SEASON_MULTI_FRANCHISE_APPEARANCE",
   cases: [
-    { player: "Hardik Pandya", fromSeason: 2022, fromTeam: "Gujarat Titans", toSeason: 2023, toTeam: "Mumbai Indians",
-      sourceRecordTeams: { 2022: hardik2022?.teams ?? null, 2023: hardik2023?.teams ?? null } },
-    { player: "Cameron Green", fromSeason: null, fromTeam: null, toSeason: 2023, toTeam: "Royal Challengers Bangalore",
-      sourceRecordTeams: { 2023: green2023?.teams ?? null } },
+    { player: "Hardik Pandya", fromSeason: 2023, fromTeam: "Gujarat Titans", toSeason: 2024, toTeam: "Mumbai Indians",
+      sourceRecordTeams: { 2023: hardik2023?.teams ?? null, 2024: hardik2024?.teams ?? null } },
+    { player: "Cameron Green", fromSeason: 2023, fromTeam: "Mumbai Indians", toSeason: 2024, toTeam: "Royal Challengers Bangalore",
+      sourceRecordTeams: { 2023: green2023?.teams ?? null, 2024: green2024?.teams ?? null } },
   ],
 };
-if (hardik2022 && !hardik2022.teams.includes("Gujarat Titans")) errors.push("Hardik Pandya 2022 franchise attribution does not match official IPL trade history.");
-if (hardik2023 && !hardik2023.teams.includes("Mumbai Indians")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
-if (green2023 && !green2023.teams.includes("Royal Challengers Bangalore")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
+if (hardik2023 && !hardik2023.teams.includes("Gujarat Titans")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
+if (hardik2024 && !hardik2024.teams.includes("Mumbai Indians")) errors.push("Hardik Pandya 2024 franchise attribution does not match official IPL trade history.");
+if (green2023 && !green2023.teams.includes("Mumbai Indians")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
+if (green2024 && !green2024.teams.includes("Royal Challengers Bangalore")) errors.push("Cameron Green 2024 franchise attribution does not match official IPL trade history.");
 
 const expectedSeasons = Array.from({ length: 19 }, (_, i) => 2008 + i);
 const missingSeasons = expectedSeasons.filter((year) => !seasons.includes(year));
