@@ -277,3 +277,10 @@ The engine is ready for a full auction UI only when a headless multi-franchise a
 PRs #43 and #44 are merged. The venue-context slice is integrated with 2026 schedule-backed venue identities and deterministic samples from neutral broad priors; historical pitch calibration remains deferred. The dependency fix pins patched glob/minimatch release lines; PR workflow #437 reported zero vulnerabilities and passed the complete current quality suite.
 
 The next work is not another broad AI/ML layer. First close remaining data/compatibility gaps (scorecard spot-check breadth, rain-shortened matches, transfers and career-save migration). Then harden the existing auction against verified season-specific rules. Build a calibrated deterministic match/season simulator before implementing policy learning. Existing franchise agents remain deterministic heuristic baselines; no trained model or automatic learning loop is claimed.
+
+
+## 13. Programme checkpoint — 2026-12-08
+
+PR #48 has passed its complete PR CI run (#48056822727) with expanded official rain-affected scorecard checks and season-scoped trade reconciliation. The 2023→2024 trade cases are Hardik Pandya (GT→MI) and Cameron Green (MI→RCB); source franchise naming differences are handled through an explicit alias rather than altering imported labels. Passing evidence: 9 Node tests, 27 Vitest files, 22 BDD scenarios/120 steps, 100% coverage, Selenium, Playwright, Windows smoke, typecheck, production build and zero dependency vulnerabilities. PR #48 remains open/unmerged.
+
+Programme position: the deterministic auction baseline and supporting franchise-context slices are implemented; cricket rules remain partial; there is no trained ML or automatic learning loop. Complete Gate 0 integration (including migration compatibility and manual 2027 identity review), then harden auction rules against authoritative season sources. Build and calibrate a deterministic match/season simulator before any adaptive-policy or RL work.
