@@ -10,6 +10,12 @@ function fail(message: string) {
   if (status) status.textContent = "SEED_FAILED: " + message;
 }
 try {
+  await new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase("ipl-franchise-manager");
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error ?? new Error("Could not reset browser save database"));
+    request.onblocked = () => reject(new Error("Could not reset browser save database: blocked"));
+  });
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("ipl-franchise-manager", 2);
     request.onupgradeneeded = () => {
