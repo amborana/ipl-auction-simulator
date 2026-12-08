@@ -43,8 +43,9 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 
 ## IPL 2027 official register
 
-- The official final list contains 282 entries.
-- Current reconciliation has 23 unique exact identity matches; 259 records require manual review.
+- The official 3 Dec final auction list contains 282 entries; it is distinct from the 1,220-player registration longlist published on 25 Nov.
+- Latest PR #48 CI artifact: 23 `MATCHED_EXACT`, 259 `REVIEW_REQUIRED`, zero `AMBIGUOUS`; the 259 records currently have no candidate IDs.
+- The official final-list PDF contains historical IPL and 2026 team/appearance columns, but the current parser discards them. Issue #50 now requires separating zero historical appearances from identity-review cases. Do not infer this distinction until the PDF layout is parsed with verified fixtures.
 - Unresolved identities remain unresolved; do not attach historical performance until manually verified.
 - Official reserve prices remain separate from simulated valuation.
 - The generated register is a CI artifact, not a checked-in production dataset.
@@ -93,8 +94,8 @@ PR #38 is merged with selectable governance models and explicit decision rights.
 
 A consolidated evidence and exit-criteria tracker is maintained in [GATE_0_EXECUTION_TRACKER.md](GATE_0_EXECUTION_TRACKER.md). Five active targets are tracked there in dependency order.
 
-- **PR #48 / Issue #47:** PR remains open and unmerged. Head `f5959110639236784865cd2e54c222108993eae3`; latest verified workflow run [#48057584027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48057584027) completed with 4/4 jobs successful (unit/integration/build, Selenium, browser E2E and Windows smoke). The branch was 19 commits ahead and 15 behind main in the latest comparison, and GitHub reported mergeability false. Issue #47-specific BDD traceability and isolated critical-helper 100% coverage remain unproven; scorecard assertions omit several in-scope fields; no same-season multi-franchise appearance has been evidenced. Static review comment #7519039078 records these blockers.
-- **PR #46:** remains open/unmerged. Head `da3a603320a4d900b909b6937722edf12ccddff6`; runs [#48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [#48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171) each completed with 4/4 jobs successful. Latest comparison reports 73 commits ahead and 15 behind main; branch is diverged. Review/synchronization/integration are still required.
+- **PR #48 / Issue #47:** PR remains open and unmerged. Head `f5959110639236784865cd2e54c222108993eae3`; latest verified workflow run [#48057584027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48057584027) completed with 4/4 jobs successful (unit/integration/build, Selenium, browser E2E and Windows smoke). The branch was 19 commits ahead and 24 behind main in the latest comparison, and GitHub reported mergeability false. Issue #47-specific BDD traceability and isolated critical-helper 100% coverage remain unproven; scorecard assertions omit several in-scope fields. The issue now permits a clearly labelled synthetic multi-team aggregation fixture if no real same-season movement can be proven. Static review comment #7519039078 records the original blockers.
+- **PR #46:** remains open/unmerged. Head `52be27a9915d00b3ce52a4241b0df719c8429c47` after four added BDD scenarios; runs [#48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [#48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171) each completed with 4/4 jobs successful. Latest comparison reports 78 commits ahead and 24 behind main; branch is diverged. No workflow run exists for the new head yet; previous green runs do not validate the new BDD scenarios. Review/synchronization/integration and final-head CI are still required.
 - **IPL 2027 register:** 282 entries, 23 exact identity matches and 259 unresolved manual-review records remain the recorded baseline. No fuzzy resolution is authorized.
 - **Auction rules:** increment bands, retention/RTM, accelerated lots, clocks, tie/withdrawal and fee-cap handling remain season-specific hardening work; no unsupported rule should be silently assumed.
 - **Match/season simulator:** calibration and held-out evaluation remain prerequisites; no learned-policy training is claimed.
@@ -102,4 +103,12 @@ A consolidated evidence and exit-criteria tracker is maintained in [GATE_0_EXECU
 No PR was merged during this checkpoint. Do not interpret prior passing runs as proof after branch changes, or mark any target complete without final-head evidence.
 
 
-Gate 0 target tracking: issues [#50](https://github.com/amborana/ipl-auction-simulator/issues/50), [#51](https://github.com/amborana/ipl-auction-simulator/issues/51), [#52](https://github.com/amborana/ipl-auction-simulator/issues/52) now track identity reconciliation, season-versioned auction-rule evidence and deterministic match/season simulation respectively. The initial primary-source auction rules matrix is [docs/auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md](auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md). This research confirms selected 2025–27 regulations and the official 2027 auction-pool reserve-price distribution, but leaves increments, detailed mini-auction RTM procedure, accelerated lots, clock/tie/withdrawal and overseas fee-cap settlement explicitly unverified.
+Gate 0 target tracking: issues [#50](https://github.com/amborana/ipl-auction-simulator/issues/50), [#51](https://github.com/amborana/ipl-auction-simulator/issues/51), [#52](https://github.com/amborana/ipl-auction-simulator/issues/52) now track identity reconciliation, season-versioned auction-rule evidence and deterministic match/season simulation respectively. The primary-source auction rules matrix is [docs/auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md](auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md). It now includes 2027 retention (184 retained, 66 available slots, ₹297.95 crore remaining) and the final auction-pool reserve-price distribution, but leaves increments, detailed mini-auction RTM procedure, accelerated lots, clock/tie/withdrawal and overseas fee-cap settlement explicitly unverified.
+
+
+## Parallel work checkpoint — 8 December 2026
+
+- Issue #47's transfer criterion has been clarified: real cross-season trades remain required; same-season multi-franchise history is only asserted if official transaction and match-scorecard evidence exists, otherwise a synthetic multi-team aggregation fixture must be labelled synthetic.
+- Issue #50 is scoped to the 282-player final auction list, not the 1,220-player registration longlist. The latest CI artifact is 23 exact matches and 259 review-required; parser field preservation for historical IPL/2026 appearances is a follow-up because the PDF's blank columns make naïve whitespace parsing unsafe.
+- Issue #51 matrix includes the 2027 retention and final-list snapshots. Unverified procedures remain explicitly marked.
+- Issue #52 specification is aligned with the existing `ipl-men-2026` ruleset and MCC 2017 Code, 3rd Edition (2022); simulator remains design-only.
