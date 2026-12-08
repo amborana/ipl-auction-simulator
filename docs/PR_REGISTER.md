@@ -40,3 +40,6 @@ All future feature PRs must satisfy the project Definition of Done: 100% BDD acc
 | #46 | `da3a603320a4d900b909b6937722edf12ccddff6` | Runs [48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171): 4/4 jobs successful each | Open/unmerged; mergeability false at last query; review and base synchronization required. |
 
 The five-target Gate 0 execution order and evidence thresholds are recorded in [GATE_0_EXECUTION_TRACKER.md](GATE_0_EXECUTION_TRACKER.md). No merge was performed. GitHub mergeability is time-sensitive and must be rechecked after synchronization.
+
+
+Issues #50–#52 now track the next three Gate 0 workstreams: manual IPL 2027 identity reconciliation, season-specific auction-rule evidence/hardening, and deterministic match/season simulation specification. The research baseline is [IPL_AUCTION_RULES_EVIDENCE_MATRIX.md](auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md); it intentionally distinguishes primary-source-confirmed rules from unresolved auction procedures.
