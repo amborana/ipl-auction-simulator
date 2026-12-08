@@ -141,6 +141,16 @@ export function reconcilePlayerIdentities(records, playerSeasonRecords, aliases 
     idsByName.set(key, ids);
   }
   return records.map((record) => {
+    if (record.iplAppearances === 0) {
+      return {
+        ...record,
+        identity: {
+          status: "NO_HISTORICAL_IPL_APPEARANCE",
+          playerId: null,
+          candidateIds: [],
+        },
+      };
+    }
     const aliasId = aliases[String(record.listSerial)];
     if (aliasId) {
       const exists = playerSeasonRecords.some((player) => player.playerId === aliasId);
