@@ -22,8 +22,12 @@ async function seedVersionOneDatabase() {
     request.onerror = () => reject(request.error ?? new Error("Could not reset browser database"));
     request.onblocked = () => reject(new Error("Browser database reset was blocked"));
   });
-  const legacy = await openDatabase(1);
-  if (!legacy.objectStoreNames.contains("careers")) legacy.createObjectStore("careers", { keyPath: "id" });
+  const legacy = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open("ipl-franchise-manager", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("careers", { keyPath: "id" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Could not create version-1 database"));
+  });
   await new Promise<void>((resolve, reject) => {
     const transaction = legacy.transaction("careers", "readwrite");
     transaction.objectStore("careers").put({
