@@ -146,3 +146,10 @@ PR #42 is merged with public-event-only rival intelligence and uncertainty repor
 PR #43 (season-aware venue/pitch context) and PR #44 (glob/minimatch security overrides) are merged. PR #44 CI reported zero dependency vulnerabilities and passed 260 unit/integration tests, 22 BDD scenarios/120 steps, 100% coverage, Selenium, browser E2E 4/4, Windows smoke, typecheck and production build.
 
 The remaining near-term work is data and compatibility hardening, not another UI expansion: broaden scorecard validation (including rain-shortened matches and transfers), review career-save migrations across supported schema versions, reconcile the 259 unresolved official 2027 register identities manually, and validate season-specific auction rule edge cases. A match/season simulator and trainable policies remain later gates; policy training must wait for a calibrated simulation harness and held-out evaluation.
+
+
+## 13. Gate 0 data validation checkpoint (2026-12-08)
+
+PR #48 extends Cricsheet validation with the IPL 2018 RR–DD DLS-shortened and IPL 2019 RCB–RR rain-abandoned fixtures, plus official pre-season trade reconciliation: Hardik Pandya 2023 GT → 2024 MI and Cameron Green 2023 MI → 2024 RCB. Franchise aliases explicitly account for Royal Challengers Bangalore / Royal Challengers Bengaluru. PR CI run #48056822727 passed importer/audit, 9 Node tests, 27 Vitest files, 22 BDD scenarios/120 steps, 100% statement/branch/function/line coverage, Playwright, Selenium, Windows smoke, typecheck, production build and zero-vulnerability dependency audit. This is a passing PR-head result; PR #48 is still open/unmerged.
+
+The remaining Gate 0 work is integration/closure of the career-save migration compatibility slice (#46) and manual reconciliation of 259 unresolved 2027 auction-register identities. After Gate 0, prioritise evidence-backed season-specific auction-rule hardening. Do not begin policy training until a calibrated deterministic match/season simulator and held-out evaluation harness exist.
