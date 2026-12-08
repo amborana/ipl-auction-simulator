@@ -87,6 +87,11 @@ test("preserves an unsupported future career save without rewriting it", async (
     return records;
   });
   expect(beforeReload).toContainEqual(futureSave);
+  const adapterList = await page.evaluate(async () => {
+    const { IndexedDbCareerStore } = await import("/src/career-store.ts");
+    return new IndexedDbCareerStore().list();
+  });
+  expect(adapterList).toContainEqual({ id: futureSave.id, updatedAt: futureSave.updatedAt });
 
   await page.reload();
   await expect(page.getByText(/newer or unsupported version/i)).toBeVisible({ timeout: 15000 });
