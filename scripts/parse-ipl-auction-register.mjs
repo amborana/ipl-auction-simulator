@@ -59,33 +59,6 @@ function parsePlayerLine(line) {
   if (!reservePriceToken || !/^\d+$/.test(reservePriceToken)) {
     throw new Error("Missing numeric reserve price in auction-list row " + listSerial + ": " + line);
   }
-
-  // The official PDF publishes historical IPL appearances and (where
-  // applicable) the player's 2026 franchise and 2026 appearances immediately
-  // before the capped/uncapped classification. Preserve these facts rather
-  // than treating a zero-history player as an unresolved Cricsheet identity.
-  const franchiseCodes = new Set(["CSK", "DC", "GT", "KKR", "LSG", "MI", "PBKS", "RR", "RCB", "SRH"]);
-  const beforeClassification = tail.slice(0, classificationIndex);
-  let iplAppearances = null;
-  let season2026Team = null;
-  let season2026Appearances = null;
-  if (beforeClassification.length >= 3 &&
-      franchiseCodes.has(beforeClassification[beforeClassification.length - 2])) {
-    const currentAppearances = beforeClassification[beforeClassification.length - 1];
-    const historicalAppearances = beforeClassification[beforeClassification.length - 3];
-    if (!/^\d+$/.test(currentAppearances) || !/^\d+$/.test(historicalAppearances)) {
-      throw new Error("Invalid IPL appearance columns in auction-list row " + listSerial + ": " + line);
-    }
-    season2026Team = beforeClassification[beforeClassification.length - 2];
-    season2026Appearances = Number(currentAppearances);
-    iplAppearances = Number(historicalAppearances);
-  } else {
-    const historicalAppearances = beforeClassification[beforeClassification.length - 1];
-    if (historicalAppearances && /^\d+$/.test(historicalAppearances)) {
-      iplAppearances = Number(historicalAppearances);
-    }
-  }
-
   return {
     registrationId: "ipl-2027-auction-" + String(listSerial).padStart(3, "0"),
     listSerial,
@@ -95,9 +68,6 @@ function parsePlayerLine(line) {
     country: countryMatch.country,
     specialism: ROLES.get(roleToken.toUpperCase()),
     classification: CLASSIFICATIONS.get(tail[classificationIndex].toUpperCase()),
-    iplAppearances,
-    season2026Team,
-    season2026Appearances,
     reservePriceLakhs: Number(reservePriceToken),
   };
 }
@@ -141,16 +111,6 @@ export function reconcilePlayerIdentities(records, playerSeasonRecords, aliases 
     idsByName.set(key, ids);
   }
   return records.map((record) => {
-    if (record.iplAppearances === 0) {
-      return {
-        ...record,
-        identity: {
-          status: "NO_HISTORICAL_IPL_APPEARANCE",
-          playerId: null,
-          candidateIds: [],
-        },
-      };
-    }
     const aliasId = aliases[String(record.listSerial)];
     if (aliasId) {
       const exists = playerSeasonRecords.some((player) => player.playerId === aliasId);
