@@ -34,7 +34,7 @@ jobs:
       - name: Validate generated player-season dataset
         env:
           CRICSHEET_AUDIT_REPORT: cricsheet-audit-report.json
-          CRICSHEET_SCORECARD_VALIDATION: "PASSED — IPL 2024 Final KKR v SRH; IPL 2025 Match 1 KKR v RCB"
+          CRICSHEET_SCORECARD_VALIDATION: "PASSED — IPL 2018 RR v DD (DLS rain-shortened); IPL 2019 RCB v RR (rain no-result); IPL 2024 Final KKR v SRH; IPL 2025 Match 1 KKR v RCB"
         run: node ../scripts/audit-cricsheet-import.mjs src/data/ipl-player-seasons.json
       - name: Install PDF text extraction utility
         run: sudo apt-get update && sudo apt-get install -y poppler-utils

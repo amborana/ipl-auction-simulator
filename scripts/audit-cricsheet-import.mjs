@@ -81,6 +81,56 @@ if (recordsNotInRoster.length) warnings.push(recordsNotInRoster.length + " 2026 
 if (rosterUnmatchedWithoutAppearances.length) {
   warnings.push(rosterUnmatchedWithoutAppearances.length + " 2026 roster players have zero listed appearances and no scorecard record.");
 }
+
+/*
+ * Official pre-season trade reconciliation. These records intentionally live
+ * in different seasons/franchises: they must never be merged into one
+ * player-season or treated as an in-season multi-franchise appearance.
+ * Official source: https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb
+ */
+function exactPlayerSeason(name, aliases, season) {
+  const acceptedNames = new Set([name, ...aliases].map((value) => value.trim().toLowerCase()));
+  const matches = records.filter((record) =>
+    record.season === season && acceptedNames.has(record.name.trim().toLowerCase()));
+  if (matches.length > 1) errors.push("Ambiguous player-season identity for " + name + " in " + season + ".");
+  return matches.length === 1 ? matches[0] : null;
+}
+// Franchise names are not stable identifiers: Cricsheet uses the Bengaluru
+// spelling while the official 2023 trade notice uses Bangalore.
+const franchiseAliases = {
+  "royal challengers bangalore": ["royal challengers bengaluru"],
+};
+function hasFranchise(teams, expected) {
+  const accepted = new Set([expected, ...(franchiseAliases[expected.toLowerCase()] ?? [])]
+    .map((value) => value.trim().toLowerCase()));
+  return (teams ?? []).some((team) => accepted.has(team.trim().toLowerCase()));
+}
+// Cricsheet uses scorecard-style abbreviated display names in its registry.
+const hardikAliases = ["HH Pandya", "H Pandya", "Hardik Himanshu Pandya"];
+const greenAliases = ["C Green", "Cameron Donald Green"];
+const hardik2023 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2023);
+const hardik2024 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2024);
+const green2023 = exactPlayerSeason("Cameron Green", greenAliases, 2023);
+const green2024 = exactPlayerSeason("Cameron Green", greenAliases, 2024);
+if (!hardik2023) errors.push("Missing Cricsheet Hardik Pandya 2023 player-season record for official trade reconciliation.");
+if (!hardik2024) errors.push("Missing Cricsheet Hardik Pandya 2024 player-season record for official trade reconciliation.");
+if (!green2023) errors.push("Missing Cricsheet Cameron Green 2023 player-season record for official trade reconciliation.");
+if (!green2024) errors.push("Missing Cricsheet Cameron Green 2024 player-season record for official trade reconciliation.");
+const tradeReconciliation = {
+  sourceUrl: "https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb",
+  classification: "PRE_SEASON_TRADE_NOT_IN_SEASON_MULTI_FRANCHISE_APPEARANCE",
+  cases: [
+    { player: "Hardik Pandya", fromSeason: 2023, fromTeam: "Gujarat Titans", toSeason: 2024, toTeam: "Mumbai Indians",
+      sourceRecordTeams: { 2023: hardik2023?.teams ?? null, 2024: hardik2024?.teams ?? null } },
+    { player: "Cameron Green", fromSeason: 2023, fromTeam: "Mumbai Indians", toSeason: 2024, toTeam: "Royal Challengers Bangalore",
+      sourceRecordTeams: { 2023: green2023?.teams ?? null, 2024: green2024?.teams ?? null } },
+  ],
+};
+if (hardik2023 && !hasFranchise(hardik2023.teams, "Gujarat Titans")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
+if (hardik2024 && !hasFranchise(hardik2024.teams, "Mumbai Indians")) errors.push("Hardik Pandya 2024 franchise attribution does not match official IPL trade history.");
+if (green2023 && !hasFranchise(green2023.teams, "Mumbai Indians")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
+if (green2024 && !hasFranchise(green2024.teams, "Royal Challengers Bangalore")) errors.push("Cameron Green 2024 franchise attribution does not match official IPL trade history.");
+
 const expectedSeasons = Array.from({ length: 19 }, (_, i) => 2008 + i);
 const missingSeasons = expectedSeasons.filter((year) => !seasons.includes(year));
 if (missingSeasons.length) warnings.push("No records for supported seasons: " + missingSeasons.join(", "));
@@ -110,6 +160,7 @@ const report = {
     unmatchedWithoutAppearances: rosterUnmatchedWithoutAppearances,
     importedRecordsNotInRoster: recordsNotInRoster,
   },
+  officialTradeReconciliation: tradeReconciliation,
   scorecardValidation: process.env.CRICSHEET_SCORECARD_VALIDATION ??
     "NOT_PERFORMED — run the official scorecard validator before treating aggregates as verified.",
 };
