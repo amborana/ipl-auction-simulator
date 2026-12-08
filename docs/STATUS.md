@@ -100,3 +100,6 @@ A consolidated evidence and exit-criteria tracker is maintained in [GATE_0_EXECU
 - **Match/season simulator:** calibration and held-out evaluation remain prerequisites; no learned-policy training is claimed.
 
 No PR was merged during this checkpoint. Do not interpret prior passing runs as proof after branch changes, or mark any target complete without final-head evidence.
+
+
+Gate 0 target tracking: issues [#50](https://github.com/amborana/ipl-auction-simulator/issues/50), [#51](https://github.com/amborana/ipl-auction-simulator/issues/51), [#52](https://github.com/amborana/ipl-auction-simulator/issues/52) now track identity reconciliation, season-versioned auction-rule evidence and deterministic match/season simulation respectively. The initial primary-source auction rules matrix is [docs/auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md](auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md). This research confirms selected 2025–27 regulations but leaves increments, detailed mini-auction RTM procedure, accelerated lots, clock/tie/withdrawal and overseas fee-cap settlement explicitly unverified.
