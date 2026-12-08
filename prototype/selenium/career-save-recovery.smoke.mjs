@@ -60,7 +60,20 @@ try {
   assert.equal(persisted.schemaVersion, 99);
   assert.equal(persisted.state.futurePayload.marker, "must-remain-untouched");
   assert.ok(Number.isFinite(Date.parse(persisted.updatedAt)));
-  console.log("Selenium passed: startup preserved the unsupported future-version save without rewriting it.");
+  await driver.findElement(By.xpath("//button[contains(., 'Create career')]")).click();
+  await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 15_000);
+  const afterNewCareer = await driver.executeAsyncScript((done) => {
+    const request = indexedDB.open("ipl-franchise-manager");
+    request.onerror = () => done({ error: request.error?.message });
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction("careers", "readonly").objectStore("careers").get("future-schema-career");
+      get.onsuccess = () => { const value = get.result; db.close(); done(value); };
+      get.onerror = () => { const error = get.error?.message; db.close(); done({ error }); };
+    };
+  });
+  assert.deepEqual(afterNewCareer, persisted, "Creating a new career must not overwrite the unsupported save");
+  console.log("Selenium passed: unsupported save preserved on startup and after creating a new career.");
 } finally {
   if (driver) await driver.quit();
   server.kill("SIGTERM");
