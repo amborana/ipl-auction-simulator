@@ -18,7 +18,6 @@ export default defineConfig({
         "src/team-dynamics.ts",
         "src/player-development.ts",
         "src/career-migrations.ts",
-        "src/career-store.ts",
       ],
       reporter: ["text", "json", "json-summary", "lcov"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
