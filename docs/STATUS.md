@@ -82,7 +82,7 @@ PR #38 is merged with selectable governance models and explicit decision rights.
 
 ## Next execution priorities
 
-1. Close remaining Gate 0 data/compatibility gaps: broader official-scorecard spot checks (including rain-shortened matches and transfers) and career-save migration compatibility across supported schema versions.
+1. Close remaining Gate 0 data-quality gaps: broader official-scorecard spot checks (including rain-shortened matches and transfers). Career-save migration compatibility is implemented and validated in PR #46; it is pending merge.
 2. Complete evidence-based manual reconciliation of the 259 unresolved IPL 2027 register identities; do not fuzzy-match or infer missing facts.
 3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
 4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
