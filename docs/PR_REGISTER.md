@@ -30,3 +30,13 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 All future feature PRs must satisfy the project Definition of Done: 100% BDD acceptance-criteria traceability, 100% Selenium coverage of in-scope user workflows, 100% statement/branch/function/line coverage for critical domain modules, integration/simulation tests, typecheck/build, and code review. Dependency/security maintenance uses applicable audit and regression gates.
 
+
+
+## Live GitHub re-verification — 2026-12-08
+
+| PR | Verified head | Latest evidence | Current disposition |
+|---|---|---|---|
+| #48 | `f5959110639236784865cd2e54c222108993eae3` | Run [48057584027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48057584027): 4/4 jobs successful | Open/unmerged; 19 commits ahead, 3 behind main at last compare; mergeability false. Issue #47-specific BDD and isolated critical-helper coverage gaps remain. |
+| #46 | `da3a603320a4d900b909b6937722edf12ccddff6` | Runs [48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171): 4/4 jobs successful each | Open/unmerged; mergeability false at last query; review and base synchronization required. |
+
+The five-target Gate 0 execution order and evidence thresholds are recorded in [GATE_0_EXECUTION_TRACKER.md](GATE_0_EXECUTION_TRACKER.md). No merge was performed. GitHub mergeability is time-sensitive and must be rechecked after synchronization.
