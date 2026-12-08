@@ -81,6 +81,36 @@ if (recordsNotInRoster.length) warnings.push(recordsNotInRoster.length + " 2026 
 if (rosterUnmatchedWithoutAppearances.length) {
   warnings.push(rosterUnmatchedWithoutAppearances.length + " 2026 roster players have zero listed appearances and no scorecard record.");
 }
+
+/*
+ * Official pre-season trade reconciliation. These records intentionally live
+ * in different seasons/franchises: they must never be merged into one
+ * player-season or treated as an in-season multi-franchise appearance.
+ * Official source: https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb
+ */
+function exactPlayerSeason(name, season) {
+  const matches = records.filter((record) =>
+    record.season === season && record.name.trim().toLowerCase() === name.toLowerCase());
+  if (matches.length > 1) errors.push("Ambiguous player-season identity for " + name + " in " + season + ".");
+  return matches.length === 1 ? matches[0] : null;
+}
+const hardik2022 = exactPlayerSeason("Hardik Pandya", 2022);
+const hardik2023 = exactPlayerSeason("Hardik Pandya", 2023);
+const green2023 = exactPlayerSeason("Cameron Green", 2023);
+const tradeReconciliation = {
+  sourceUrl: "https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb",
+  classification: "PRE_SEASON_TRADE_NOT_IN_SEASON_MULTI_FRANCHISE_APPEARANCE",
+  cases: [
+    { player: "Hardik Pandya", fromSeason: 2022, fromTeam: "Gujarat Titans", toSeason: 2023, toTeam: "Mumbai Indians",
+      sourceRecordTeams: { 2022: hardik2022?.teams ?? null, 2023: hardik2023?.teams ?? null } },
+    { player: "Cameron Green", fromSeason: null, fromTeam: null, toSeason: 2023, toTeam: "Royal Challengers Bangalore",
+      sourceRecordTeams: { 2023: green2023?.teams ?? null } },
+  ],
+};
+if (hardik2022 && !hardik2022.teams.includes("Gujarat Titans")) errors.push("Hardik Pandya 2022 franchise attribution does not match official IPL trade history.");
+if (hardik2023 && !hardik2023.teams.includes("Mumbai Indians")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
+if (green2023 && !green2023.teams.includes("Royal Challengers Bangalore")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
+
 const expectedSeasons = Array.from({ length: 19 }, (_, i) => 2008 + i);
 const missingSeasons = expectedSeasons.filter((year) => !seasons.includes(year));
 if (missingSeasons.length) warnings.push("No records for supported seasons: " + missingSeasons.join(", "));
@@ -110,6 +140,7 @@ const report = {
     unmatchedWithoutAppearances: rosterUnmatchedWithoutAppearances,
     importedRecordsNotInRoster: recordsNotInRoster,
   },
+  officialTradeReconciliation: tradeReconciliation,
   scorecardValidation: process.env.CRICSHEET_SCORECARD_VALIDATION ??
     "NOT_PERFORMED — run the official scorecard validator before treating aggregates as verified.",
 };
