@@ -131,3 +131,12 @@ Then("it remains unsupported and its stored payload is unchanged", function () {
   assert.equal(this.futureStoredResult.kind, "UNSUPPORTED");
   assert.deepEqual(this.futureStoredAfter, this.futureStoredBefore);
 });
+When("the current schema career save is classified", function () {
+  this.migrationResult = classifyCareerSave(this.currentCareer);
+});
+When("the malformed metadata career save is classified", function () {
+  this.migrationResult = classifyCareerSave(this.invalidCareer);
+});
+When("the legacy demo career save is classified", function () {
+  this.migrationResult = classifyCareerSave(this.legacyDemo);
+});
