@@ -10,6 +10,7 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | AC-DYN-001 | Player/staff morale and simulated relationships are explainable, respond to team meetings and mediation, and persist across save/restore. | `@AC-DYN-001` | `team-dynamics.test.ts` | `career-setup.smoke.mjs` |
 | AC-DEV-001 | A signed player receives a simulated development profile; coached training improves the selected skill within potential, tracks fatigue/session limits and persists across save/restore. | `@AC-DEV-001` | `player-development.test.ts` | `career-setup.smoke.mjs` |
 | AC-RIVAL-001 | Rival reports derive bid/pass tendencies, role activity and confidence ranges solely from public accepted auction events; reports rebuild after save/restore and never expose private strategy state. | `@AC-RIVAL-001` | `opponent-intelligence.test.ts` | `auction-room.smoke.mjs` |
+| AC-VENUE-001 | A 2026 career can select a schedule-listed venue; sourced identity, city-only ambiguity, neutral pitch priors and seeded bounded conditions survive career save/restore without inventing venue-specific pitch ratings. | `@AC-VENUE-001` | `venue-context.test.ts` | `career-setup.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -57,3 +58,12 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - A lack of observations is reported as insufficient evidence with a full uncertainty interval; it is never converted into a confident behavioural claim.
 - Reports do not read rival culture archetypes, private bidder parameters, hidden memory or internal franchise state.
 - Public-event reports are descriptive only in this slice; they do not automatically train policies or mutate rival bidding strategies.
+
+
+## Venue and pitch context boundaries
+
+- The initial registry covers the 2026 IPL season only, using official IPL schedule releases and BCCI venue records. Other seasons intentionally have no registry until season-specific evidence is added.
+- A city-only entry is retained where official schedule releases use differing ground-name variants; the system does not guess a stadium identity.
+- Every venue starts with broad, neutral pitch priors (25–75 on a 0–100 scale), zero venue-specific observations and zero evidence confidence.
+- Generated batting-ease, pace-assistance, spin-assistance and bounce values are deterministic seeded simulation samples, not observed pitch ratings or forecasts.
+- Historical match observations, weather, curator reports, boundary dimensions and match-day deterioration are not inferred or fabricated in this slice.

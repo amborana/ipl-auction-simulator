@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyCareerSave } from "../src/career-migrations";
+import { createSeasonVenueContext } from "../src/venue-context";
 
 function save(schemaVersion: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -87,6 +88,31 @@ describe("career save compatibility", () => {
     const result = classifyCareerSave(raw);
     expect(result.kind).toBe("CURRENT");
     if (result.kind === "CURRENT") expect(result.save.state.initialPurseLakhs).toBe(13000);
+  });
+
+  it("persists a valid venue context and rejects a fabricated venue identity", () => {
+    const base = save(4);
+    const venueContext = createSeasonVenueContext(41, 2026, "new-chandigarh");
+    const withVenue = {
+      ...base,
+      state: {
+        ...base.state,
+        market: { ...base.state.market, venueContext },
+      },
+    };
+    expect(classifyCareerSave(withVenue).kind).toBe("CURRENT");
+
+    const fabricated = {
+      ...base,
+      state: {
+        ...base.state,
+        market: {
+          ...base.state.market,
+          venueContext: { ...venueContext, venueId: "made-up-stadium" },
+        },
+      },
+    };
+    expect(classifyCareerSave(fabricated).kind).toBe("INVALID");
   });
 
   it("accepts a career whose franchise purse has been fully spent", () => {

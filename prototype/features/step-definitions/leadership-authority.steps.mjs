@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
-import { authorizeLeadershipDecision, createLeadershipStructure } from "../../prototype/src/leadership-authority.ts";
+import { authorizeLeadershipDecision, createLeadershipStructure } from "../../src/leadership-authority.ts";
 
 Given("a board oversight leadership structure", function () {
   this.leadership = createLeadershipStructure("bdd-franchise", "BOARD_OVERSIGHT");

@@ -6,7 +6,7 @@ import {
   mediateRelationship,
   registerTeamMember,
   runTeamMeeting,
-} from "../../prototype/src/team-dynamics.ts";
+} from "../../src/team-dynamics.ts";
 
 Given("a franchise with two registered team members", function () {
   let state = createTeamDynamicsState(2027, "bdd-dynamics");

@@ -3,8 +3,8 @@ import { Given, When, Then } from "@cucumber/cucumber";
 import {
   applyAuctionCommand,
   createAuctionState,
-} from "../../prototype/src/engine/auction/kernel.ts";
-import { getOpponentIntelligenceReports } from "../../prototype/src/agents/opponent-intelligence.ts";
+} from "../../src/engine/auction/kernel.ts";
+import { getOpponentIntelligenceReports } from "../../src/agents/opponent-intelligence.ts";
 
 Given("a seeded auction with a rival public bid and pass", function () {
   let state = createAuctionState({

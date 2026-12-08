@@ -34,6 +34,7 @@ try {
   // @AC-STAFF-001
   // @AC-DYN-001
   // @AC-DEV-001
+  // @AC-VENUE-001
   await driver.wait(async () => {
     const currentBody = await driver.findElement(By.css("body")).getText();
     return currentBody.includes("Choose your era");
@@ -42,11 +43,25 @@ try {
   assert.match(body, /Choose your era/, "career setup screen should render");
   assert.match(body, /Create career/i, "career creation action should be visible");
   assert.match(body, /Maximum pre-auction signings/, "configurable signing rules should be visible");
+  const venueSetup = await driver.findElement(By.css('[data-testid="venue-context-setup"]'));
+  assert.match(await venueSetup.getText(), /neutral|broad/i);
+  const venueSelect = await driver.findElement(By.css('select[aria-label="Simulation venue"]'));
+  await venueSelect.sendKeys("New Chandigarh");
+  assert.match(await venueSelect.getAttribute("value"), /new-chandigarh/);
   const cultureSelect = await driver.findElement(By.css('select[aria-label="Franchise culture"]'));
   await cultureSelect.sendKeys("YOUTH_DEVELOPMENT");
   const governanceSelect = await driver.findElement(By.css('select[aria-label="Leadership and decision model"]'));
   await governanceSelect.sendKeys("BOARD_OVERSIGHT");
   await driver.findElement(By.xpath("//button[contains(., 'Create career')]")).click();
+  await driver.wait(until.elementLocated(By.css('[data-testid="venue-context"]')), 20_000);
+  const venueContextText = await driver.findElement(By.css('[data-testid="venue-context"]')).getText();
+  assert.match(venueContextText, /New Chandigarh/);
+  assert.match(venueContextText, /Venue identity sourced/);
+  assert.match(venueContextText, /zero venue-specific observations/);
+  await driver.wait(async () => (await driver.findElement(By.css(".save-state")).getText()).includes("Saved locally"), 10_000);
+  await driver.navigate().refresh();
+  await driver.wait(until.elementLocated(By.css('[data-testid="venue-context"]')), 20_000);
+  assert.match(await driver.findElement(By.css('[data-testid="venue-context"]')).getText(), /New Chandigarh/);
   await driver.wait(until.elementLocated(By.css('[data-testid="franchise-culture"]')), 20_000);
   await driver.wait(async () => (await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText()).includes("Youth development"), 10_000);
   assert.match(await driver.findElement(By.css('[data-testid="franchise-culture"]')).getText(), /Youth development/);

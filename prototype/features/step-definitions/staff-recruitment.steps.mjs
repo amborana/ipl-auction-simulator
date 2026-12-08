@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
-import { createLeadershipStructure } from "../../prototype/src/leadership-authority.ts";
-import { createStaffMarket, hireStaffCandidate } from "../../prototype/src/staff-management.ts";
+import { createLeadershipStructure } from "../../src/leadership-authority.ts";
+import { createStaffMarket, hireStaffCandidate } from "../../src/staff-management.ts";
 
 Given("a board oversight staff market", function () {
   this.staffMarket = createStaffMarket(2027, "bdd-franchise", 500);

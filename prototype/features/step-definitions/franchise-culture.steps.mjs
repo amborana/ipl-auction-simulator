@@ -4,7 +4,7 @@ import {
   applyCultureToBidderStrategy,
   createFranchiseCultureProfile,
   scoreFranchiseCultureFit,
-} from "../../prototype/src/franchise-culture.ts";
+} from "../../src/franchise-culture.ts";
 
 const baseline = {
   version: "bdd-v1", franchiseId: "user-franchise",

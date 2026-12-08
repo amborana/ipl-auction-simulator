@@ -5,7 +5,7 @@ import {
   getPlayerDevelopmentSummary,
   registerPlayerDevelopment,
   runTrainingSession,
-} from "../../prototype/src/player-development.ts";
+} from "../../src/player-development.ts";
 
 Given("a signed batter with a simulated development profile and a batting coach", function () {
   const empty = createPlayerDevelopmentState(2027, "bdd-franchise");

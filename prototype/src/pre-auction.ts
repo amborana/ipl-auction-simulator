@@ -5,6 +5,7 @@ import { validateLeadershipStructure, type LeadershipStructure } from "./leaders
 import { validateStaffMarketState, type StaffMarketState } from "./staff-management";
 import { validateTeamDynamicsState, type TeamDynamicsState } from "./team-dynamics";
 import { validatePlayerDevelopmentState, type PlayerDevelopmentState } from "./player-development";
+import type { SeasonVenueContext } from "./venue-context";
 
 export type NegotiationPhase = "OPEN" | "CLOSED";
 export type OfferStatus =
@@ -147,6 +148,8 @@ export interface PreAuctionState {
   readonly offers: Readonly<Record<string, NegotiationOffer>>;
   readonly customPlayerCreated: boolean;
   readonly events: readonly SigningEvent[];
+  /** Optional season-specific venue and seeded pitch context; absent on older saves/seasons without a verified registry. */
+  readonly venueContext?: SeasonVenueContext;
 }
 
 export interface SubmitOfferInput {
