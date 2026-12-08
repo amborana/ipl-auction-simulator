@@ -30,3 +30,13 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 All future feature PRs must satisfy the project Definition of Done: 100% BDD acceptance-criteria traceability, 100% Selenium coverage of in-scope user workflows, 100% statement/branch/function/line coverage for critical domain modules, integration/simulation tests, typecheck/build, and code review. Dependency/security maintenance uses applicable audit and regression gates.
 
+
+
+## Active PR checkpoint — 2026-12-08
+
+| PR | Scope | Current state |
+|---|---|---|
+| #46 | Career-save migration compatibility | Passing final PR-head CI per prior review; not recorded as merged here |
+| #48 | Official rain-affected scorecard and player-transfer attribution validation | All four CI jobs passed on run [#48056822727](https://github.com/amborana/ipl-auction-simulator/actions/runs/48056822727); open/unmerged |
+
+PR #48 evidence: 9 Node tests; 27 Vitest files; 22/22 BDD scenarios and 120/120 steps; 100% statements, branches, functions and lines; Playwright, Selenium, Windows smoke, typecheck and production build passed; dependency audit reported zero vulnerabilities. The importer is headless, so no new Selenium journey applies; the existing Selenium suite remains a required gate. Do not mark #47/#48 Done until the PR is merged and linked issue acceptance criteria are reconciled.
