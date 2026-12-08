@@ -208,7 +208,7 @@ describe("career save compatibility", () => {
     raw.state.market.events = [
       { sequence: 1, round: 0, type: "WINDOW_OPENED", detail: "Signing window opened" },
       { sequence: 2, round: 0, type: "OFFER_SUBMITTED", detail: "Offer submitted" },
-    ];
+    ] as never;
     expect(classifyCareerSave(raw).kind).toBe("CURRENT");
   });
 
@@ -228,8 +228,9 @@ describe("career save compatibility", () => {
       expect(classifyCareerSave(raw).kind).toBe("INVALID");
     }
     const duplicate = save(4);
-    duplicate.state.market.franchises["chennai-super-kings"].signedPlayerIds = ["player-1"];
-    duplicate.state.market.franchises["another-team"] = {
+    const franchises = duplicate.state.market.franchises as Record<string, any>;
+    franchises["chennai-super-kings"].signedPlayerIds = ["player-1"];
+    franchises["another-team"] = {
       ...duplicate.state.market.franchises["chennai-super-kings"],
       id: "another-team",
       signedPlayerIds: ["player-1"],
