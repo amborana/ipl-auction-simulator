@@ -146,3 +146,8 @@ PR #42 is merged with public-event-only rival intelligence and uncertainty repor
 PR #43 (season-aware venue/pitch context) and PR #44 (glob/minimatch security overrides) are merged. PR #44 CI reported zero dependency vulnerabilities and passed 260 unit/integration tests, 22 BDD scenarios/120 steps, 100% coverage, Selenium, browser E2E 4/4, Windows smoke, typecheck and production build.
 
 The remaining near-term work is data and compatibility hardening, not another UI expansion: broaden scorecard validation (including rain-shortened matches and transfers), review career-save migrations across supported schema versions, reconcile the 259 unresolved official 2027 register identities manually, and validate season-specific auction rule edge cases. A match/season simulator and trainable policies remain later gates; policy training must wait for a calibrated simulation harness and held-out evaluation.
+
+
+## Career-save compatibility work in progress (2026-12-08)
+
+Issue #45 tracks the next compatibility slice on branch `test/career-save-compatibility`. The implementation adds stricter save-envelope timestamp/schema validation, schema 3 → 4 and future-version preservation tests, IndexedDB v1 → v2 data-preservation coverage, a real browser startup recovery journey, BDD traceability and documentation correction. This work is in a draft PR and must not be marked Done until all CI gates pass. Database version 2 adds the auction object store while preserving career records.
