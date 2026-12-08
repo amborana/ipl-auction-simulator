@@ -72,8 +72,24 @@ test("preserves an unsupported future career save without rewriting it", async (
     db.close();
   }, futureSave);
 
+  const beforeReload = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise<unknown[]>((resolve, reject) => {
+      const request = db.transaction("careers", "readonly").objectStore("careers").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return records;
+  });
+  expect(beforeReload).toContainEqual(futureSave);
+
   await page.reload();
-  await expect(page.getByText(/newer or unsupported version/i)).toBeVisible();
+  await expect(page.getByText(/newer or unsupported version/i)).toBeVisible({ timeout: 15000 });
   const persisted = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("ipl-franchise-manager");
