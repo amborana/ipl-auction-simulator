@@ -183,7 +183,7 @@ describe("career save compatibility", () => {
 
   it("validates populated franchise metadata, offers, counters and ordered events", () => {
     const raw = save(4);
-    const franchise = raw.state.market.franchises["chennai-super-kings"];
+    const franchise = raw.state.market.franchises["chennai-super-kings"] as Record<string, any>;
     franchise.signedPlayerIds = ["player-1"];
     franchise.roleOpportunityBps = { BATTER: 7000 };
     franchise.cultureProfile = createFranchiseCultureProfile("BALANCED");
@@ -265,7 +265,7 @@ describe("career save compatibility", () => {
       const raw = save(4);
       const offer = structuredClone(baseOffer) as unknown as Record<string, unknown>;
       mutate(offer, raw);
-      raw.state.market.offers = { "offer-1": offer };
+      raw.state.market.offers = { "offer-1": offer as never };
       expect(classifyCareerSave(raw).kind).toBe("INVALID");
     }
 
@@ -297,7 +297,7 @@ describe("career save compatibility", () => {
     ];
     for (const events of invalidEvents) {
       const raw = save(4);
-      raw.state.market.events = events;
+      raw.state.market.events = events as never;
       expect(classifyCareerSave(raw).kind).toBe("INVALID");
     }
   });
