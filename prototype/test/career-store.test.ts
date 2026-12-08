@@ -83,6 +83,7 @@ describe("IndexedDbCareerStore integration", () => {
 
 
   it("ignores malformed records in the save index", async () => {
+    await store.delete("legacy-v1-career");
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("ipl-franchise-manager", 2);
       request.onsuccess = () => resolve(request.result);
