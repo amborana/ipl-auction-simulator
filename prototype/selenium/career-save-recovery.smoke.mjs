@@ -26,8 +26,27 @@ try {
     throw new Error("Seed fixture did not redirect to the app. Current URL: " + await driver.getCurrentUrl() +
       " Page text: " + (await driver.findElement(By.css("body")).getText()));
   }
+  const adapterState = await driver.executeAsyncScript(async (done) => {
+    try {
+      const [{ IndexedDbCareerStore }, { classifyCareerSave }] = await Promise.all([
+        import("/src/career-store.ts"), import("/src/career-migrations.ts"),
+      ]);
+      const store = new IndexedDbCareerStore();
+      const records = await store.list();
+      const loaded = await store.load("future-schema-career");
+      done({ records, loaded, classification: loaded ? classifyCareerSave(loaded).kind : null });
+    } catch (error) {
+      done({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  assert.ok(adapterState.records.some(item => item.id === "future-schema-career"), "Career store should list seeded future record: " + JSON.stringify(adapterState));
+  assert.equal(adapterState.classification, "UNSUPPORTED");
   const body = await driver.wait(until.elementLocated(By.css("body")), 15_000);
-  await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
+  try {
+    await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
+  } catch {
+    throw new Error("Career adapter sees unsupported save but app startup did not display recovery notice. Page text: " + (await body.getText()));
+  }
   const persisted = await driver.executeAsyncScript((done) => {
     const request = indexedDB.open("ipl-franchise-manager");
     request.onerror = () => done({ error: request.error?.message });
