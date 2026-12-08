@@ -36,9 +36,24 @@ try {
       transaction.onerror = () => { const message = transaction.error?.message ?? "write failed"; db.close(); done(message); };
     };
   }, futureSave);
+  const seeded = await driver.executeAsyncScript((done) => {
+    const request = indexedDB.open("ipl-franchise-manager");
+    request.onerror = () => done({ error: request.error?.message });
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction("careers", "readonly").objectStore("careers").get("selenium-future-career");
+      get.onsuccess = () => { const value = get.result; db.close(); done(value); };
+      get.onerror = () => { const error = get.error?.message; db.close(); done({ error }); };
+    };
+  });
+  assert.deepEqual(seeded, futureSave, "Future save must be present before reload");
   await driver.navigate().refresh();
   const body = await driver.wait(until.elementLocated(By.css("body")), 15_000);
-  await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
+  try {
+    await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
+  } catch {
+    throw new Error("App did not report unsupported future save after reload. Page text: " + (await body.getText()));
+  }
   const persisted = await driver.executeAsyncScript((done) => {
     const request = indexedDB.open("ipl-franchise-manager");
     request.onerror = () => done({ error: request.error?.message });
