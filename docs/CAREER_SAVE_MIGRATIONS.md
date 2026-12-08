@@ -30,4 +30,8 @@ When a schema-3 career is restored, the app writes the normalized schema-4 repre
 - malformed payload rejection; and
 - valid zero-purse saves.
 
-The application startup recovery journey also seeds a future schema record, reloads the app, checks the unsupported-version message and verifies the record remains unchanged.\n\n`prototype/test/career-migrations.test.ts` covers legacy demo preservation, schema 3 → 4 migration and initial-purse recovery, current schema validation, future schema preservation, malformed envelope metadata, zero-purse saves, invalid rules and invalid references. `prototype/test/career-store.test.ts` covers CRUD, ordering, connection release, unavailable IndexedDB and database v1 → v2 upgrade. BDD, Selenium and Playwright cover the migration and recovery workflows.\n\nNo save migration is allowed to infer historical auction registration, player identity, or franchise membership.
+The application startup recovery journey also seeds a future schema record, reloads the app, checks the unsupported-version message and verifies the record remains unchanged.
+
+`prototype/test/career-migrations.test.ts` covers legacy demo preservation, schema 3 → 4 migration and initial-purse recovery, current schema validation, future schema preservation, malformed envelope metadata, zero-purse saves, invalid rules and invalid references. `prototype/test/career-store.test.ts` covers CRUD, ordering, connection release, unavailable IndexedDB and database v1 → v2 upgrade. BDD, Selenium and Playwright cover the migration and recovery workflows.
+
+No save migration is allowed to infer historical auction registration, player identity, or franchise membership.
