@@ -30,3 +30,7 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 All future feature PRs must satisfy the project Definition of Done: 100% BDD acceptance-criteria traceability, 100% Selenium coverage of in-scope user workflows, 100% statement/branch/function/line coverage for critical domain modules, integration/simulation tests, typecheck/build, and code review. Dependency/security maintenance uses applicable audit and regression gates.
 
+
+## Active work
+
+- Issue #45 / PR pending: career-save compatibility, v1 → v2 IndexedDB upgrade preservation and unsupported future-save recovery. Keep draft until all BDD, Selenium, unit, integration, E2E, coverage, typecheck and build gates pass.
