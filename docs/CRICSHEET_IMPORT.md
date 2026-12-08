@@ -73,3 +73,8 @@ Official replacement notices are not treated as proof of match appearances. For 
 ### Scope and browser testing
 
 This is a headless import/audit pipeline. It changes no UI, browser interaction, or user-facing workflow; therefore Selenium coverage is not applicable to this scope. The existing application Selenium and Playwright suites remain mandatory CI gates and continue to run unchanged. The importer, official fixture selection, and reconciliation are exercised through Node unit/integration tests and the CI import job.
+
+
+### Trade-name normalization note (2026-12-08)
+
+Cricsheet records Cameron Green's 2024 franchise as **Royal Challengers Bengaluru**, while the official 2023 IPL trade notice uses **Royal Challengers Bangalore**. The audit recognizes these two labels as aliases for the same franchise identity when validating the 2024 record; it preserves the original imported team label in the dataset and report. The validated season records are Cameron Green 2023 Mumbai Indians → 2024 Royal Challengers Bengaluru, and Hardik Pandya 2023 Gujarat Titans → 2024 Mumbai Indians. The passing CI evidence is run [#48056822727](https://github.com/amborana/ipl-auction-simulator/actions/runs/48056822727). PR #48 remains open pending merge.
