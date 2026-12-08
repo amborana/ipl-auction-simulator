@@ -277,3 +277,8 @@ The engine is ready for a full auction UI only when a headless multi-franchise a
 PRs #43 and #44 are merged. The venue-context slice is integrated with 2026 schedule-backed venue identities and deterministic samples from neutral broad priors; historical pitch calibration remains deferred. The dependency fix pins patched glob/minimatch release lines; PR workflow #437 reported zero vulnerabilities and passed the complete current quality suite.
 
 The next work is not another broad AI/ML layer. First close remaining data/compatibility gaps (scorecard spot-check breadth, rain-shortened matches, transfers and career-save migration). Then harden the existing auction against verified season-specific rules. Build a calibrated deterministic match/season simulator before implementing policy learning. Existing franchise agents remain deterministic heuristic baselines; no trained model or automatic learning loop is claimed.
+
+
+## Career-save compatibility work in progress (2026-12-08)
+
+Issue #45 tracks the next compatibility slice on branch `test/career-save-compatibility`. The implementation adds stricter save-envelope timestamp/schema validation, schema 3 → 4 and future-version preservation tests, IndexedDB v1 → v2 data-preservation coverage, a real browser startup recovery journey, BDD traceability and documentation correction. This work is in a draft PR and must not be marked Done until all CI gates pass. Database version 2 adds the auction object store while preserving career records.
