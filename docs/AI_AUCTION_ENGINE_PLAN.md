@@ -1,9 +1,9 @@
 # AI-driven IPL auction engine: implementation plan
 
 **Status:** Active roadmap; first implementation slices exist  
-**Last reviewed:** 6 December 2026
+**Last reviewed:** 8 December 2026
 
-> Implementation status is tracked in [AI_AUCTION_ENGINE_STATUS.md](./AI_AUCTION_ENGINE_STATUS.md). The plan remains the target architecture; do not read future design sections as implemented functionality. Current working slices are PR #33 (auction kernel), #34 (valuation/agents), #31 (cricket rules foundation) and #32 (learning contracts). All are unmerged.  
+> Implementation status is tracked in [AI_AUCTION_ENGINE_STATUS.md](./AI_AUCTION_ENGINE_STATUS.md). The plan remains the target architecture; do not read future design sections as implemented functionality. Integrated implementation slices include PR #33 (auction kernel), #34 (valuation/agents), #31 (cricket rules foundation), #32 (learning contracts), #36 (playable auction), #37–#43 (franchise/culture/context capabilities) and #44 (dependency security maintenance). These are merged into main. Future phases in this document remain planned until their acceptance criteria are met.  
 **Scope:** Engine-first foundation for a multi-agent, adaptive IPL franchise simulation  
 **Related baseline:** [Auction rules and valuation research](./AUCTION_RULES_AND_VALUATION.md)
 
@@ -270,3 +270,10 @@ Detailed contracts, conceptual interfaces, implementation steps, testing strateg
 ## 11. Definition of done for the engine-first programme
 
 The engine is ready for a full auction UI only when a headless multi-franchise auction can complete under a sourced season ruleset, all invariants pass, player values expose evidence and uncertainty, franchise decisions are distinct and explainable, simulations are reproducible, and learning is demonstrably better than a frozen baseline on held-out scenarios. Until then, UI work is limited to fixes needed to keep the prototype usable.
+
+
+## 12. Implementation checkpoint (2026-12-08)
+
+PRs #43 and #44 are merged. The venue-context slice is integrated with 2026 schedule-backed venue identities and deterministic samples from neutral broad priors; historical pitch calibration remains deferred. The dependency fix pins patched glob/minimatch release lines; PR workflow #437 reported zero vulnerabilities and passed the complete current quality suite.
+
+The next work is not another broad AI/ML layer. First close remaining data/compatibility gaps (scorecard spot-check breadth, rain-shortened matches, transfers and career-save migration). Then harden the existing auction against verified season-specific rules. Build a calibrated deterministic match/season simulator before implementing policy learning. Existing franchise agents remain deterministic heuristic baselines; no trained model or automatic learning loop is claimed.
