@@ -154,6 +154,27 @@ describe("career save compatibility", () => {
     expect(classifyCareerSave(raw).kind).toBe("INVALID");
   });
 
+  it("rejects invalid envelope metadata without attempting a migration", () => {
+    expect(classifyCareerSave(save(0))).toEqual({ kind: "INVALID" });
+    expect(classifyCareerSave(save(-1))).toEqual({ kind: "INVALID" });
+    expect(classifyCareerSave(save(3, { updatedAt: "not-a-date" })).kind).toBe("INVALID");
+    expect(classifyCareerSave(save(3, { engineVersion: " " })).kind).toBe("INVALID");
+  });
+
+  it("preserves a future-version record without normalizing its payload", () => {
+    const future = save(5, { state: { futureOnlyField: { value: "keep-me" } } });
+    const before = structuredClone(future);
+    expect(classifyCareerSave(future)).toEqual({ kind: "UNSUPPORTED" });
+    expect(future).toEqual(before);
+  });
+
+  it("migrates schema 3 without mutating the source record", () => {
+    const legacy = save(3);
+    const before = structuredClone(legacy);
+    expect(classifyCareerSave(legacy).kind).toBe("MIGRATED");
+    expect(legacy).toEqual(before);
+  });
+
   it("rejects malformed snapshots without mutating them", () => {
     const raw = save(4, { state: { market: {}, userFranchiseId: "missing" } });
     expect(classifyCareerSave(raw).kind).toBe("INVALID");
