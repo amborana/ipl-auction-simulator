@@ -87,3 +87,8 @@ PR #38 is merged with selectable governance models and explicit decision rights.
 3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
 4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
 5. Keep all feature PRs on the mandatory 100% BDD, 100% Selenium in-scope workflow, 100% critical-domain unit coverage, integration/simulation, build and review DoD.
+
+
+## Career-save compatibility work in progress (2026-12-08)
+
+Issue #45 tracks the next compatibility slice on branch `test/career-save-compatibility`. The implementation adds stricter save-envelope timestamp/schema validation, schema 3 → 4 and future-version preservation tests, IndexedDB v1 → v2 data-preservation coverage, a real browser startup recovery journey, BDD traceability and documentation correction. This work is in a draft PR and must not be marked Done until all CI gates pass. Database version 2 adds the auction object store while preserving career records.
