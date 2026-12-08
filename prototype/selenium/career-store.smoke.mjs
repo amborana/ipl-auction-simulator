@@ -23,13 +23,15 @@ try {
   assert.equal(await output.getAttribute("data-status"), "upgraded", await output.getText());
   assert.equal(await output.getText(), "CAREER_DB_UPGRADE_OK");
   await driver.get(baseUrl + "?mode=write");
-  await driver.wait(async () => ["saved", "failed"].includes(await output.getAttribute("data-status")), 15_000);
-  assert.equal(await output.getAttribute("data-status"), "saved", await output.getText());
-  assert.equal(await output.getText(), "CAREER_SAVE_WRITTEN");
+  const writeOutput = await driver.wait(until.elementLocated(By.id("result")), 15_000);
+  await driver.wait(async () => ["saved", "failed"].includes(await writeOutput.getAttribute("data-status")), 15_000);
+  assert.equal(await writeOutput.getAttribute("data-status"), "saved", await writeOutput.getText());
+  assert.equal(await writeOutput.getText(), "CAREER_SAVE_WRITTEN");
   await driver.get(baseUrl + "?mode=verify");
-  await driver.wait(async () => ["verified", "failed"].includes(await output.getAttribute("data-status")), 15_000);
-  assert.equal(await output.getAttribute("data-status"), "verified", await output.getText());
-  assert.equal(await output.getText(), "CAREER_STORE_SELENIUM_OK");
+  const verifyOutput = await driver.wait(until.elementLocated(By.id("result")), 15_000);
+  await driver.wait(async () => ["verified", "failed"].includes(await verifyOutput.getAttribute("data-status")), 15_000);
+  assert.equal(await verifyOutput.getAttribute("data-status"), "verified", await verifyOutput.getText());
+  assert.equal(await verifyOutput.getText(), "CAREER_STORE_SELENIUM_OK");
   console.log("Selenium passed: v1→v2 database upgrade, career preservation, cross-navigation load, list and delete.");
 } finally {
   if (driver) await driver.quit();
