@@ -302,6 +302,88 @@ describe("career save compatibility", () => {
     }
   });
 
+
+  it("rejects every invalid franchise and player identity or scoring boundary", () => {
+    const franchiseMutations: Array<(team: Record<string, any>) => void> = [
+      team => { team.id = "wrong-id"; },
+      team => { team.displayName = " "; },
+      team => { team.purseLakhs = -1; },
+      team => { team.rosterLimit = 0; },
+      team => { team.signedPlayerIds = "not-an-array"; },
+      team => { team.signedPlayerIds = ["player-1", "player-1"]; },
+      team => { team.prestigeBps = 10001; },
+      team => { team.roleOpportunityBps = null; },
+      team => { team.cultureFitBpsByPlayerId = []; },
+    ];
+    for (const mutate of franchiseMutations) {
+      const raw = save(4);
+      mutate(raw.state.market.franchises["chennai-super-kings"] as Record<string, any>);
+      expect(classifyCareerSave(raw).kind).toBe("INVALID");
+    }
+
+    const playerMutations: Array<(player: Record<string, any>) => void> = [
+      player => { player.id = "wrong-id"; },
+      player => { player.displayName = ""; },
+      player => { player.role = "UNKNOWN"; },
+      player => { player.minimumSalaryLakhs = -1; },
+      player => { player.expectedSalaryLakhs = 0; },
+      player => { player.minimumSalaryLakhs = 2100; },
+      player => { player.expectedSalaryLakhs = 2100; },
+      player => { player.preferredContractYears = 0; },
+      player => { player.preferredContractYears = 4; },
+      player => { player.salaryWeightBps = -1; },
+    ];
+    for (const mutate of playerMutations) {
+      const raw = save(4);
+      mutate(raw.state.market.players["player-1"] as Record<string, any>);
+      expect(classifyCareerSave(raw).kind).toBe("INVALID");
+    }
+
+    const missingAssignedPlayer = save(4);
+    missingAssignedPlayer.state.market.franchises["chennai-super-kings"].signedPlayerIds = ["missing"];
+    expect(classifyCareerSave(missingAssignedPlayer).kind).toBe("INVALID");
+  });
+
+  it("rejects invalid market rules, phase and simulation flags", () => {
+    const mutations: Array<(market: Record<string, any>) => void> = [
+      market => { market.round = -1; },
+      market => { market.phase = "PAUSED"; },
+      market => { market.customPlayerCreated = "yes"; },
+      market => { market.rules.maxSigningsPerFranchise = -1; },
+      market => { market.rules.maxContractYears = 0; },
+      market => { market.rules.maximumOfferLakhs = 0; },
+      market => { market.rules.offerLifetimeRounds = 0; },
+      market => { market.rules.minimumOfferLakhs = 2001; },
+      market => { market.rules.maximumPlayerAttribute = 0; },
+      market => { market.rules.allowCustomPlayer = 1; },
+      market => { market.venueContext = {}; },
+    ];
+    for (const mutate of mutations) {
+      const raw = save(4);
+      mutate(raw.state.market as Record<string, any>);
+      expect(classifyCareerSave(raw).kind).toBe("INVALID");
+    }
+  });
+
+  it("rejects invalid career snapshot references, modes, seasons and initial purse", () => {
+    const mutations: Array<(state: Record<string, any>) => void> = [
+      state => { state.userFranchiseId = "missing"; },
+      state => { state.selectedPlayerId = "missing"; },
+      state => { state.seasonYear = 2007; },
+      state => { state.franchiseMode = "UNKNOWN"; },
+      state => { state.replacedFranchiseId = 42; },
+      state => { state.initialPurseLakhs = 0; },
+    ];
+    for (const mutate of mutations) {
+      const raw = save(4);
+      mutate(raw.state as Record<string, any>);
+      expect(classifyCareerSave(raw).kind).toBe("INVALID");
+    }
+    const emptySelection = save(4);
+    emptySelection.state.selectedPlayerId = "";
+    expect(classifyCareerSave(emptySelection).kind).toBe("CURRENT");
+  });
+
   it("rejects malformed snapshots without mutating them", () => {
     const raw = save(4, { state: { market: {}, userFranchiseId: "missing" } });
     expect(classifyCareerSave(raw).kind).toBe("INVALID");
