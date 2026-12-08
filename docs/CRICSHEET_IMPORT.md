@@ -49,3 +49,27 @@ The quality-gate workflow imports the Cricsheet archive before typechecking, run
 ## Validation
 
 The importer is a deterministic aggregation pipeline. The one-command import runs two independent scorecard regressions. IPL 2025 Match 1 (KKR v RCB) checks both team totals, four batter runs/balls-faced lines, and two bowling figures against the [official IPL match report](https://www.iplt20.com/news/article/tata-ipl-2025-match-01-kkr-v-rcb-match-report). The IPL 2024 Final (KKR v SRH) checks both team totals, wickets, and Venkatesh Iyer/Rahmanullah Gurbaz batting figures against the [official IPL final report](https://www.iplt20.com/news/article/tata-ipl-2024-final-kkr-vs-srh-match-report). These are focused regression checks, not a substitute for broad multi-season scorecard validation. Before treating the generated file as a production release, compare additional player-season totals and best bowling figures against official scorecards, especially seasons with rain-shortened matches, player transfers, impact substitutes and incomplete source coverage. The output `coverage` field is authoritative for which seasons were actually present in the archive. The player pool represents season participants, not an official auction-registration or free-agent list; auction eligibility and retained-player status require separate season-specific official data.
+
+
+## Expanded official scorecard regression matrix
+
+The importer now runs additional official regressions after generating season data:
+
+| Season / fixture | Official outcome | Assertions |
+|---|---|---|
+| 2018 RR v DD (11 Apr) | RR 153/5 in 17.5 overs; DD 60/4 in 6 overs; DLS target 71 | Innings runs, wickets, legal balls, Rahane/Samson/Pant runs, Laughlin and Nadeem bowling runs/wickets |
+| 2019 RCB v RR (30 Apr) | RCB 62/7 in 5 overs; RR 41/1 in 3.2 overs; no result | Innings runs, wickets, legal balls, Kohli/Samson runs, Gopal and Thomas bowling runs/wickets |
+| 2024 KKR v SRH Final | Full-innings final | Team totals, wickets and selected batter lines |
+| 2025 KKR v RCB Match 1 | Full-innings opening match | Team totals, wickets, selected batter lines and bowling figures |
+
+Official rain-match sources: [IPL 2018 RR v DD](https://www.iplt20.com/news/article/report-m06-rr-vs-dd) and [IPL 2019 RCB v RR](https://www.iplt20.com/news/article/match-report-m49-rcb-vs-rr). The validation deliberately does not attempt to recalculate DLS targets; it verifies the Cricsheet innings data against the official reported result. An abandoned/no-result fixture is still validated as an innings record, not treated as a completed match.
+
+### Trade and replacement attribution
+
+The official [Hardik Pandya and Cameron Green trade notice](https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb) is used to reconcile season-scoped records: Hardik's 2022 Gujarat Titans record remains separate from his 2023 Mumbai Indians record; Cameron Green's 2023 record belongs to Royal Challengers Bangalore. The audit fails closed if those expected player-season records are missing or attributed to a different franchise. This is a **pre-season trade across seasons**, not evidence that either player represented two franchises during one season.
+
+Official replacement notices are not treated as proof of match appearances. For example, IPL replacement announcements for 2023 identify replacement contracts, but the scorecard importer must still derive team membership from the match files. No in-season multi-franchise appearance has been asserted without an official match-level record. A replacement who never appears in a Cricsheet match remains a roster/registration fact, not a player-season statistics record.
+
+### Scope and browser testing
+
+This is a headless import/audit pipeline. It changes no UI, browser interaction, or user-facing workflow; therefore Selenium coverage is not applicable to this scope. The existing application Selenium and Playwright suites remain mandatory CI gates and continue to run unchanged. The importer, official fixture selection, and reconciliation are exercised through Node unit/integration tests and the CI import job.
