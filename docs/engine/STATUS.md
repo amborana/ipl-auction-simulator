@@ -18,12 +18,13 @@ Documentation being written does not mean the corresponding software component i
 
 | ID | Component | Status | Evidence / next step |
 |---|---|---|---|
-| ENG-01 | Auction kernel and rules | Implemented baseline | PR #33: versioned transitions, fail-closed eligibility, purse/squad constraints and replay. Extend official increment bands, retention/RTM, timing, ties and withdrawals from verified rules |
+| ENG-01 | Auction kernel and rules | Implemented baseline; trading requirements added, implementation not started | PR #33: versioned transitions, fail-closed eligibility, purse/squad constraints and replay. Extend official increment bands, retention/RTM, timing, ties and withdrawals from verified rules. Franchise trading is a separate planned domain service; see ENG-07 |
 | ENG-02 | Player data and valuation | Implemented baseline; identity review incomplete | PR #28/#34/#35: season stats, confidence-aware simulated valuation and official 2027 register importer. Manually reconcile 259 unresolved identities |
 | ENG-03 | Franchise agents and bidding | Deterministic baseline + public opponent reports | PR #34: independent strategy profiles and kernel-validated bids; PR #42 adds public-event-only opponent tendencies and confidence ranges. Private rival strategy remains inaccessible |
 | ENG-04 | Franchise identity and context | Partial: 2026 venue registry + neutral pitch prior scaffold | PR #43 merged: official schedule-backed venue identities, explicit city-only ambiguity and deterministic seeded samples. Historical venue priors and evidence-backed coaching context remain future work |
 | ENG-05 | Learning and strategic memory | Foundation; no policy training | PR #32: simulated experience contracts, reward and paired holdout evaluation. PR #42's descriptive public reports are not a training loop. Add idempotent experience persistence and a real update algorithm only after simulation baselines are trustworthy |
 | ENG-06 | Auction and season simulation | Implemented auction-level baseline; match/season not started | PR #34: deterministic ten-franchise auction orchestration. Build and calibrate a match/season simulator before RL |
+| ENG-07 | Franchise trading and transfer engine | Requirements defined; implementation not started | Cash transfers, one-for-one swaps, multi-player/player-plus-cash packages, season-specific windows, atomic roster/contract/ledger updates, AI negotiation and trading UI. Must fail closed on unverified rules; see AI_AUCTION_ENGINE_PLAN.md §12 and engine/01-auction-kernel.md §11 |
 
 ## Quality engineering agents
 
