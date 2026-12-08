@@ -49,3 +49,8 @@ Agent profile files live in .github/agents/. Profiles are instructions, not proo
 - PR #44 merged on 2026-12-08; transitive `glob` and `minimatch` overrides remove the moderate advisories. PR CI run #437 reported zero vulnerabilities.
 - The full PR validation also passed 260 unit/integration tests, 22 BDD scenarios/120 steps, 100% coverage, Selenium, browser E2E, Windows smoke, typecheck and build.
 - Next: broaden source-backed scorecard/data validation; review save migration compatibility; harden auction-rule fidelity; then build calibrated match/season simulation. Do not start policy training before the simulation/evaluation gates.
+
+
+## Career-save compatibility work in progress (2026-12-08)
+
+Issue #45 tracks the next compatibility slice on branch `test/career-save-compatibility`. The implementation adds stricter save-envelope timestamp/schema validation, schema 3 → 4 and future-version preservation tests, IndexedDB v1 → v2 data-preservation coverage, a real browser startup recovery journey, BDD traceability and documentation correction. This work is in a draft PR and must not be marked Done until all CI gates pass. Database version 2 adds the auction object store while preserving career records.
