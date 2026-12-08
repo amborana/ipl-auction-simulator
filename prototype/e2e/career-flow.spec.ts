@@ -76,4 +76,22 @@ test("preserves an unsupported future career save without rewriting it", async (
   expect(persisted.schemaVersion).toBe(99);
   expect(persisted.state.futurePayload.marker).toBe("must-remain-untouched");
   expect(Number.isFinite(Date.parse(persisted.updatedAt))).toBe(true);
+
+  await page.getByRole("button", { name: /Create career/ }).click();
+  await expect(page.getByTestId("franchise-culture")).toBeVisible();
+  const afterNewCareer = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise<any>((resolve, reject) => {
+      const request = db.transaction("careers", "readonly").objectStore("careers").get("future-schema-career");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return record;
+  });
+  expect(afterNewCareer).toEqual(persisted);
 });
