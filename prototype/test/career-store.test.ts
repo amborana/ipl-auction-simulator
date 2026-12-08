@@ -43,6 +43,44 @@ describe("IndexedDbCareerStore integration", () => {
     });
   });
 
+  it("upgrades a version-1 database without losing career records", async () => {
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase("ipl-franchise-manager");
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error ?? new Error("Could not reset test database"));
+      request.onblocked = () => reject(new Error("Database reset was blocked"));
+    });
+
+    const legacyRecord = {
+      id: "legacy-v1-career", schemaVersion: 1, engineVersion: "0.1.0",
+      updatedAt: "2025-01-01T00:00:00.000Z",
+      state: { purseLakhs: 12_000, signedPlayerIds: ["p-legacy"] },
+    };
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("careers", { keyPath: "id" });
+      request.onerror = () => reject(request.error ?? new Error("Could not create version-1 database"));
+      request.onsuccess = () => {
+        const db = request.result;
+        const transaction = db.transaction("careers", "readwrite");
+        transaction.objectStore("careers").put(legacyRecord);
+        transaction.oncomplete = () => { db.close(); resolve(); };
+        transaction.onerror = () => reject(transaction.error ?? new Error("Could not seed legacy career"));
+      };
+    });
+
+    expect(await store.load("legacy-v1-career")).toEqual(legacyRecord);
+    const upgraded = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error ?? new Error("Could not inspect upgraded database"));
+    });
+    expect(upgraded.version).toBe(2);
+    expect(upgraded.objectStoreNames.contains("careers")).toBe(true);
+    expect(upgraded.objectStoreNames.contains("auctions")).toBe(true);
+    upgraded.close();
+  });
+
   it("fails clearly when IndexedDB is unavailable", async () => {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
     Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: undefined });
