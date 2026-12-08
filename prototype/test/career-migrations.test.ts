@@ -252,7 +252,7 @@ describe("career save compatibility", () => {
       (offer) => { offer.createdRound = -1; },
       (offer) => { offer.expiresAtRound = -1; },
       (offer) => { offer.createdRound = 1; },
-      (offer) => { offer.expiresAtRound = 0; },
+      (offer, raw) => { raw.state.market.round = 2; offer.createdRound = 2; offer.expiresAtRound = 1; },
       (offer) => { offer.counterRounds = 3; },
       (offer) => { offer.terms = {}; },
       (offer) => { offer.counterTerms = {}; },
