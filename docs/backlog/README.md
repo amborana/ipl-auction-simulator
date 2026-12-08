@@ -34,3 +34,16 @@ The engine programme epic is [GitHub issue #29](https://github.com/amborana/ipl-
 - Design and implement a calibrated deterministic match/season simulator before any trainable-policy work.
 
 GitHub Issues remain the operational backlog. A merged PR does not automatically mean every older issue's acceptance checklist is complete: each linked story must be reconciled against its own acceptance criteria and CI evidence before it is closed. For every future feature PR, update the linked story/epic, project status, engine status and PR register in the same delivery cycle; do not mark a story Done solely because code was merged.
+
+
+## Five-target Gate 0 execution checkpoint — 2026-12-08
+
+See [Gate 0 execution tracker](../GATE_0_EXECUTION_TRACKER.md) for the evidence-backed target sequence, blockers and exit criteria.
+
+1. Issue #47 / PR #48: 4/4 latest CI jobs passed, but PR remains open/unmerged, behind main and not mergeable; dedicated BDD and isolated critical-helper coverage are still gaps.
+2. PR #46: both queried runs passed 4/4 jobs, but the PR remains open/unmerged and needs review/base synchronization.
+3. IPL 2027 register: 259 of 282 identities remain unresolved for manual evidence-based review.
+4. Season-specific auction rule matrix: research and implementation remain pending; do not encode assumptions as official rules.
+5. Deterministic match/season simulation: design, calibration data and held-out validation remain prerequisites.
+
+This checkpoint is not a declaration that any of the five targets is complete. Do not merge without explicit user authorization.
