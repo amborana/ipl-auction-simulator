@@ -341,7 +341,7 @@ describe("career save compatibility", () => {
     }
 
     const missingAssignedPlayer = save(4);
-    missingAssignedPlayer.state.market.franchises["chennai-super-kings"].signedPlayerIds = ["missing"];
+    (missingAssignedPlayer.state.market.franchises["chennai-super-kings"] as Record<string, any>).signedPlayerIds = ["missing"];
     expect(classifyCareerSave(missingAssignedPlayer).kind).toBe("INVALID");
   });
 
