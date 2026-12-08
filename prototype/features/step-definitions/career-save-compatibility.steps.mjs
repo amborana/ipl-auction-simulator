@@ -82,3 +82,52 @@ Then("the existing career and both object stores are preserved", function () {
   assert.equal(this.upgradedDatabase.objectStoreNames.contains("auctions"), true);
   this.upgradedDatabase.close();
 });
+
+Given("a valid current schema 4 career save with its initial purse", function () {
+  this.currentCareer = validCareerSave(4);
+  this.currentCareer.state.initialPurseLakhs = 13000;
+  this.currentBefore = structuredClone(this.currentCareer);
+});
+Then("it is accepted as current with its original initial purse", function () {
+  assert.equal(this.migrationResult.kind, "CURRENT");
+  assert.equal(this.migrationResult.save.state.initialPurseLakhs, 13000);
+  assert.deepEqual(this.currentCareer, this.currentBefore);
+});
+
+Given("a schema 3 career save with an invalid update timestamp", function () {
+  this.invalidCareer = validCareerSave(3);
+  this.invalidCareer.updatedAt = "not-a-date";
+  this.invalidBefore = structuredClone(this.invalidCareer);
+});
+Then("it is rejected as invalid without changing the source record", function () {
+  assert.equal(this.migrationResult.kind, "INVALID");
+  assert.deepEqual(this.invalidCareer, this.invalidBefore);
+});
+
+Given("a legacy schema 1 fictional demo save", function () {
+  this.legacyDemo = validCareerSave(1);
+  this.legacyDemo.state = { fictionalDemo: true };
+  this.legacyDemoBefore = structuredClone(this.legacyDemo);
+});
+Then("it is classified as legacy demo without changing the source record", function () {
+  assert.equal(this.migrationResult.kind, "LEGACY_DEMO");
+  assert.deepEqual(this.legacyDemo, this.legacyDemoBefore);
+});
+
+Given("a future schema career save persisted in IndexedDB", async function () {
+  this.futureStore = new IndexedDbCareerStore();
+  this.futurePersisted = validCareerSave(5);
+  this.futurePersisted.id = "bdd-future-save";
+  this.futurePersisted.state = { futurePayload: { preserve: ["unknown", 5] } };
+  await this.futureStore.delete(this.futurePersisted.id);
+  await this.futureStore.save(this.futurePersisted);
+});
+When("the future schema career save is classified and reloaded", async function () {
+  this.futureStoredBefore = await this.futureStore.load("bdd-future-save");
+  this.futureStoredResult = classifyCareerSave(this.futureStoredBefore);
+  this.futureStoredAfter = await this.futureStore.load("bdd-future-save");
+});
+Then("it remains unsupported and its stored payload is unchanged", function () {
+  assert.equal(this.futureStoredResult.kind, "UNSUPPORTED");
+  assert.deepEqual(this.futureStoredAfter, this.futureStoredBefore);
+});
