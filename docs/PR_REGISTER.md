@@ -33,4 +33,4 @@ All future feature PRs must satisfy the project Definition of Done: 100% BDD acc
 
 ## Active work
 
-- Issue #45 / PR pending: career-save compatibility, v1 → v2 IndexedDB upgrade preservation and unsupported future-save recovery. Keep draft until all BDD, Selenium, unit, integration, E2E, coverage, typecheck and build gates pass.
+- Issue #45 / PR #46: career-save compatibility, v1 → v2 IndexedDB upgrade preservation and unsupported future-save recovery. Keep draft until all BDD, Selenium, unit, integration, E2E, coverage, typecheck and build gates pass.
