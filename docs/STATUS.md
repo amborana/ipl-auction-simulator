@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-08  
 **Overall status:** Foundation work, official IPL 2027 register ingestion and Phase 1 playable auction are merged into `main`.  
 **Product mode:** Internal, non-commercial development. External distribution remains gated by data, likeness, branding and redistribution rights review.
 
@@ -27,7 +27,7 @@ All implementation merges were performed in dependency order with merge commits.
 
 Phase 1 PR #36 is merged. Its 15 acceptance criteria, executable BDD suite, Selenium browser journeys, 100% critical-domain coverage gates and Playwright accessibility/responsive checks are integrated into `main`.
 
-PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #36 are integrated.
+PR #17 was superseded by #23 and is closed as merged through ancestry. All currently tracked implementation PRs through #44 are integrated.
 
 ## Engineering boundaries
 
@@ -70,4 +70,20 @@ PR #17 was superseded by #23 and is closed as merged through ancestry. All curre
 
 PR #37 is merged. It adds five explicitly simulated culture archetypes, deterministic rival profile assignment, player-market fit scoring and culture-driven auction strategy parameters. The user's selected archetype is stored in the existing local career save. Existing saves without a profile remain supported through a neutral fallback.
 
-PR #38 is merged with selectable governance models and explicit decision rights. PR #39 is merged with fictional specialist staff hiring, multi-season contracts, separate budgets and governance-authorized hiring. PR #40 is merged with simulated morale, relationships, team meetings and mediation. PR #41 is merged with simulated player skill/potential profiles, deterministic coach-assisted training, fatigue trade-offs and persisted session history. PR #42 is merged with uncertainty-aware rival reports reconstructed only from public auction bids and passes, with save/restore through the existing command log. PR #43 is in progress on feat/seasonal-venue-context: a provenance-backed 2026 venue registry, explicit city-only identity handling and seeded pitch samples from neutral broad priors.
+PR #38 is merged with selectable governance models and explicit decision rights. PR #39 is merged with fictional specialist staff hiring, multi-season contracts, separate budgets and governance-authorized hiring. PR #40 is merged with simulated morale, relationships, team meetings and mediation. PR #41 is merged with simulated player skill/potential profiles, deterministic coach-assisted training, fatigue trade-offs and persisted session history. PR #42 is merged with uncertainty-aware rival reports reconstructed only from public auction bids and passes, with save/restore through the existing command log. PR #43 is merged: a provenance-backed 2026 venue registry, explicit city-only identity handling and seeded pitch samples from neutral broad priors. PR #44 is merged and pins patched transitive glob/minimatch versions; its PR CI audit reports zero vulnerabilities.
+
+
+## Phase 2 completion and security maintenance (2026-12-08)
+
+- PR #43 merged as `dd315d403d45349cce06da1b58bddd04831910b4`. The 2026 venue registry and seeded neutral pitch-context scaffold are integrated; historical venue calibration remains out of scope until validated match samples exist.
+- PR #44 merged as `312b0e5ac7bf6e6c9fb9be10daa6406a9b800e1d`. Transitive `glob` and `minimatch` are pinned to patched release lines. PR workflow #437 reported **0 dependency vulnerabilities**.
+- PR #44 validation: 260/260 unit/integration tests; 22/22 BDD scenarios and 120/120 steps; 100% statements/branches/functions/lines; all three Selenium workflows; Playwright E2E 4/4; Windows smoke; typecheck and production build passed.
+- No post-merge push workflow was returned for the merge commit; the evidence above is from the passing PR workflow.
+
+## Next execution priorities
+
+1. Close remaining Gate 0 data/compatibility gaps: broader official-scorecard spot checks (including rain-shortened matches and transfers) and career-save migration compatibility across supported schema versions.
+2. Complete evidence-based manual reconciliation of the 259 unresolved IPL 2027 register identities; do not fuzzy-match or infer missing facts.
+3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
+4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
+5. Keep all feature PRs on the mandatory 100% BDD, 100% Selenium in-scope workflow, 100% critical-domain unit coverage, integration/simulation, build and review DoD.
