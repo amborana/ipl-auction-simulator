@@ -34,3 +34,8 @@ The engine programme epic is [GitHub issue #29](https://github.com/amborana/ipl-
 - Design and implement a calibrated deterministic match/season simulator before any trainable-policy work.
 
 GitHub Issues remain the operational backlog. A merged PR does not automatically mean every older issue's acceptance checklist is complete: each linked story must be reconciled against its own acceptance criteria and CI evidence before it is closed. For every future feature PR, update the linked story/epic, project status, engine status and PR register in the same delivery cycle; do not mark a story Done solely because code was merged.
+
+
+## IPL-017 — Career-save compatibility and safe migrations
+
+[GitHub issue #45](https://github.com/amborana/ipl-auction-simulator/issues/45). Verify schema 3 → 4 migration, preserve legacy and unknown/future saves, prove IndexedDB v1 → v2 upgrade data retention, and test startup recovery. Do not mark complete until BDD, unit/integration, Selenium, Playwright, coverage, typecheck, build and review pass.
