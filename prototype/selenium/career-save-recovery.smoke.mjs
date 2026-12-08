@@ -20,7 +20,12 @@ try {
     catch (error) { lastError = error; await new Promise(resolve => setTimeout(resolve, 500)); }
   }
   if (!loaded) throw lastError ?? new Error("Vite server did not become available");
-  await driver.wait(until.urlIs(baseUrl), 15_000);
+  try {
+    await driver.wait(until.urlIs(baseUrl), 15_000);
+  } catch {
+    throw new Error("Seed fixture did not redirect to the app. Current URL: " + await driver.getCurrentUrl() +
+      " Page text: " + (await driver.findElement(By.css("body")).getText()));
+  }
   const body = await driver.wait(until.elementLocated(By.css("body")), 15_000);
   await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
   const persisted = await driver.executeAsyncScript((done) => {
