@@ -110,7 +110,7 @@ When("the auctioneer withdraws the lot", function () {
   this.last = applyAuctionCommand(this.state, { type: "WITHDRAW_LOT", expectedVersion: this.state.version });
   if (this.last.accepted) this.state = this.last.state;
 });
-When("franchise {word} nominates the player as an accelerated lot", function () {
+When("franchise {word} nominates the player as an accelerated lot", function (franchiseId) {
   this.last = applyAuctionCommand(this.state, { type: "NOMINATE", playerId: "player-1", accelerated: true, expectedVersion: this.state.version });
   if (this.last.accepted) this.state = this.last.state;
 });
@@ -195,7 +195,10 @@ When("the auction snapshot is saved and restored", async function () {
   this.restoredAuctionState = snapshot.state.state;
 });
 Then("the restored auction matches the current state", function () {
-  assert.deepEqual(this.restoredAuctionState, this.state);
+  // IndexedDB structured cloning restores plain objects; the kernel deliberately
+  // uses null-prototype dictionaries for keyed state. Compare persisted data,
+  // not the in-memory dictionary prototypes.
+  assert.deepEqual(JSON.parse(JSON.stringify(this.restoredAuctionState)), JSON.parse(JSON.stringify(this.state)));
 });
 
 Given("an auction with nine differentiated rival strategies", function () {
