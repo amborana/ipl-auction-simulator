@@ -37,7 +37,7 @@ try {
     };
   }, futureSave);
   await driver.navigate().refresh();
-  const body = await driver.findElement(By.css("body"));
+  const body = await driver.wait(until.elementLocated(By.css("body")), 15_000);
   await driver.wait(async () => (await body.getText()).includes("newer or unsupported version"), 15_000);
   const persisted = await driver.executeAsyncScript((done) => {
     const request = indexedDB.open("ipl-franchise-manager");
