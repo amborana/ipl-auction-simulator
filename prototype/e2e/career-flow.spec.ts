@@ -47,6 +47,17 @@ test("keeps the career setup usable on a narrow mobile viewport", async ({ page 
 test("preserves an unsupported future career save without rewriting it", async ({ page }) => {
   await page.goto("/selenium/career-save-seed.html");
   await page.waitForURL("http://127.0.0.1:4173/");
+  const adapterState = await page.evaluate(async () => {
+    const [{ IndexedDbCareerStore }, { classifyCareerSave }] = await Promise.all([
+      import("/src/career-store.ts"), import("/src/career-migrations.ts"),
+    ]);
+    const store = new IndexedDbCareerStore();
+    const records = await store.list();
+    const loaded = await store.load("future-schema-career");
+    return { records, loaded, classification: loaded ? classifyCareerSave(loaded).kind : null };
+  });
+  expect(adapterState.records.some(item => item.id === "future-schema-career")).toBe(true);
+  expect(adapterState.classification).toBe("UNSUPPORTED");
   await expect(page.getByText(/newer or unsupported version/i)).toBeVisible({ timeout: 15000 });
   const persisted = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
