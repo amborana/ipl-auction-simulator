@@ -38,4 +38,4 @@ GitHub Issues remain the operational backlog. A merged PR does not automatically
 
 ## IPL-017 — Career-save compatibility and safe migrations
 
-[GitHub issue #45](https://github.com/amborana/ipl-auction-simulator/issues/45). Verify schema 3 → 4 migration, preserve legacy and unknown/future saves, prove IndexedDB v1 → v2 upgrade data retention, and test startup recovery. Do not mark complete until BDD, unit/integration, Selenium, Playwright, coverage, typecheck, build and review pass.
+[GitHub issue #45](https://github.com/amborana/ipl-auction-simulator/issues/45). Verify schema 3 → 4 migration, preserve legacy and unknown/future saves, prove IndexedDB v1 → v2 upgrade data retention, and test startup recovery. Implementation and automated validation are complete on PR #46 (run #463: 275 unit/integration tests, 24 BDD scenarios/129 steps, 100% critical coverage, Playwright 5/5, all Selenium journeys, Windows smoke, typecheck/build and zero audit vulnerabilities). Ready for review; keep the issue open until the PR is merged.
