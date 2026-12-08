@@ -42,3 +42,56 @@ test("keeps the career setup usable on a narrow mobile viewport", async ({ page 
   const documentWidth = await page.locator("body").evaluate((element) => element.scrollWidth);
   expect(documentWidth).toBeLessThanOrEqual(390);
 });
+
+
+test("preserves an unsupported future career save without rewriting it", async ({ page }) => {
+  await page.goto("/selenium/career-save-seed.html");
+  await page.waitForURL("http://127.0.0.1:4173/");
+  const adapterState = await page.evaluate(async () => {
+    const [{ IndexedDbCareerStore }, { classifyCareerSave }] = await Promise.all([
+      import("/src/career-store.ts"), import("/src/career-migrations.ts"),
+    ]);
+    const store = new IndexedDbCareerStore();
+    const records = await store.list();
+    const loaded = await store.load("future-schema-career");
+    return { records, loaded, classification: loaded ? classifyCareerSave(loaded).kind : null };
+  });
+  expect(adapterState.records.some(item => item.id === "future-schema-career")).toBe(true);
+  expect(adapterState.classification).toBe("UNSUPPORTED");
+  await expect(page.getByText(/newer or unsupported version/i)).toBeVisible({ timeout: 15000 });
+  const persisted = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise<any>((resolve, reject) => {
+      const request = db.transaction("careers", "readonly").objectStore("careers").get("future-schema-career");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return record;
+  });
+  expect(persisted.schemaVersion).toBe(99);
+  expect(persisted.state.futurePayload.marker).toBe("must-remain-untouched");
+  expect(Number.isFinite(Date.parse(persisted.updatedAt))).toBe(true);
+
+  await page.getByRole("button", { name: /Create career/ }).click();
+  await expect(page.getByTestId("franchise-culture")).toBeVisible();
+  const afterNewCareer = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("ipl-franchise-manager");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise<any>((resolve, reject) => {
+      const request = db.transaction("careers", "readonly").objectStore("careers").get("future-schema-career");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return record;
+  });
+  expect(afterNewCareer).toEqual(persisted);
+});

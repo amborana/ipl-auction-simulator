@@ -22,7 +22,7 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 ## Next planned work
 
-1. Complete remaining data and compatibility gates: additional official scorecard checks, rain-shortened/transfer cases and career-save migration review.
+1. Complete remaining data-quality gates: additional official scorecard checks, rain-shortened matches and transfer edge cases. Career-save compatibility is validated in PR #46 and pending merge.
 2. Manually reconcile unresolved official IPL 2027 register identities; preserve unknowns rather than fuzzy-matching.
 3. Harden auction rules and UI against verified season-specific rules (increment bands, retention/RTM, accelerated rounds, clocks, tie/withdrawal and fee-cap cases).
 4. Design and implement a calibrated match/season simulator with deterministic replay and held-out validation.
@@ -30,3 +30,7 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 All future feature PRs must satisfy the project Definition of Done: 100% BDD acceptance-criteria traceability, 100% Selenium coverage of in-scope user workflows, 100% statement/branch/function/line coverage for critical domain modules, integration/simulation tests, typecheck/build, and code review. Dependency/security maintenance uses applicable audit and regression gates.
 
+
+## Active work
+
+- Issue #45 / PR #46: career-save compatibility, v1 → v2 IndexedDB upgrade preservation and unsupported future-save recovery. All gates passed on run #463; 275 unit/integration tests, 24 BDD scenarios/129 steps, 100% critical coverage, Playwright 5/5, all Selenium journeys, Windows smoke, typecheck/build and zero audit vulnerabilities. Ready for review; not merged pending user approval.

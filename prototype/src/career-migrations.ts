@@ -162,8 +162,9 @@ function isSeasonCareerSnapshot(value: unknown): value is SeasonCareerSnapshot {
 }
 
 export function classifyCareerSave(raw: unknown): CareerSaveLoadResult {
-  if (!isRecord(raw) || !isNonEmptyString(raw.id) || !Number.isInteger(raw.schemaVersion) ||
-      !isNonEmptyString(raw.engineVersion) || !isNonEmptyString(raw.updatedAt) || !isRecord(raw.state)) {
+  if (!isRecord(raw) || !isNonEmptyString(raw.id) || !isSafePositiveInteger(raw.schemaVersion) ||
+      !isNonEmptyString(raw.engineVersion) || !isNonEmptyString(raw.updatedAt) ||
+      !Number.isFinite(Date.parse(raw.updatedAt)) || !isRecord(raw.state)) {
     return { kind: "INVALID" };
   }
   if (raw.schemaVersion === 1) return { kind: "LEGACY_DEMO" };

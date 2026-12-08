@@ -62,3 +62,8 @@ The primary auction dependency stack is #23 → #25 → #28 → #33 → #34 → 
 - **Foundation:** contracts or first slice exist, but acceptance criteria remain incomplete.
 - **Implemented baseline:** working deterministic implementation and automated tests exist; not necessarily production-complete.
 - **Done:** all defined acceptance criteria, data/rights checks and integration gates are complete.
+
+
+## Career-save compatibility validation (2026-12-08)
+
+Issue #45 tracks the next compatibility slice on branch `test/career-save-compatibility`. The implementation adds stricter save-envelope timestamp/schema validation, schema 3 → 4 and future-version preservation tests, IndexedDB v1 → v2 data-preservation coverage, a real browser startup recovery journey, BDD traceability and documentation correction. PR #46 has passed its complete CI workflow and is ready for review, but remains unmerged pending explicit user approval. Database version 2 adds the auction object store while preserving career records. **Validation evidence (2026-12-08, GitHub Actions run #463):** 275/275 unit/integration tests; 24/24 BDD scenarios and 129/129 steps; 100% statements, branches, functions and lines for configured critical modules; Playwright E2E 5/5; all four Selenium browser journeys passed; Windows setup smoke; typecheck; production build; dependency audit reported 0 vulnerabilities.

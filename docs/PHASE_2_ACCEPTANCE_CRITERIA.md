@@ -11,6 +11,8 @@ Every criterion below is required to have executable BDD, unit/property coverage
 | AC-DEV-001 | A signed player receives a simulated development profile; coached training improves the selected skill within potential, tracks fatigue/session limits and persists across save/restore. | `@AC-DEV-001` | `player-development.test.ts` | `career-setup.smoke.mjs` |
 | AC-RIVAL-001 | Rival reports derive bid/pass tendencies, role activity and confidence ranges solely from public accepted auction events; reports rebuild after save/restore and never expose private strategy state. | `@AC-RIVAL-001` | `opponent-intelligence.test.ts` | `auction-room.smoke.mjs` |
 | AC-VENUE-001 | A 2026 career can select a schedule-listed venue; sourced identity, city-only ambiguity, neutral pitch priors and seeded bounded conditions survive career save/restore without inventing venue-specific pitch ratings. | `@AC-VENUE-001` | `venue-context.test.ts` | `career-setup.smoke.mjs` |
+| AC-SAVE-001 | Supported schema-3 saves migrate safely; current saves validate; invalid metadata is rejected; the setup screen shows a recovery notice; legacy and future-version records are preserved and never rewritten, including after starting a new career. | `@AC-SAVE-001` | `career-migrations.test.ts` | `career-save-recovery.smoke.mjs` |
+| AC-SAVE-002 | Existing IndexedDB v1 career records survive upgrade to v2, with both career and auction object stores available after upgrade. | `@AC-SAVE-002` | `career-store.test.ts` | `career-store.smoke.mjs` |
 
 ## Product and evidence boundaries
 
@@ -67,3 +69,12 @@ Every criterion below is required to have executable BDD, unit/property coverage
 - Every venue starts with broad, neutral pitch priors (25–75 on a 0–100 scale), zero venue-specific observations and zero evidence confidence.
 - Generated batting-ease, pace-assistance, spin-assistance and bounce values are deterministic seeded simulation samples, not observed pitch ratings or forecasts.
 - Historical match observations, weather, curator reports, boundary dimensions and match-day deterioration are not inferred or fabricated in this slice.
+
+
+## Career save compatibility boundaries
+
+- The IndexedDB database version and each record's schema version are independent. The database upgrades from v1 to v2 to add the auction object store while preserving the existing career object store and records.
+- Career record schema 3 migrates to schema 4 by recovering the initial purse from the selected franchise's saved purse. Schema 4 is validated as current.
+- Schema 1 remains a legacy fictional demo save and is not auto-converted into a real IPL career.
+- Unknown/future schema records and malformed records are preserved; they are not restored or rewritten by the current client.
+- Migration is non-destructive and must never infer player identity, registration, nationality, or franchise membership.

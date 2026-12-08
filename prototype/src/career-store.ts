@@ -71,7 +71,14 @@ function runTransaction<TResult>(
 ): Promise<TResult> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, mode);
-    const request = operation(transaction.objectStore(storeName));
+    let request: IDBRequest<TResult>;
+    try {
+      request = operation(transaction.objectStore(storeName));
+    } catch (error) {
+      db.close();
+      reject(error);
+      return;
+    }
     let result: TResult | undefined;
     let settled = false;
     const fail = (error: DOMException | Error) => {

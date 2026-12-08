@@ -580,6 +580,7 @@ export default function App() {
 
         <button className="primary" onClick={startCareer}>Create career <span>→</span></button>
       </section>
+      {message && <p className="toast" role="status">{message}</p>}
       <p className="footnote">The 2026 real-player roster is bundled. Historical season pools and complete scorecards become available after the Cricsheet import. Career saves stay in this browser.</p>
       {error && <p className="alert error" role="alert">{error}</p>}
     </main>

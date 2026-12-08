@@ -28,9 +28,14 @@ The engine programme epic is [GitHub issue #29](https://github.com/amborana/ipl-
 
 **Remaining near-term backlog items**
 - Broaden official-scorecard regression coverage across additional seasons, rain-shortened matches and player-transfer edge cases.
-- Complete career-save migration/compatibility review across supported schema versions.
+- [x] Complete career-save migration/compatibility review across supported schema versions (PR #46, validated; pending merge).
 - Manually reconcile the 259 unresolved identities in the official IPL 2027 register; never guess or fuzzy-match.
 - Harden auction behavior against verified season-specific rules, keeping unsupported rules explicitly labelled as simulation assumptions.
 - Design and implement a calibrated deterministic match/season simulator before any trainable-policy work.
 
 GitHub Issues remain the operational backlog. A merged PR does not automatically mean every older issue's acceptance checklist is complete: each linked story must be reconciled against its own acceptance criteria and CI evidence before it is closed. For every future feature PR, update the linked story/epic, project status, engine status and PR register in the same delivery cycle; do not mark a story Done solely because code was merged.
+
+
+## IPL-017 — Career-save compatibility and safe migrations
+
+[GitHub issue #45](https://github.com/amborana/ipl-auction-simulator/issues/45). Verify schema 3 → 4 migration, preserve legacy and unknown/future saves, prove IndexedDB v1 → v2 upgrade data retention, and test startup recovery. Implementation and automated validation are complete on PR #46 (run #463: 275 unit/integration tests, 24 BDD scenarios/129 steps, 100% critical coverage, Playwright 5/5, all Selenium journeys, Windows smoke, typecheck/build and zero audit vulnerabilities). Ready for review; keep the issue open until the PR is merged.
