@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import assert from "node:assert/strict";
 import { Given, When, Then } from "@cucumber/cucumber";
 import { classifyCareerSave } from "../../src/career-migrations.ts";
@@ -39,13 +40,45 @@ Then("it is reported as unsupported without changing its contents", function () 
   assert.equal(this.futureResult.kind, "UNSUPPORTED");
   assert.deepEqual(this.futureCareer, this.futureBefore);
 });
-Given("an IndexedDB version 1 database containing a career", function () {
-  this.databaseUpgradeExpectation = { from: 1, to: 2, recordId: "legacy-v1-career" };
+import { IndexedDbCareerStore } from "../../src/career-store.ts";
+Given("an IndexedDB version 1 database containing a career", async function () {
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase("ipl-franchise-manager");
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error ?? new Error("Could not reset test database"));
+  });
+  const legacy = await new Promise((resolve, reject) => {
+    const request = indexedDB.open("ipl-franchise-manager", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("careers", { keyPath: "id" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Could not create v1 database"));
+  });
+  await new Promise((resolve, reject) => {
+    const transaction = legacy.transaction("careers", "readwrite");
+    transaction.objectStore("careers").put({
+      id: "legacy-v1-career", schemaVersion: 1, engineVersion: "0.1.0",
+      updatedAt: "2025-01-01T00:00:00.000Z", state: { legacy: true },
+    });
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error ?? new Error("Could not seed legacy record"));
+  });
+  legacy.close();
+  this.legacyCareerStore = new IndexedDbCareerStore();
 });
-When("the current career store opens the database", function () { this.databaseUpgradeExpectation.openingStore = "IndexedDbCareerStore"; });
-Then("the database upgrades to version 2", function () { assert.equal(this.databaseUpgradeExpectation.to, 2); });
+When("the current career store opens the database", async function () {
+  this.legacyCareerRecord = await this.legacyCareerStore.load("legacy-v1-career");
+  this.upgradedDatabase = await new Promise((resolve, reject) => {
+    const request = indexedDB.open("ipl-franchise-manager");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Could not inspect upgraded database"));
+  });
+});
+Then("the database upgrades to version 2", function () {
+  assert.equal(this.upgradedDatabase.version, 2);
+});
 Then("the existing career and both object stores are preserved", function () {
-  assert.equal(this.databaseUpgradeExpectation.recordId, "legacy-v1-career");
-  assert.equal(this.databaseUpgradeExpectation.openingStore, "IndexedDbCareerStore");
-  assert.equal(this.databaseUpgradeExpectation.from, 1);
+  assert.equal(this.legacyCareerRecord.state.legacy, true);
+  assert.equal(this.upgradedDatabase.objectStoreNames.contains("careers"), true);
+  assert.equal(this.upgradedDatabase.objectStoreNames.contains("auctions"), true);
+  this.upgradedDatabase.close();
 });
