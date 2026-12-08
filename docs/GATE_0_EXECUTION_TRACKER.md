@@ -1,0 +1,36 @@
+# Gate 0 execution tracker
+
+**Last verified:** 8 December 2026  
+**Repository:** `amborana/ipl-auction-simulator`  
+**Operating rule:** Work in dependency order, one independently reviewable slice at a time. Never merge a PR without explicit user approval. Never mark a quality gate passed without evidence from the final PR head.
+
+## Five active targets
+
+| # | Target | Current evidence | Status / exit condition |
+|---|---|---|---|
+| 1 | Complete Issue #47 / PR #48 official-scorecard validation | PR #48 head `f5959110639236784865cd2e54c222108993eae3`; workflow run [48057584027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48057584027), all four jobs passed. Includes 2018 DLS-shortened and 2019 no-result scorecards, plus 2023→2024 Hardik Pandya and Cameron Green season-scoped trade attribution. | **Blocked / in progress.** Issue #47-specific BDD traceability and isolated 100% unit/branch/function/line coverage for trade reconciliation are not yet evidenced. PR #48 is 19 commits ahead and 3 behind main at the last comparison; GitHub reported mergeability false. Need sync/rebase, close coverage gaps, run final-head CI, review. No merge authorization. |
+| 2 | Integrate career-save migration compatibility (PR #46) | PR #46 head `da3a603320a4d900b909b6937722edf12ccddff6`; runs [48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171), each with four successful jobs. | **Passing CI, not integrated.** PR remains open/unmerged; latest queried metadata reported mergeable false. Review current diff, compare schema migration coverage with supported historical versions, resolve base divergence, rerun CI. No merge authorization. |
+| 3 | Reconcile the 259 unresolved IPL 2027 register identities | Existing register audit records 282 official entries, 23 exact identity matches and 259 unresolved records. | **Not started.** Resolve only with independently sourced identity evidence; record source URL and reviewer rationale per row. No fuzzy matching, name-only inference, or fabricated identifiers. Preserve unresolved records as unresolved. |
+| 4 | Harden season-specific auction rules | Existing docs identify bid increments, retention/RTM, accelerated lots, clocks, tie/withdrawal and fee-cap handling as incomplete or season-dependent. | **Research/design pending.** Build a versioned rules matrix with authoritative source, effective season/date, rule text, interpretation, implementation status and test cases. Unsupported or ambiguous rules must fail closed or remain explicit simulation assumptions. |
+| 5 | Define and validate deterministic match/season simulation vertical slice | Current simulator is not yet a calibrated full match/season simulator; learned/adaptive policy work remains deferred. | **Not started.** Specify deterministic match state/events, ruleset boundaries, data provenance, calibration/holdout split, reproducibility, invariants and evaluation metrics before implementation. Do not claim model accuracy without held-out validation. |
+
+## Global Definition of Done
+
+For every new feature PR:
+- 100% of documented acceptance criteria have executable Gherkin scenarios and traceability.
+- 100% of in-scope browser workflows have Selenium coverage; explicitly document when the slice is headless and why no new browser journey applies.
+- 100% statement, branch, function and line coverage for changed critical domain modules.
+- Integration and deterministic simulation/regression tests pass.
+- Typecheck, production build, Playwright, Selenium, Windows smoke and dependency/security audit pass where configured.
+- Independent code review findings are resolved; docs, linked issue, programme epic, status and PR register are synchronized.
+- All evidence is from the final PR head. A green earlier run is not evidence for a changed head.
+
+## Evidence and execution constraints
+
+The GitHub connector can inspect and modify repository content and trigger CI through pushes. It does not provide a verified local checkout or local execution environment in this session. Therefore source-code changes that require execution must be treated as unverified until the repository CI runs on the exact final commit. Do not infer test results from static inspection.
+
+## Latest checkpoint
+
+- PR #48: open/unmerged; latest verified run #48057584027 has 4/4 jobs successful. Its branch is behind main and needs reconciliation. Existing global BDD/coverage results do not, by themselves, satisfy Issue #47-specific acceptance coverage.
+- PR #46: open/unmerged; both queried runs have 4/4 jobs successful. Mergeability was false at the time queried.
+- No PR has been merged as part of this checkpoint.
