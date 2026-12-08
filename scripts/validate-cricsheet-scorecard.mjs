@@ -235,7 +235,7 @@ expectLine(rr2018.batters, ["Ajinkya Rahane", "AM Rahane"], { runs: 45 }, ["runs
 expectLine(rr2018.batters, ["Sanju Samson", "SV Samson"], { runs: 37 }, ["runs"], "IPL 2018 batting");
 expectLine(dd2018.batters, ["Rishabh Pant", "RR Pant"], { runs: 20 }, ["runs"], "IPL 2018 batting");
 expectLine(rr2018.bowlers, ["Ben Laughlin", "BA Laughlin", "B Laughlin"], { wickets: 2, runs: 20 }, ["wickets", "runs"], "IPL 2018 bowling");
-expectLine(rr2018.bowlers, ["Shahbaz Nadeem", "S Nadeem"], { wickets: 2, runs: 34 }, ["wickets", "runs"], "IPL 2018 bowling");
+expectLine(dd2018.bowlers, ["Shahbaz Nadeem", "S Nadeem"], { wickets: 2, runs: 34 }, ["wickets", "runs"], "IPL 2018 bowling");
 
 const rain2019 = summarizeOfficialRegression(await loadUniqueMatch(
   "2019-04-30", "Royal Challengers Bangalore", "Rajasthan Royals"));
@@ -249,7 +249,7 @@ assertEqual(rr2019.runs, 41, "IPL 2019 RCB v RR RR total");
 assertEqual(rr2019.wickets, 1, "IPL 2019 RCB v RR RR wickets");
 assertEqual(rr2019.legalBalls, 20, "IPL 2019 RCB v RR RR legal balls");
 expectLine(rcb2019.batters, ["Virat Kohli", "V Kohli"], { runs: 25 }, ["runs"], "IPL 2019 batting");
-expectLine(rr2019.batters, "Sanju Samson", { runs: 28 }, ["runs"], "IPL 2019 batting");
+expectLine(rr2019.batters, ["Sanju Samson", "SV Samson"], { runs: 28 }, ["runs"], "IPL 2019 batting");
 expectLine(rr2019.bowlers, ["Shreyas Gopal", "S Gopal"], { wickets: 3, runs: 12 }, ["wickets", "runs"], "IPL 2019 bowling");
 expectLine(rr2019.bowlers, ["Oshane Thomas", "O Thomas"], { wickets: 2, runs: 6 }, ["wickets", "runs"], "IPL 2019 bowling");
 
