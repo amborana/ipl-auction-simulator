@@ -15,6 +15,24 @@ test("parses official player rows, multi-word countries, specialisms and reserve
   assert.deepEqual(players.map((p) => p.classification), ["CAPPED", "ASSOCIATE", "UNCAPPED"]);
   assert.deepEqual(players.map((p) => p.reservePriceLakhs), [200, 50, 30]);
   assert.equal(players[0].registrationId, "ipl-2027-auction-001");
+  assert.equal(players[0].iplAppearances, 0);
+  assert.equal(players[0].identity, undefined);
+  assert.equal(players[1].iplAppearances, null);
+});
+
+
+test("preserves historical IPL appearances and 2026 franchise fields from official rows", () => {
+  const text = [
+    "1 1 BA1 Bevon Jacobs New Zealand 06/05/2002 24 BATTER RHB RIGHT ARM Medium Fast 16 0 Capped 200 Jacobs",
+    "2 1 BA1 Karun Nair India KSCA 06/12/1991 35 BATTER RHB RIGHT ARM Off Spin 10 2 86 DC 2 Capped 75 Nair",
+  ].join("\n");
+  const players = parseAuctionRegisterText(text, { expectedCount: 2 });
+  assert.equal(players[0].iplAppearances, 0);
+  assert.equal(players[0].season2026Team, null);
+  assert.equal(players[0].season2026Appearances, null);
+  assert.equal(players[1].iplAppearances, 86);
+  assert.equal(players[1].season2026Team, "DC");
+  assert.equal(players[1].season2026Appearances, 2);
 });
 
 test("fails closed for missing, duplicate or non-contiguous official serials", () => {
@@ -38,6 +56,8 @@ test("identity reconciliation only auto-links unique exact matches and keeps amb
   ];
   const result = reconcilePlayerIdentities(rows, players);
   assert.deepEqual(result.map((row) => row.identity.status), ["MATCHED_EXACT", "AMBIGUOUS", "REVIEW_REQUIRED"]);
+  const noHistory = reconcilePlayerIdentities([{ listSerial: 4, fullName: "New Player", iplAppearances: 0 }], players);
+  assert.equal(noHistory[0].identity.status, "NO_HISTORICAL_IPL_APPEARANCE");
   const aliased = reconcilePlayerIdentities([rows[2]], players, { "3": "cricsheet-b" });
   assert.equal(aliased[0].identity.status, "MATCHED_ALIAS");
   assert.throws(() => reconcilePlayerIdentities([rows[2]], players, { "3": "missing-id" }), /unknown Cricsheet player ID/);
