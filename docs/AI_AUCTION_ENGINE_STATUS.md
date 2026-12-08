@@ -62,3 +62,10 @@ The primary auction dependency stack is #23 → #25 → #28 → #33 → #34 → 
 - **Foundation:** contracts or first slice exist, but acceptance criteria remain incomplete.
 - **Implemented baseline:** working deterministic implementation and automated tests exist; not necessarily production-complete.
 - **Done:** all defined acceptance criteria, data/rights checks and integration gates are complete.
+
+
+## Validation checkpoint — 8 December 2026
+
+PR #48 adds two official rain-affected scorecard regressions and season-specific trade attribution. The 2023→2024 movements are Hardik Pandya GT→MI and Cameron Green MI→RCB; the reconciliation accepts the historical franchise-name alias Royal Challengers Bangalore / Royal Challengers Bengaluru while preserving Cricsheet's original team label. CI run #48056822727 passed all four jobs, including 9 Node tests, 27 Vitest files, 22 BDD scenarios/120 steps, 100% statement/branch/function/line coverage, Playwright, Selenium, Windows smoke, typecheck, build and zero dependency vulnerabilities. PR #48 is still open and not merged.
+
+The engine remains an implemented deterministic auction baseline with partial cricket rules and no trained ML. The immediate programme focus is finish Gate 0 data/compatibility integration, manually resolve the 259 auction-register identities, then harden verified season-specific auction rules. Calibrated match/season simulation and policy training remain later milestones.
