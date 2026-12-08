@@ -30,3 +30,8 @@ When a schema-3 career is restored, the app writes the normalized schema-4 repre
 
 
 No save migration is allowed to infer historical auction registration, player identity, or franchise membership.
+
+
+## Latest validation (2026-12-08)
+
+PR #46 passed the complete quality workflow on run #463. The career setup screen displays the unsupported/legacy/invalid save recovery notice even when no market is loaded. Playwright and Selenium verify that the future-version record remains unchanged after startup and after the user creates a new career. The full run passed 275 unit/integration tests, 24 BDD scenarios/129 steps, 100% critical-module coverage, Playwright 5/5, all Selenium journeys, Windows smoke, typecheck, production build and dependency audit (0 vulnerabilities). PR #46 remains unmerged pending user approval.
