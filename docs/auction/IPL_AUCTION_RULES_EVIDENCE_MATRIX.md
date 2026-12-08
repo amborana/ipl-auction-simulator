@@ -42,3 +42,6 @@
 6. [IPL — TATA IPL 2027 Player Retentions (18 Nov 2026)](https://www.iplt20.com/news/article/tata-ipl-2027-player-retentions-announced)
 
 This matrix is a research baseline, not proof that the current engine implements all listed rules. Every unresolved item remains explicitly unverified.
+
+
+**Important 2027 ledger distinction:** The official 2027 retention table's franchise-level spend plus remaining purse totals ₹1,300 crore across ten franchises (₹130 crore per franchise on average). This is the auction-purse ledger reflected by that table. It must not be confused with the ₹157 crore 2027 total salary-cap envelope in the 2025–27 regulations, which also includes incremental performance pay and match fees. Model auction purse and total salary-cap components as separate ledgers; do not expose ₹157 crore as the ordinary auction bid purse.
