@@ -154,3 +154,60 @@ A headless auction completes without React; all commands pass central validation
 ## Current implementation evidence (6 December 2026)
 
 PR #33 provides a pure TypeScript kernel with immutable versioned state, fail-closed registration/nationality checks, integer-lakh purse accounting, squad/overseas constraints, nomination/bid/lot-close/completion transitions, event history and deterministic replay. The kernel rejects unknown or unregistered players and keeps official and simulated reserve-price bases distinct. Remaining gaps include season-specific bid-increment ladders, retention/RTM, accelerated lots, auctioneer timing, ties/withdrawals, overseas fee-cap treatment and salary/match-fee rules.
+
+## 11. Franchise trading and transfer requirements (planned; not yet implemented)
+
+Trading is a first-class roster-acquisition lifecycle adjacent to, but separate from, the auction kernel. Do not model a franchise-to-franchise transfer as an auction sale or as an ordinary free-agent pre-auction signing.
+
+### Supported deal structures
+
+The trading domain must represent, validate and negotiate:
+
+- Cash-consideration transfer: one or more players move between franchises with a configured financial consideration, where the selected season's rules permit it.
+- One-for-one player exchange, with or without balancing consideration.
+- Multi-player packages: one or more players can move in each direction as a single deal.
+- Player-plus-cash packages in either direction.
+- Multi-franchise packages only if a ruleset explicitly permits them; otherwise constrain each transaction to the permitted counterparties.
+- Contract assignment/assumption and any permitted salary or fee obligations as distinct from transfer consideration.
+
+Do not assume that every deal type is legal in every IPL season. The ruleset must explicitly define allowed transaction types, consideration types, limits and timing. An unsupported or unverified transaction must fail closed rather than silently execute.
+
+### Trading calendar and lifecycle
+
+The season configuration must define the applicable off-season trading window, retention/release deadlines, auction registration cut-offs, any permitted post-auction or in-season transfer/replacement mechanism, and the trading freeze. These dates and permissions are season- and competition-specific. The simulator's default career timeline is a configurable planning model, not a claim that IPL regulations are identical every year.
+
+A deal progresses through explicit states such as proposed, negotiating, countered, pending player/contract approvals, pending league validation, accepted, committed, rejected, withdrawn, expired and cancelled. Only a fully approved and validated deal may commit. Deadlines, window closure and freeze rules are enforced by the authoritative rules service.
+
+### Domain invariants and atomicity
+
+- A player cannot be contracted/registered to two franchises for the same effective period.
+- All players on both sides, cash consideration, contract obligations, roster slots, overseas limits, registration and purse/financial effects are validated against one consistent pre-transaction snapshot.
+- Multi-player packages commit atomically: either every roster/contract/financial change succeeds or none does.
+- No partial transfer, double-spend, duplicate player assignment or negative purse/ledger balance is possible.
+- Money uses integer-safe units and an append-only, ordered transaction ledger.
+- Transfer consideration, player salary/contract value, auction purse debit and any league fee/fund treatment are separate ledger concepts; never conflate them.
+- Every deal records season/ruleset version, effective date, counterparties, player IDs, contract terms, consideration, approvals, source/provenance, validation results and event sequence.
+- Commands use expected aggregate versions/idempotency keys; retries cannot duplicate a transfer or financial movement.
+- Rejected, expired, withdrawn or invalid deals leave authoritative roster and financial state unchanged.
+- Event replay reconstructs the exact roster, contract and ledger state.
+
+### Negotiation and franchise/player agency
+
+Human and AI franchises may propose, counter, accept, reject, withdraw or let offers expire. Agents evaluate strategic fit, role scarcity, squad balance, player availability, contract duration, salary commitments, cash consideration, opportunity cost, purse/financial constraints and alternative deals. Player consent/preferences and contract approval are explicit policy inputs, not assumed legal requirements; their necessity is configured by the applicable ruleset and simulation mode. Agents must explain recommendations and may decline a financially attractive deal for strategic reasons. No AI action bypasses validation.
+
+### Integration boundaries
+
+The trading service is a separate domain service from the auction kernel. It shares authoritative player identity, franchise roster, contract, season-rules and financial-ledger interfaces. A committed trade updates the canonical squad/contract state and the appropriate financial ledgers; the auction kernel then receives the correct eligible roster and available purse snapshot. The UI and agents cannot directly mutate these records.
+
+### Test and acceptance requirements
+
+- Unit/branch tests for every deal type, state transition, validator and financial calculation.
+- Property tests for conservation/consistency, no duplicate ownership, no negative balances and atomic rollback.
+- BDD scenarios trace every trading acceptance criterion.
+- Selenium coverage for every user-facing trading workflow, including create/edit/counter/approve/reject/withdraw/expiry and multi-player package review.
+- Integration tests across trading, contracts, roster, purse, auction registration and save/restore.
+- Seeded multi-franchise simulation tests for fair deals, strategic rejection, competing offers, deadline behaviour and adversarial/exploit attempts.
+- Event replay, idempotent retry, concurrency/stale-version and failure-injection tests.
+- 100% statements, branches, functions and lines for the changed critical trading-domain modules; all repository quality gates remain mandatory.
+
+Trading remains **planned** until these implementation and evidence gates pass.
