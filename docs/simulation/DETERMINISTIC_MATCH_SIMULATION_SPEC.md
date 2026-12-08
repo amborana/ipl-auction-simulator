@@ -13,7 +13,7 @@ This specification does not claim predictive accuracy, does not implement DLS, a
 
 ## 2. Authority and ruleset versioning
 
-Every simulation input must identify an immutable `rulesetId` and effective season. The initial supported profile is IPL Men 2026 only.
+Every simulation input must identify an immutable `rulesetId` and effective season. The initial supported profile is IPL Men 2026 only. The current implementation profile is `ipl-men-2026` in `prototype/src/domain/cricket/rulesets.ts`; it records **MCC 2017 Code, 3rd Edition (2022)** because IPL 2026 was played before the MCC 4th Edition became effective on 1 October 2026. Do not apply the 4th Edition retroactively to IPL 2026. The current TypeScript ruleset is intentionally a narrow baseline (format, overs, balls per over, bowler limit, powerplay overs and short-pitched limit), not a complete encoding of the full playing conditions.
 
 Primary rule sources:
 - IPL 2026 Match Playing Conditions: https://documents.iplt20.com/bcci/documents/1774265031558_TATA_IPL_2026_Match_Playing_Conditions.pdf
@@ -26,7 +26,7 @@ Rules must be classified as one of:
 3. `SIMULATION_ASSUMPTION`: a deliberate simplification, named and versioned.
 4. `UNSUPPORTED`: input/event cannot be modelled; fail closed rather than silently approximate.
 
-The 2026 IPL playing conditions include season-specific T20 powerplay restrictions and a reduced-overs powerplay table. The four-overseas-player starting-XI/on-field restriction is a match eligibility rule, not a ball-outcome rule. Do not apply the 2026 profile to earlier seasons.
+The 2026 IPL playing conditions include season-specific T20 powerplay restrictions and a reduced-overs powerplay table. The four-overseas-player starting-XI/on-field restriction is a match eligibility rule, not a ball-outcome rule. Do not apply the 2026 profile to earlier seasons. Before implementation, map each encoded rule to its exact section/table in the 2026 PDF; the current ruleset does not yet encode reduced-over powerplay tables, interruptions, DLS or the full overseas eligibility checks.
 
 ## 3. Domain boundary and event model
 
