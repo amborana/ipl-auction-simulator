@@ -26,6 +26,7 @@ try {
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not seed future-version career"));
   });
   db.close();
+  await new Promise(resolve => setTimeout(resolve, 50));
   location.replace("/");
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error));
