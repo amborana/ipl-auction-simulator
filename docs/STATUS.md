@@ -87,3 +87,16 @@ PR #38 is merged with selectable governance models and explicit decision rights.
 3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
 4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
 5. Keep all feature PRs on the mandatory 100% BDD, 100% Selenium in-scope workflow, 100% critical-domain unit coverage, integration/simulation, build and review DoD.
+
+
+## Gate 0 execution checkpoint — 2026-12-08 (live GitHub re-verification)
+
+A consolidated evidence and exit-criteria tracker is maintained in [GATE_0_EXECUTION_TRACKER.md](GATE_0_EXECUTION_TRACKER.md). Five active targets are tracked there in dependency order.
+
+- **PR #48 / Issue #47:** PR remains open and unmerged. Head `f5959110639236784865cd2e54c222108993eae3`; latest verified workflow run [#48057584027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48057584027) completed with 4/4 jobs successful (unit/integration/build, Selenium, browser E2E and Windows smoke). The branch was 19 commits ahead and 3 behind main in the last comparison, and GitHub reported mergeability false. Issue #47-specific BDD traceability and isolated critical-helper 100% coverage remain unproven; the global 22-scenario result is not a substitute.
+- **PR #46:** remains open/unmerged. Head `da3a603320a4d900b909b6937722edf12ccddff6`; runs [#48024003027](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003027) and [#48024003171](https://github.com/amborana/ipl-auction-simulator/actions/runs/48024003171) each completed with 4/4 jobs successful. GitHub reported mergeability false at the time queried. Review/synchronization/integration are still required.
+- **IPL 2027 register:** 282 entries, 23 exact identity matches and 259 unresolved manual-review records remain the recorded baseline. No fuzzy resolution is authorized.
+- **Auction rules:** increment bands, retention/RTM, accelerated lots, clocks, tie/withdrawal and fee-cap handling remain season-specific hardening work; no unsupported rule should be silently assumed.
+- **Match/season simulator:** calibration and held-out evaluation remain prerequisites; no learned-policy training is claimed.
+
+No PR was merged during this checkpoint. Do not interpret prior passing runs as proof after branch changes, or mark any target complete without final-head evidence.
