@@ -28,7 +28,7 @@ The engine programme epic is [GitHub issue #29](https://github.com/amborana/ipl-
 
 **Remaining near-term backlog items**
 - Broaden official-scorecard regression coverage across additional seasons, rain-shortened matches and player-transfer edge cases.
-- Complete career-save migration/compatibility review across supported schema versions.
+- [x] Complete career-save migration/compatibility review across supported schema versions (PR #46, validated; pending merge).
 - Manually reconcile the 259 unresolved identities in the official IPL 2027 register; never guess or fuzzy-match.
 - Harden auction behavior against verified season-specific rules, keeping unsupported rules explicitly labelled as simulation assumptions.
 - Design and implement a calibrated deterministic match/season simulator before any trainable-policy work.
