@@ -88,15 +88,19 @@ if (rosterUnmatchedWithoutAppearances.length) {
  * player-season or treated as an in-season multi-franchise appearance.
  * Official source: https://www.iplt20.com/news/article/hardik-pandya-and-cameron-green-traded-to-mi-and-rcb
  */
-function exactPlayerSeason(name, season) {
+function exactPlayerSeason(name, aliases, season) {
+  const acceptedNames = new Set([name, ...aliases].map((value) => value.trim().toLowerCase()));
   const matches = records.filter((record) =>
-    record.season === season && record.name.trim().toLowerCase() === name.toLowerCase());
+    record.season === season && acceptedNames.has(record.name.trim().toLowerCase()));
   if (matches.length > 1) errors.push("Ambiguous player-season identity for " + name + " in " + season + ".");
   return matches.length === 1 ? matches[0] : null;
 }
-const hardik2022 = exactPlayerSeason("Hardik Pandya", 2022);
-const hardik2023 = exactPlayerSeason("Hardik Pandya", 2023);
-const green2023 = exactPlayerSeason("Cameron Green", 2023);
+// Cricsheet uses scorecard-style abbreviated display names in its registry.
+const hardikAliases = ["HH Pandya", "H Pandya", "Hardik Himanshu Pandya"];
+const greenAliases = ["C Green", "Cameron Donald Green"];
+const hardik2022 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2022);
+const hardik2023 = exactPlayerSeason("Hardik Pandya", hardikAliases, 2023);
+const green2023 = exactPlayerSeason("Cameron Green", greenAliases, 2023);
 if (!hardik2022) errors.push("Missing Cricsheet Hardik Pandya 2022 player-season record for official trade reconciliation.");
 if (!hardik2023) errors.push("Missing Cricsheet Hardik Pandya 2023 player-season record for official trade reconciliation.");
 if (!green2023) errors.push("Missing Cricsheet Cameron Green 2023 player-season record for official trade reconciliation.");
