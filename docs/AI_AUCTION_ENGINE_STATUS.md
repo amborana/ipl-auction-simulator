@@ -1,6 +1,6 @@
 # AI-driven auction engine: status tracker
 
-**Last updated:** 6 December 2026  
+**Last updated:** 8 December 2026  
 **Tracking source:** This tracker reflects the implementation branches and CI evidence available today.  
 **Programme plan:** [Implementation plan](./AI_AUCTION_ENGINE_PLAN.md) · [Component status](./engine/STATUS.md)  
 **Current product mode:** Internal, non-commercial development.
@@ -9,7 +9,7 @@
 
 <badge>First engine slices implemented; roadmap remains in progress</badge>
 
-The engine-first architecture is no longer only a proposal. The repository now contains a season-aware player-data foundation, a headless auction kernel, deterministic valuation/bidding, cricket delivery accounting, and learning/evaluation contracts. These are separate unmerged PRs, so the stack is not yet integrated on main.
+The engine-first architecture is integrated on `main` through PR #44. The repository contains season-aware player data, a headless auction kernel, deterministic valuation/bidding, a playable auction lifecycle, franchise culture/governance/staff/team dynamics/player development, public-event-only rival intelligence, season-aware venue context, cricket delivery accounting and learning/evaluation contracts. This remains an implemented simulation baseline, not a fully calibrated multi-season cricket simulator or trained agent system.
 
 ## Progress summary
 
@@ -23,9 +23,9 @@ The engine-first architecture is no longer only a proposal. The repository now c
 | Franchise bidding agents | Implemented deterministic heuristic baseline | PR #34; strategy profiles and multi-agent auction runner; no private-franchise intelligence or learning |
 | Cricket rules | Partial foundation | PR #31; IPL 2026 ruleset and adjudicated-delivery accounting only, not a complete match engine |
 | Learning contracts/reward/evaluation | Foundation implemented | PR #32; no training algorithm, persistent experience store or automatic policy updates |
-| Franchise context/coaching | Not started | Requires neutral, evidence-labelled archetypes and venue data |
+| Franchise context/coaching | Partial | PR #37–#43: culture, governance, staff, relationships, player development, public rival reports and a 2026 venue/pitch-context scaffold. Historical venue calibration and evidence-backed coaching profiles remain future work |
 | Multi-season match simulation | Not started | Must be calibrated and evaluated before RL |
-| UI integration with live auction kernel | Not started | Existing career UI is pre-auction; live auction room remains a later vertical slice |
+| UI integration with live auction kernel | Implemented baseline | PR #36: live auction room, explicit bidding controls, rival decisions, save/restore and replay. Continue UX, accessibility and season-rule hardening based on validation |
 
 ## Current implementation stack
 
