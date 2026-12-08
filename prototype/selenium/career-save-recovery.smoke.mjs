@@ -47,6 +47,16 @@ try {
     };
   });
   assert.deepEqual(seeded, futureSave, "Future save must be present before reload");
+  const adapterList = await driver.executeAsyncScript(async (done) => {
+    try {
+      const { IndexedDbCareerStore } = await import("/src/career-store.ts");
+      done(await new IndexedDbCareerStore().list());
+    } catch (error) {
+      done({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  assert.ok(Array.isArray(adapterList) && adapterList.some(item => item.id === futureSave.id),
+    "Career store adapter must list the seeded future save: " + JSON.stringify(adapterList));
   await driver.navigate().refresh();
   const body = await driver.wait(until.elementLocated(By.css("body")), 15_000);
   try {
