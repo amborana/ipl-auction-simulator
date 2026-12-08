@@ -277,3 +277,29 @@ The engine is ready for a full auction UI only when a headless multi-franchise a
 PRs #43 and #44 are merged. The venue-context slice is integrated with 2026 schedule-backed venue identities and deterministic samples from neutral broad priors; historical pitch calibration remains deferred. The dependency fix pins patched glob/minimatch release lines; PR workflow #437 reported zero vulnerabilities and passed the complete current quality suite.
 
 The next work is not another broad AI/ML layer. First close remaining data/compatibility gaps (scorecard spot-check breadth, rain-shortened matches, transfers and career-save migration). Then harden the existing auction against verified season-specific rules. Build a calibrated deterministic match/season simulator before implementing policy learning. Existing franchise agents remain deterministic heuristic baselines; no trained model or automatic learning loop is claimed.
+
+## 12. Franchise trading and transfer system (new engine requirement)
+
+The programme includes a first-class **Franchise Trading & Transfer Engine**. It is separate from the auction state machine, but shares canonical player, franchise, contract, season-rules and financial-ledger boundaries.
+
+Required transaction types include cash-consideration transfers, one-for-one swaps, multi-player packages, player-plus-cash deals and any multi-franchise structure explicitly allowed by the selected ruleset. Each side may include multiple players. Contract/salary obligations and transfer consideration must be represented separately from auction purse debits and any league fee/fund accounting.
+
+A season-specific trading calendar must model off-season windows, retention/release and auction-registration deadlines, permitted post-auction/in-season mechanisms, effective dates and trading freezes. Never assume that a transaction or window is permitted in every IPL season; rules require authoritative provenance and effective dates. Unverified or unsupported transactions fail closed. The career timeline is configurable and must not be presented as official IPL regulation.
+
+All proposals use an explicit negotiation state machine (proposal, counter, approval, validation, commit, rejection, withdrawal, expiry/cancellation). Human and AI franchises can negotiate independently. Agents consider squad needs, role fit, contract commitments, financial consideration, alternatives and risk. Player consent/preferences and contract approvals are modeled as configurable simulation/ruleset requirements rather than assumed universal legal rules.
+
+Multi-player deals are atomic across both rosters, player contracts and financial ledgers. Use integer-safe currency, append-only events, expected versions and idempotency keys. A failed validation or partial infrastructure failure must leave all authoritative state unchanged. A committed deal updates the canonical roster/contract state and makes the correct purse/eligibility state available to the auction kernel.
+
+### Delivery phase (add after the initial auction-kernel slice)
+
+- Define trade proposal, package, consideration, contract assignment, approval and event contracts.
+- Implement season-specific trading windows and transaction legality with provenance.
+- Implement cash transfer and one-for-one exchange, then multi-player and player-plus-cash packages.
+- Add atomic commit/rollback, ledger accounting, idempotency and replay.
+- Integrate player/contract/roster/purse state with pre-auction and auction setup.
+- Add independent AI negotiation policies and human trading-centre workflows.
+- Validate with BDD, unit/property, integration, seeded multi-franchise simulation and Selenium UI suites.
+
+Exit criteria: every supported deal type works under a verified or explicitly labelled simulation ruleset; unsupported deals fail closed; all roster/contract/financial invariants hold; replay and retries are deterministic/idempotent; agents cannot bypass the validator; and the full project DoD passes (100% BDD acceptance traceability, 100% applicable Selenium workflow coverage and 100% critical-module unit coverage).
+
+This is a target requirement, not an assertion that trading is currently implemented. Official IPL trading rules and dates must be verified season by season before a ruleset is marked verified.
