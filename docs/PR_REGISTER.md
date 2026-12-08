@@ -22,7 +22,7 @@ The historical implementation stack (#23 → #25 → #28 → #33 → #34 → #35
 
 ## Next planned work
 
-1. Complete remaining data and compatibility gates: additional official scorecard checks, rain-shortened/transfer cases and career-save migration review.
+1. Complete remaining data-quality gates: additional official scorecard checks, rain-shortened matches and transfer edge cases. Career-save compatibility is validated in PR #46 and pending merge.
 2. Manually reconcile unresolved official IPL 2027 register identities; preserve unknowns rather than fuzzy-matching.
 3. Harden auction rules and UI against verified season-specific rules (increment bands, retention/RTM, accelerated rounds, clocks, tie/withdrawal and fee-cap cases).
 4. Design and implement a calibrated match/season simulator with deterministic replay and held-out validation.
