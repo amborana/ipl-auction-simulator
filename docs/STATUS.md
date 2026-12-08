@@ -87,3 +87,18 @@ PR #38 is merged with selectable governance models and explicit decision rights.
 3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
 4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
 5. Keep all feature PRs on the mandatory 100% BDD, 100% Selenium in-scope workflow, 100% critical-domain unit coverage, integration/simulation, build and review DoD.
+
+
+## Data validation checkpoint — 2026-12-08 (PR #48)
+
+PR #48 adds official scorecard regressions for the 2018 RR–DD DLS-shortened match and 2019 RCB–RR rain-abandoned match, and season-scoped pre-season trade reconciliation for Hardik Pandya (2023 GT → 2024 MI) and Cameron Green (2023 MI → 2024 RCB). Franchise-name comparison accepts the official Bangalore / Cricsheet Bengaluru spelling without rewriting source team labels. PR #48 CI run [#48056822727](https://github.com/amborana/ipl-auction-simulator/actions/runs/48056822727) passed all four jobs: importer/audit, typecheck, unit/integration, BDD, coverage, build, Selenium, Playwright and Windows smoke; dependency audit reported zero vulnerabilities. Evidence: 9 Node tests, 27 Vitest files, 22/22 BDD scenarios and 120/120 steps, 100% statements/branches/functions/lines, plus browser gates. Selenium is a global CI gate; no new Selenium scenario is applicable to this headless importer. PR #48 remains open/unmerged pending final review and merge.
+
+**Gate 0 progress:** rain-affected scorecard and pre-season transfer edge cases are now covered. Career-save compatibility has already been reviewed in PR #46 (passing migration regression evidence), but remains a distinct merge/integration tracking item. The 259 unresolved 2027 auction-register identities remain manual-review work.
+
+## Next execution priorities
+
+1. Complete and integrate the remaining Gate 0 data/compatibility items; reconcile PR #48 and PR #46 states and evidence.
+2. Complete evidence-based manual reconciliation of the 259 unresolved IPL 2027 register identities; do not fuzzy-match or infer missing facts.
+3. Audit and harden the existing live auction workflow against verified season-specific rules (increment bands, retention/RTM, accelerated lots, clocks/ties/withdrawals and fee-cap handling); distinguish verified rules from simulation assumptions.
+4. Build a validated match/season simulation vertical slice only after documenting model assumptions and calibration data. Keep policy training deferred until reproducible simulation and holdout evaluation exist.
+5. Keep all feature PRs on the mandatory 100% BDD, 100% Selenium in-scope workflow, 100% critical-domain unit coverage, integration/simulation, build and review DoD.
