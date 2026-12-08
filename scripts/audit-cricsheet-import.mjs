@@ -95,6 +95,16 @@ function exactPlayerSeason(name, aliases, season) {
   if (matches.length > 1) errors.push("Ambiguous player-season identity for " + name + " in " + season + ".");
   return matches.length === 1 ? matches[0] : null;
 }
+// Franchise names are not stable identifiers: Cricsheet uses the Bengaluru
+// spelling while the official 2023 trade notice uses Bangalore.
+const franchiseAliases = {
+  "royal challengers bangalore": ["royal challengers bengaluru"],
+};
+function hasFranchise(teams, expected) {
+  const accepted = new Set([expected, ...(franchiseAliases[expected.toLowerCase()] ?? [])]
+    .map((value) => value.trim().toLowerCase()));
+  return (teams ?? []).some((team) => accepted.has(team.trim().toLowerCase()));
+}
 // Cricsheet uses scorecard-style abbreviated display names in its registry.
 const hardikAliases = ["HH Pandya", "H Pandya", "Hardik Himanshu Pandya"];
 const greenAliases = ["C Green", "Cameron Donald Green"];
@@ -116,10 +126,10 @@ const tradeReconciliation = {
       sourceRecordTeams: { 2023: green2023?.teams ?? null, 2024: green2024?.teams ?? null } },
   ],
 };
-if (hardik2023 && !hardik2023.teams.includes("Gujarat Titans")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
-if (hardik2024 && !hardik2024.teams.includes("Mumbai Indians")) errors.push("Hardik Pandya 2024 franchise attribution does not match official IPL trade history.");
-if (green2023 && !green2023.teams.includes("Mumbai Indians")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
-if (green2024 && !green2024.teams.includes("Royal Challengers Bangalore")) errors.push("Cameron Green 2024 franchise attribution does not match official IPL trade history.");
+if (hardik2023 && !hasFranchise(hardik2023.teams, "Gujarat Titans")) errors.push("Hardik Pandya 2023 franchise attribution does not match official IPL trade history.");
+if (hardik2024 && !hasFranchise(hardik2024.teams, "Mumbai Indians")) errors.push("Hardik Pandya 2024 franchise attribution does not match official IPL trade history.");
+if (green2023 && !hasFranchise(green2023.teams, "Mumbai Indians")) errors.push("Cameron Green 2023 franchise attribution does not match official IPL trade history.");
+if (green2024 && !hasFranchise(green2024.teams, "Royal Challengers Bangalore")) errors.push("Cameron Green 2024 franchise attribution does not match official IPL trade history.");
 
 const expectedSeasons = Array.from({ length: 19 }, (_, i) => 2008 + i);
 const missingSeasons = expectedSeasons.filter((year) => !seasons.includes(year));
