@@ -47,3 +47,6 @@ See [Gate 0 execution tracker](../GATE_0_EXECUTION_TRACKER.md) for the evidence-
 5. Deterministic match/season simulation: design, calibration data and held-out validation remain prerequisites.
 
 This checkpoint is not a declaration that any of the five targets is complete. Do not merge without explicit user authorization.
+
+
+New Gate 0 execution issues: [#50](https://github.com/amborana/ipl-auction-simulator/issues/50) for manual IPL 2027 identity reconciliation, [#51](https://github.com/amborana/ipl-auction-simulator/issues/51) for the season-versioned auction rules evidence matrix, and [#52](https://github.com/amborana/ipl-auction-simulator/issues/52) for deterministic match/season simulation. The initial source-backed rules baseline is [docs/auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md](../auction/IPL_AUCTION_RULES_EVIDENCE_MATRIX.md). All three remain open; issue creation is not completion evidence.
