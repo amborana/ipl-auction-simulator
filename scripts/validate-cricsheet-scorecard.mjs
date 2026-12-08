@@ -214,9 +214,10 @@ function summarizeOfficialRegression(match) {
   }
   return result;
 }
-function expectLine(map, player, expected, fields, label) {
-  const line = map.get(player);
-  if (!line) throw new Error("Missing " + label + " entry for " + player);
+function expectLine(map, playerAliases, expected, fields, label) {
+  const line = findPlayer(map, playerAliases);
+  const player = playerAliases[0];
+  if (!line) throw new Error("Missing " + label + " entry for " + player + ". Available: " + [...map.keys()].join(", "));
   for (const field of fields) assertEqual(line[field], expected[field], label + " " + player + " " + field);
 }
 const rain2018 = summarizeOfficialRegression(await loadUniqueMatch(
@@ -230,11 +231,11 @@ assertEqual(rr2018.legalBalls, 107, "IPL 2018 RR v DD RR legal balls");
 assertEqual(dd2018.runs, 60, "IPL 2018 RR v DD DD total");
 assertEqual(dd2018.wickets, 4, "IPL 2018 RR v DD DD wickets");
 assertEqual(dd2018.legalBalls, 36, "IPL 2018 RR v DD DD legal balls");
-expectLine(rr2018.batters, "Ajinkya Rahane", { runs: 45 }, ["runs"], "IPL 2018 batting");
-expectLine(rr2018.batters, "Sanju Samson", { runs: 37 }, ["runs"], "IPL 2018 batting");
-expectLine(dd2018.batters, "Rishabh Pant", { runs: 20 }, ["runs"], "IPL 2018 batting");
-expectLine(rr2018.bowlers, "Ben Laughlin", { wickets: 2, runs: 20 }, ["wickets", "runs"], "IPL 2018 bowling");
-expectLine(rr2018.bowlers, "Shahbaz Nadeem", { wickets: 2, runs: 34 }, ["wickets", "runs"], "IPL 2018 bowling");
+expectLine(rr2018.batters, ["Ajinkya Rahane", "AM Rahane"], { runs: 45 }, ["runs"], "IPL 2018 batting");
+expectLine(rr2018.batters, ["Sanju Samson", "SV Samson"], { runs: 37 }, ["runs"], "IPL 2018 batting");
+expectLine(dd2018.batters, ["Rishabh Pant", "RR Pant"], { runs: 20 }, ["runs"], "IPL 2018 batting");
+expectLine(rr2018.bowlers, ["Ben Laughlin", "BA Laughlin", "B Laughlin"], { wickets: 2, runs: 20 }, ["wickets", "runs"], "IPL 2018 bowling");
+expectLine(rr2018.bowlers, ["Shahbaz Nadeem", "S Nadeem"], { wickets: 2, runs: 34 }, ["wickets", "runs"], "IPL 2018 bowling");
 
 const rain2019 = summarizeOfficialRegression(await loadUniqueMatch(
   "2019-04-30", "Royal Challengers Bangalore", "Rajasthan Royals"));
@@ -247,10 +248,10 @@ assertEqual(rcb2019.legalBalls, 30, "IPL 2019 RCB v RR RCB legal balls");
 assertEqual(rr2019.runs, 41, "IPL 2019 RCB v RR RR total");
 assertEqual(rr2019.wickets, 1, "IPL 2019 RCB v RR RR wickets");
 assertEqual(rr2019.legalBalls, 20, "IPL 2019 RCB v RR RR legal balls");
-expectLine(rcb2019.batters, "Virat Kohli", { runs: 25 }, ["runs"], "IPL 2019 batting");
+expectLine(rcb2019.batters, ["Virat Kohli", "V Kohli"], { runs: 25 }, ["runs"], "IPL 2019 batting");
 expectLine(rr2019.batters, "Sanju Samson", { runs: 28 }, ["runs"], "IPL 2019 batting");
-expectLine(rr2019.bowlers, "Shreyas Gopal", { wickets: 3, runs: 12 }, ["wickets", "runs"], "IPL 2019 bowling");
-expectLine(rr2019.bowlers, "Oshane Thomas", { wickets: 2, runs: 6 }, ["wickets", "runs"], "IPL 2019 bowling");
+expectLine(rr2019.bowlers, ["Shreyas Gopal", "S Gopal"], { wickets: 3, runs: 12 }, ["wickets", "runs"], "IPL 2019 bowling");
+expectLine(rr2019.bowlers, ["Oshane Thomas", "O Thomas"], { wickets: 2, runs: 6 }, ["wickets", "runs"], "IPL 2019 bowling");
 
 console.log("PASS: official scorecard regressions for IPL 2018 RR v DD DLS rain-shortened match and IPL 2019 RCB v RR rain-abandoned match.");
 
